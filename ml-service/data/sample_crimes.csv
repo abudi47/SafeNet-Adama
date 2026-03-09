@@ -1,0 +1,34 @@
+crimeType,latitude,longitude,priority,status,createdAt,description,address,reporterName,reporterPhone
+theft,8.5480,39.2690,high,investigating,2025-09-10,Motorcycle stolen from Merkato parking area. Suspect fled on foot.,Kebele 03 near Merkato,Abebe Tesfaye,+251 911 234 567
+theft,8.5475,39.2685,medium,closed,2025-09-18,Mobile phone snatched near market entrance during evening hours.,Kebele 03 Merkato Gate,Fatuma Ali,+251 922 111 222
+theft,8.5490,39.2700,medium,closed,2025-10-05,Bag stolen from a parked vehicle outside a shop.,Kebele 03 Main Road,Daniel Girma,+251 933 222 333
+assault,8.5510,39.2720,high,closed,2025-10-12,Physical altercation outside a bar resulted in hospitalization.,Kebele 05 Main Road,Hana Bekele,+251 944 333 444
+assault,8.5515,39.2725,medium,investigating,2025-10-22,Domestic dispute escalated to physical violence. Victim treated at clinic.,Kebele 05 Residential,Sara Mulatu,+251 955 444 555
+robbery,8.5450,39.2600,critical,closed,2025-11-01,Armed robbery at a small grocery store. Cash and goods taken at knifepoint.,Kebele 01 Restaurant District,Samson Tesfaye,+251 966 555 666
+robbery,8.5455,39.2605,high,investigating,2025-11-15,Pedestrian robbed at gunpoint near bus terminal after dark.,Kebele 01 Bus Terminal,Yonas Alemu,+251 977 666 777
+burglary,8.5420,39.2550,medium,pending,2025-11-22,Residential break-in. Electronics and cash stolen while family was away.,Kebele 02 Residential Area,Tigist Hailu,+251 911 777 888
+burglary,8.5425,39.2555,medium,closed,2025-12-03,Shop broken into overnight. CCTV footage available.,Kebele 02 Commercial Zone,Bekele Mulatu,+251 922 888 999
+burglary,8.5430,39.2545,low,pending,2026-01-08,Attempted break-in at warehouse. Locks damaged but nothing taken.,Kebele 02 Industrial Area,Mulugeta Desta,+251 933 999 000
+vehicle_theft,8.5450,39.2600,high,closed,2025-12-10,Blue Toyota Corolla stolen from outside a restaurant at lunchtime.,Kebele 01 Restaurant District,Lemma Gebre,+251 944 000 111
+vehicle_theft,8.5460,39.2610,critical,investigating,2026-01-20,Commercial truck hijacked at intersection. Driver unharmed.,Kebele 01 Highway Junction,Ibrahim Hassan,+251 955 111 222
+drug_related,8.5400,39.2510,high,assigned,2026-01-03,Suspicious package found near school. Field test positive for narcotics.,Kebele 08 School Zone,,,
+drug_related,8.5405,39.2515,medium,investigating,2026-01-25,Resident reported frequent suspicious gatherings and drug deals.,Kebele 08 West Side,,,
+drug_related,8.5395,39.2505,high,pending,2026-02-10,Anonymous tip about drug storage in abandoned building.,Kebele 08 Industrial,,+251 966 222 333
+fraud,8.5500,39.2680,medium,investigating,2025-10-30,Victim defrauded via fake mobile money scheme. Lost 50000 ETB.,Kebele 04 Business Center,Meron Tadesse,+251 977 333 444
+fraud,8.5505,39.2685,low,closed,2026-02-05,Counterfeit currency passed at multiple shops in the area.,Kebele 04 Market Street,Dawit Mengistu,+251 911 444 555
+cybercrime,8.5520,39.2700,medium,pending,2026-02-20,Social media account hacked and used for financial scams.,Kebele 05 University Area,Selam Abera,+251 922 555 666
+weapons,8.5440,39.2580,critical,investigating,2025-11-30,Illegal firearm recovered during routine traffic stop.,Kebele 01 Checkpoint,,,
+weapons,8.5445,39.2585,high,closed,2026-01-15,Concealed knife confiscated during market patrol.,Kebele 01 Market Area,,,
+homicide,8.5530,39.2750,critical,investigating,2025-12-25,Fatal stabbing during a dispute over property. One suspect detained.,Kebele 06 Residential,Tsehay Gebre,+251 933 666 777
+domestic_violence,8.5515,39.2730,high,assigned,2026-02-14,Repeated domestic violence reported by neighbor. Victim afraid to come forward.,Kebele 05 Apartment Block,,,
+vandalism,8.5460,39.2620,low,closed,2025-12-18,Public property damaged. Graffiti and broken fixtures at park.,Kebele 01 City Park,Alemu Worku,+251 944 777 888
+vandalism,8.5465,39.2625,low,pending,2026-03-01,Vehicle windows smashed in parking lot overnight.,Kebele 01 Parking Area,Girma Tadesse,+251 955 888 999
+theft,8.5485,39.2695,medium,closed,2026-01-12,Shoplifting incident at electronics store. Suspect caught on CCTV.,Kebele 03 Electronics Mall,Worku Assefa,+251 966 999 000
+theft,8.5470,39.2680,high,investigating,2026-02-28,Organized pickpocketing ring operating near bus station.,Kebele 03 Bus Station,,,
+assault,8.5525,39.2740,medium,pending,2026-03-05,Bar fight resulted in minor injuries to two patrons.,Kebele 06 Entertainment Zone,Tesfaye Lemma,+251 977 000 111
+robbery,8.5435,39.2560,high,pending,2026-03-10,Taxi driver robbed at night. Vehicle recovered next morning.,Kebele 02 Taxi Stand,Mesfin Haile,+251 911 123 456
+burglary,8.5410,39.2530,medium,pending,2026-03-15,Construction site materials stolen over the weekend.,Kebele 08 Construction Site,Kidane Mariam,+251 922 234 567
+theft,8.5495,39.2705,medium,pending,2026-03-20,Bicycle stolen from outside a café during daytime.,Kebele 04 Café District,Aster Bekele,+251 933 345 678
+assault,8.5540,39.2760,high,pending,2026-03-25,Group assault on university student near campus gate.,Kebele 06 University Gate,Henok Abebe,+251 944 456 789
+drug_related,8.5398,39.2508,critical,pending,2026-03-28,Large quantity of khat seized during raid on suspected distribution hub.,Kebele 08 Distribution Area,,,
+robbery,8.5458,39.2608,high,pending,2026-04-01,Two armed men robbed a pharmacy. Staff tied up. No injuries.,Kebele 01 Pharmacy Street,Rahel Yohannes,+251 955 567 890
