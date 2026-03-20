@@ -1,0 +1,178 @@
+const router = require('express').Router();
+const { body } = require('express-validator');
+const { validate } = require('../middleware/validate');
+const { publicReportLimiter, publicTrackLimiter } = require('../middleware/rateLimiter');
+const { reportUpload } = require('../config/upload');
+const ctrl = require('../controllers/public.controller');
+
+/**
+ * @swagger
+ * /api/public/report:
+ *   post:
+ *     tags: [Public]
+ *     summary: Submit a crime report (no auth)
+ *     description: Citizens can report a crime anonymously. Rate limited to 3/hour.
+ *     security: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [crimeType, description, reporterInfo]
+ *             properties:
+ *               crimeType:
+ *                 type: string
+ *                 example: theft
+ *               description:
+ *                 type: string
+ *                 minLength: 20
+ *                 example: Victim reported theft of a motorcycle from a parking area near Merkato. Suspect fled on foot toward Kebele 03.
+ *               location:
+ *                 type: object
+ *                 properties:
+ *                   lat:
+ *                     type: number
+ *                     example: 8.5480
+ *                   lng:
+ *                     type: number
+ *                     example: 39.2690
+ *                   address:
+ *                     type: string
+ *                     example: Kebele 03, near Merkato area
+ *               reporterInfo:
+ *                 type: object
+ *                 required: [name, phone]
+ *                 properties:
+ *                   name:
+ *                     type: string
+ *                     example: Abebe Tesfaye
+ *                   phone:
+ *                     type: string
+ *                     example: "+251 911 234 567"
+ *                   email:
+ *                     type: string
+ *     responses:
+ *       201:
+ *         description: Report submitted — returns case number for tracking
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
+ *       429:
+ *         description: Rate limit exceeded (3 reports/hour)
+ */
+router.post(
+  '/report',
+  publicReportLimiter,
+  reportUpload.array('photos', 3),
+  [
+    body('crimeType').notEmpty().withMessage('Crime type is required'),
+    body('description').isLength({ min: 20 }).withMessage('Description must be at least 20 characters'),
+    body('reporterInfo.name')
+      .if(body('reporterInfo').exists())
+      .notEmpty().withMessage('Reporter name is required'),
+    body('reporterInfo.phone')
+      .if(body('reporterInfo').exists())
+      .notEmpty().withMessage('Reporter phone is required'),
+  ],
+  validate,
+  ctrl.submitReport
+);
+
+/**
+ * @swagger
+ * /api/public/track/{caseNumber}:
+ *   get:
+ *     tags: [Public]
+ *     summary: Track a case by FIR number
+ *     description: Citizens can check the current status of their case. Rate limited to 10/hour.
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: caseNumber
+ *         required: true
+ *         schema:
+ *           type: string
+ *         example: FIR-2026-0042
+ *     responses:
+ *       200:
+ *         description: Case status
+ *       404:
+ *         description: Case not found
+ */
+router.get('/track/:caseNumber', publicTrackLimiter, ctrl.trackCase);
+
+/**
+ * @swagger
+ * /api/public/wanted:
+ *   get:
+ *     tags: [Public]
+ *     summary: List wanted persons
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 20
+ *     responses:
+ *       200:
+ *         description: Wanted persons list
+ */
+router.get('/wanted', ctrl.getWanted);
+
+/**
+ * @swagger
+ * /api/public/missing:
+ *   get:
+ *     tags: [Public]
+ *     summary: List missing persons
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 20
+ *     responses:
+ *       200:
+ *         description: Missing persons list
+ */
+router.get('/missing', ctrl.getMissing);
+
+/**
+ * @swagger
+ * /api/public/hotspots:
+ *   get:
+ *     tags: [Public]
+ *     summary: Get crime hotspot zones
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Active hotspot zones with risk levels
+ */
+router.get('/hotspots', ctrl.getHotspots);
+
+/**
+ * @swagger
+ * /api/public/stats:
+ *   get:
+ *     tags: [Public]
+ *     summary: Public safety statistics
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Aggregated crime stats for the public
+ */
+router.get('/stats', ctrl.getStats);
+
+module.exports = router;
