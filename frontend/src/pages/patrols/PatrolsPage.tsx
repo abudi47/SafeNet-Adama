@@ -1,0 +1,418 @@
+import { useState, useEffect, useCallback } from "react"
+import { useTranslation } from "react-i18next"
+import { motion } from "framer-motion"
+import {
+  Radio,
+  Play,
+  Square,
+  MapPin,
+  Clock,
+  Car,
+  Route,
+  Loader2,
+  Users,
+} from "lucide-react"
+import { useAuth } from "@/contexts/AuthContext"
+import { patrolsAPI } from "@/lib/api"
+import { useToast } from "@/components/ui/use-toast"
+import { cn, formatDateTime } from "@/lib/utils"
+import type { PatrolLog, User, Station } from "@/types"
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
+}
+
+const cardItem = {
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 280, damping: 22 } },
+}
+
+function getOfficerName(officerId: PatrolLog["officerId"]): string {
+  if (typeof officerId === "object" && officerId !== null) return (officerId as User).fullName
+  return "Unknown Officer"
+}
+
+function getOfficerInitials(officerId: PatrolLog["officerId"]): string {
+  const name = getOfficerName(officerId)
+  return name
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2)
+}
+
+function getStationName(stationId: PatrolLog["stationId"]): string {
+  if (typeof stationId === "object" && stationId !== null) return (stationId as Station).name
+  return "—"
+}
+
+function getDuration(start: string, end?: string): string {
+  const s = new Date(start).getTime()
+  const e = end ? new Date(end).getTime() : Date.now()
+  const mins = Math.floor((e - s) / 60000)
+  if (mins < 60) return `${mins}m`
+  const hrs = Math.floor(mins / 60)
+  const rem = mins % 60
+  return `${hrs}h ${rem}m`
+}
+
+export default function PatrolsPage() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const { toast } = useToast()
+
+  const [allPatrols, setAllPatrols] = useState<PatrolLog[]>([])
+  const [activePatrols, setActivePatrols] = useState<PatrolLog[]>([])
+  const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState("active")
+
+  const [startOpen, setStartOpen] = useState(false)
+  const [startForm, setStartForm] = useState({ vehicleId: "", lat: "", lng: "" })
+  const [submitting, setSubmitting] = useState(false)
+  const [endingId, setEndingId] = useState<string | null>(null)
+
+  const isOfficer = user?.role === "officer"
+
+  const fetchPatrols = useCallback(async () => {
+    setLoading(true)
+    try {
+      const [activeRes, allRes] = await Promise.all([
+        patrolsAPI.getActive(),
+        patrolsAPI.list({ limit: 50, sort: "-startTime" }),
+      ])
+      setActivePatrols(activeRes.data.data ?? activeRes.data)
+      const allData = allRes.data.data ?? allRes.data
+      setAllPatrols(Array.isArray(allData) ? allData : [])
+    } catch {
+      toast({ title: "Failed to load patrols", variant: "destructive" })
+    } finally {
+      setLoading(false)
+    }
+  }, [toast])
+
+  useEffect(() => {
+    fetchPatrols()
+  }, [fetchPatrols])
+
+  const handleStart = async () => {
+    setSubmitting(true)
+    try {
+      const payload: Record<string, any> = {}
+      if (startForm.vehicleId) payload.vehicleId = startForm.vehicleId
+      if (startForm.lat && startForm.lng) {
+        payload.lat = parseFloat(startForm.lat)
+        payload.lng = parseFloat(startForm.lng)
+      }
+      await patrolsAPI.start(payload)
+      toast({ title: "Patrol started", variant: "success" })
+      setStartOpen(false)
+      setStartForm({ vehicleId: "", lat: "", lng: "" })
+      fetchPatrols()
+    } catch (err: any) {
+      toast({
+        title: "Failed to start patrol",
+        description: err.response?.data?.message ?? "Something went wrong",
+        variant: "destructive",
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleEnd = async (id: string) => {
+    setEndingId(id)
+    try {
+      await patrolsAPI.end(id)
+      toast({ title: "Patrol ended", variant: "success" })
+      fetchPatrols()
+    } catch (err: any) {
+      toast({
+        title: "Failed to end patrol",
+        description: err.response?.data?.message ?? "Something went wrong",
+        variant: "destructive",
+      })
+    } finally {
+      setEndingId(null)
+    }
+  }
+
+  const isOwnPatrol = (p: PatrolLog) => {
+    const oid = typeof p.officerId === "object" ? (p.officerId as User)._id : p.officerId
+    return oid === user?._id
+  }
+
+  const displayedPatrols = tab === "active" ? activePatrols : allPatrols
+
+  const PatrolCard = ({ p }: { p: PatrolLog }) => (
+    <motion.div variants={cardItem}>
+      <Card className="group transition-shadow hover:shadow-md">
+        <CardContent className="p-4">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-9 w-9">
+                <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                  {getOfficerInitials(p.officerId)}
+                </AvatarFallback>
+              </Avatar>
+              <div>
+                <p className="font-medium leading-tight">{getOfficerName(p.officerId)}</p>
+                <p className="text-xs text-muted-foreground">{getStationName(p.stationId)}</p>
+              </div>
+            </div>
+            <Badge variant={p.status === "active" ? "success" : "secondary"} className="capitalize">
+              {p.status}
+            </Badge>
+          </div>
+
+          <div className="mt-3 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" />
+              <span>{getDuration(p.startTime, p.endTime)}</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Route className="h-3.5 w-3.5" />
+              <span>{p.route?.length ?? 0} pts</span>
+            </div>
+            {p.vehicleId && (
+              <div className="flex items-center gap-1.5">
+                <Car className="h-3.5 w-3.5" />
+                <span>{p.vehicleId}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
+            <span className="text-xs text-muted-foreground">
+              {formatDateTime(p.startTime)}
+            </span>
+            {p.status === "active" && isOwnPatrol(p) && (
+              <Button
+                variant="destructive"
+                size="sm"
+                className="h-7 text-xs"
+                onClick={() => handleEnd(p._id)}
+                disabled={endingId === p._id}
+              >
+                {endingId === p._id ? (
+                  <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                ) : (
+                  <Square className="mr-1 h-3 w-3" />
+                )}
+                End Patrol
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  )
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("patrols.title")}</h1>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
+              {activePatrols.length} Active Patrol{activePatrols.length !== 1 ? "s" : ""}
+            </span>
+          </div>
+        </div>
+        {isOfficer && (
+          <Button onClick={() => setStartOpen(true)}>
+            <Play className="mr-2 h-4 w-4" />
+            {t("patrols.startPatrol")}
+          </Button>
+        )}
+      </div>
+
+      {/* Two-column layout */}
+      <div className="grid gap-6 lg:grid-cols-5">
+        {/* Left: Patrol List */}
+        <div className="lg:col-span-3">
+          <Tabs value={tab} onValueChange={setTab}>
+            <TabsList>
+              <TabsTrigger value="active" className="gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-success" />
+                Active
+                {activePatrols.length > 0 && (
+                  <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5 text-[10px]">
+                    {activePatrols.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="all">All Patrols</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value={tab} className="mt-4">
+              {loading ? (
+                <div className="space-y-3">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Card key={i}>
+                      <CardContent className="p-4">
+                        <div className="flex items-center gap-3">
+                          <Skeleton className="h-9 w-9 rounded-full" />
+                          <div className="flex-1 space-y-2">
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-3 w-24" />
+                          </div>
+                          <Skeleton className="h-5 w-16" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : displayedPatrols.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-16 text-muted-foreground">
+                  <Radio className="mb-3 h-10 w-10 opacity-30" />
+                  <p className="font-medium">
+                    {tab === "active" ? "No active patrols" : t("patrols.noPatrols")}
+                  </p>
+                  {tab === "active" && isOfficer && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3"
+                      onClick={() => setStartOpen(true)}
+                    >
+                      <Play className="mr-1.5 h-3.5 w-3.5" />
+                      Start a Patrol
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <motion.div
+                  className="space-y-3"
+                  variants={container}
+                  initial="hidden"
+                  animate="show"
+                >
+                  {displayedPatrols.map((p) => (
+                    <PatrolCard key={p._id} p={p} />
+                  ))}
+                </motion.div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Right: Map Placeholder */}
+        <div className="lg:col-span-2">
+          <Card className="sticky top-6 overflow-hidden">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MapPin className="h-4 w-4 text-primary" />
+                Patrol Map
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div
+                id="patrol-map"
+                className="flex min-h-[400px] flex-col items-center justify-center bg-muted/50 lg:min-h-[500px]"
+              >
+                <MapPin className="mb-3 h-12 w-12 text-muted-foreground/30" />
+                <p className="text-sm font-medium text-muted-foreground">
+                  Map View
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground/70">
+                  Map view requires Leaflet — will be integrated separately
+                </p>
+                {activePatrols.length > 0 && (
+                  <div className="mt-4 flex items-center gap-2 rounded-full bg-background px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
+                    <Users className="h-3.5 w-3.5" />
+                    {activePatrols.length} active patrol{activePatrols.length !== 1 ? "s" : ""} to display
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Start Patrol Dialog */}
+      <Dialog open={startOpen} onOpenChange={setStartOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Play className="h-5 w-5 text-primary" />
+              Start New Patrol
+            </DialogTitle>
+            <DialogDescription>
+              Begin a patrol shift. Your location will be tracked periodically.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="patrol-vehicle">Vehicle ID (optional)</Label>
+              <Input
+                id="patrol-vehicle"
+                placeholder="e.g. VH-042"
+                value={startForm.vehicleId}
+                onChange={(e) => setStartForm((f) => ({ ...f, vehicleId: e.target.value }))}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="patrol-lat">Starting Latitude</Label>
+                <Input
+                  id="patrol-lat"
+                  type="number"
+                  step="any"
+                  placeholder="Optional"
+                  value={startForm.lat}
+                  onChange={(e) => setStartForm((f) => ({ ...f, lat: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="patrol-lng">Starting Longitude</Label>
+                <Input
+                  id="patrol-lng"
+                  type="number"
+                  step="any"
+                  placeholder="Optional"
+                  value={startForm.lng}
+                  onChange={(e) => setStartForm((f) => ({ ...f, lng: e.target.value }))}
+                />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setStartOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={handleStart} disabled={submitting}>
+              {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Start Patrol
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </motion.div>
+  )
+}
