@@ -80,7 +80,11 @@ app.use('/api/fayda', faydaRoutes);
 
 // --- Health Check ---
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    service: 'safenet-backend',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // --- 404 ---
