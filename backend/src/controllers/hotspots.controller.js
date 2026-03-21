@@ -1,0 +1,125 @@
+const { Hotspot } = require('../models');
+
+const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://localhost:5001';
+
+async function callML(path, options = {}) {
+  const url = `${ML_SERVICE_URL}${path}`;
+  try {
+    const res = await fetch(url, {
+      method: options.method || 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: AbortSignal.timeout(30000),
+    });
+    return await res.json();
+  } catch (err) {
+    return { success: false, mlOffline: true, message: `ML service unreachable at ${url}` };
+  }
+}
+
+exports.list = async (req, res, next) => {
+  try {
+    const { riskLevel, crimeType } = req.query;
+    const filter = {};
+    if (riskLevel) filter.riskLevel = riskLevel;
+    if (crimeType) filter.crimeType = crimeType;
+
+    const hotspots = await Hotspot.find(filter).sort({ riskLevel: -1, confidenceScore: -1 }).lean();
+    res.json({ success: true, data: hotspots });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getById = async (req, res, next) => {
+  try {
+    const hotspot = await Hotspot.findById(req.params.id);
+    if (!hotspot) return res.status(404).json({ success: false, message: 'Hotspot not found' });
+    res.json({ success: true, data: hotspot });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.predict = async (req, res, next) => {
+  try {
+    const mlResult = await callML('/api/ml/predict', {
+      method: 'POST',
+      body: req.body || {},
+    });
+
+    if (mlResult.mlOffline) {
+      const hotspots = await Hotspot.find().sort({ confidenceScore: -1 }).lean();
+      return res.json({
+        success: true,
+        data: hotspots,
+        meta: {
+          source: 'database_fallback',
+          note: 'ML service is offline — showing cached hotspot data',
+        },
+      });
+    }
+
+    res.json(mlResult);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getModelStatus = async (req, res, next) => {
+  try {
+    const mlResult = await callML('/api/ml/model-info');
+
+    if (mlResult.mlOffline) {
+      const count = await Hotspot.countDocuments();
+      return res.json({
+        success: true,
+        data: {
+          totalZones: count,
+          algorithms: ['K-Means', 'DBSCAN', 'Random Forest'],
+          status: 'ml_service_offline',
+          note: 'Start the Flask ML service: cd ml-service && python app.py',
+        },
+      });
+    }
+
+    res.json(mlResult);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.retrain = async (req, res, next) => {
+  try {
+    const mlResult = await callML('/api/ml/retrain', { method: 'POST' });
+
+    if (mlResult.mlOffline) {
+      return res.status(503).json({
+        success: false,
+        message: 'ML service is offline. Start it with: cd ml-service && python app.py',
+      });
+    }
+
+    res.json(mlResult);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getCrimeTrends = async (req, res, next) => {
+  try {
+    const months = req.query.months || 6;
+    const mlResult = await callML(`/api/ml/crime-trends?months=${months}`);
+
+    if (mlResult.mlOffline) {
+      return res.status(503).json({
+        success: false,
+        message: 'ML service is offline — crime trend analysis is unavailable',
+      });
+    }
+
+    res.json(mlResult);
+  } catch (err) {
+    next(err);
+  }
+};

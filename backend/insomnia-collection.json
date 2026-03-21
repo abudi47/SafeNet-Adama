@@ -1,0 +1,1232 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-04-03T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2024.1.0",
+  "resources": [
+    {
+      "_id": "wrk_safenet",
+      "parentId": null,
+      "_type": "workspace",
+      "name": "SafeNet UPIIS API",
+      "description": "SafeNet Adama — Urban Police Integrated Information System",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "parentId": "wrk_safenet",
+      "_type": "environment",
+      "name": "Local Dev",
+      "data": {
+        "base_url": "http://localhost:5000/api",
+        "token": ""
+      }
+    },
+
+    {"_id": "fld_health", "parentId": "wrk_safenet", "_type": "request_group", "name": "🏥 Health Check"},
+    {
+      "_id": "req_health",
+      "parentId": "fld_health",
+      "_type": "request",
+      "name": "Health Check",
+      "method": "GET",
+      "url": "{{ _.base_url }}/health",
+      "headers": [],
+      "body": {}
+    },
+
+    {"_id": "fld_auth", "parentId": "wrk_safenet", "_type": "request_group", "name": "🔐 01 — Auth"},
+    {
+      "_id": "req_login_admin",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Login (Admin)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"badgeNumber\": \"POL-001\",\n  \"password\": \"Admin@2026\"\n}"
+      }
+    },
+    {
+      "_id": "req_login_cso",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Login (CSO)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"badgeNumber\": \"POL-010\",\n  \"password\": \"CsoUser@2026\"\n}"
+      }
+    },
+    {
+      "_id": "req_login_investigator",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Login (Investigator)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"badgeNumber\": \"POL-042\",\n  \"password\": \"Investigator@2026\"\n}"
+      }
+    },
+    {
+      "_id": "req_login_officer",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Login (Officer)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"badgeNumber\": \"POL-067\",\n  \"password\": \"Officer@2026\"\n}"
+      }
+    },
+    {
+      "_id": "req_login_commander",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Login (Commander)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"badgeNumber\": \"POL-002\",\n  \"password\": \"Commander@2026\"\n}"
+      }
+    },
+    {
+      "_id": "req_me",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Get Current User (me)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/me",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_register",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Register New User (Admin only)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"badgeNumber\": \"POL-100\",\n  \"fullName\": \"New Officer Test\",\n  \"email\": \"new.officer@safenet.gov.et\",\n  \"password\": \"NewOfficer@2026\",\n  \"role\": \"officer\",\n  \"stationId\": \"REPLACE_WITH_STATION_ID\"\n}"
+      }
+    },
+    {
+      "_id": "req_change_pwd",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Change Password",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/auth/password",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"currentPassword\": \"Admin@2026\",\n  \"newPassword\": \"Admin@2026New\"\n}"
+      }
+    },
+    {
+      "_id": "req_forgot_pwd",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Forgot Password",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/forgot-password",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@safenet.gov.et\"\n}"
+      }
+    },
+    {
+      "_id": "req_reset_pwd",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Reset Password",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/auth/reset-password/REPLACE_WITH_RESET_TOKEN",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"newPassword\": \"NewSecure@2026\"\n}"
+      }
+    },
+    {
+      "_id": "req_refresh_token",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Refresh Token",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/refresh-token",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"refreshToken\": \"REPLACE_WITH_REFRESH_TOKEN\"\n}"
+      }
+    },
+    {
+      "_id": "req_logout",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Logout",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/logout",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_avatar",
+      "parentId": "fld_auth",
+      "_type": "request",
+      "name": "Upload Avatar",
+      "method": "PATCH",
+      "url": "{{ _.base_url }}/auth/avatar",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {"name": "avatar", "value": "", "type": "file", "fileName": ""}
+        ]
+      }
+    },
+
+    {"_id": "fld_public", "parentId": "wrk_safenet", "_type": "request_group", "name": "🌐 02 — Public (No Auth)"},
+    {
+      "_id": "req_pub_report",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Submit Crime Report",
+      "method": "POST",
+      "url": "{{ _.base_url }}/public/report",
+      "headers": [{"name": "Content-Type", "value": "application/json"}],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"crimeType\": \"theft\",\n  \"description\": \"My laptop was stolen from a coffee shop on Kebele 04 main street while I stepped away for 2 minutes.\",\n  \"location\": {\n    \"address\": \"Kebele 04, Coffee District\",\n    \"coordinates\": { \"type\": \"Point\", \"coordinates\": [39.2700, 8.5490] }\n  },\n  \"reporterInfo\": {\n    \"nationalId\": \"FYD-5555-TT01\",\n    \"name\": \"Kidus Alemayehu\",\n    \"phone\": \"+251 966 123 456\"\n  }\n}"
+      }
+    },
+    {
+      "_id": "req_pub_track",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Track Case",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/track/FIR-2026-0042",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_wanted",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Get Wanted Persons",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/wanted",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_missing",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Get Missing Persons",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/missing",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_hotspots",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Get Public Hotspots",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/hotspots",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_stats",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Get Public Stats",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/stats",
+      "headers": [],
+      "body": {}
+    },
+
+    {"_id": "fld_cases", "parentId": "wrk_safenet", "_type": "request_group", "name": "📁 03 — Cases"},
+    {
+      "_id": "req_cases_list",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "List Cases",
+      "method": "GET",
+      "url": "{{ _.base_url }}/cases",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_cases_list_filtered",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "List Cases (filtered)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/cases?status=investigating&priority=high",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_cases_stats",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Case Stats",
+      "method": "GET",
+      "url": "{{ _.base_url }}/cases/stats",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_cases_get",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Get Case by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_cases_timeline",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Get Case Timeline",
+      "method": "GET",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID/timeline",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_cases_create",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Create Case (FIR)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/cases",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"crimeType\": \"fraud\",\n  \"description\": \"Online scam reported by citizen. Suspect impersonated bank official.\",\n  \"priority\": \"medium\",\n  \"reporterInfo\": {\n    \"nationalId\": \"FYD-4444-RR01\",\n    \"name\": \"Tigist Worku\",\n    \"phone\": \"+251 977 888 999\"\n  }\n}"
+      }
+    },
+    {
+      "_id": "req_cases_update",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Update Case",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"crimeType\": \"robbery\",\n  \"description\": \"Updated description with new witness information.\",\n  \"priority\": \"high\"\n}"
+      }
+    },
+    {
+      "_id": "req_cases_status",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Update Case Status",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID/status",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"assigned\",\n  \"reason\": \"Assigning to investigation team for follow-up\"\n}"
+      }
+    },
+    {
+      "_id": "req_cases_assign",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Assign Case to Officers",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID/assign",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"officerIds\": [\"REPLACE_WITH_OFFICER_ID\"],\n  \"notes\": \"Priority assignment — follow up within 24 hours\"\n}"
+      }
+    },
+    {
+      "_id": "req_cases_note",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Add Note to Case",
+      "method": "POST",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID/notes",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"Followed up with witness. Got additional details on suspect description.\",\n  \"type\": \"investigation_update\"\n}"
+      }
+    },
+    {
+      "_id": "req_cases_suspects",
+      "parentId": "fld_cases",
+      "_type": "request",
+      "name": "Link Suspects to Case",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/cases/REPLACE_WITH_CASE_ID/suspects",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"suspectIds\": [\"REPLACE_WITH_CRIMINAL_RECORD_ID\"]\n}"
+      }
+    },
+
+    {"_id": "fld_criminal", "parentId": "wrk_safenet", "_type": "request_group", "name": "🔍 04 — Criminal Records"},
+    {
+      "_id": "req_criminal_list",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "List Criminal Records",
+      "method": "GET",
+      "url": "{{ _.base_url }}/criminal-records",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_criminal_wanted",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "List Wanted Only",
+      "method": "GET",
+      "url": "{{ _.base_url }}/criminal-records?wantedStatus=wanted",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_criminal_lookup",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "Lookup by National ID (Fayda)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/criminal-records/lookup/FYD-1234-AB89",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_criminal_get",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "Get Record by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/criminal-records/REPLACE_WITH_RECORD_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_criminal_create",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "Create Criminal Record",
+      "method": "POST",
+      "url": "{{ _.base_url }}/criminal-records",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {"name": "nationalId", "value": "FYD-9999-ZZ01", "type": "text"},
+          {"name": "fullName", "value": "Suspect Test Record", "type": "text"},
+          {"name": "dateOfBirth", "value": "1990-05-15", "type": "text"},
+          {"name": "gender", "value": "male", "type": "text"},
+          {"name": "address", "value": "Kebele 08, Adama", "type": "text"},
+          {"name": "wantedStatus", "value": "clear", "type": "text"},
+          {"name": "photo", "value": "", "type": "file", "fileName": ""}
+        ]
+      }
+    },
+    {
+      "_id": "req_criminal_update",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "Update Criminal Record",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/criminal-records/REPLACE_WITH_RECORD_ID",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {"name": "fullName", "value": "Updated Name", "type": "text"},
+          {"name": "address", "value": "Kebele 12, Adama", "type": "text"},
+          {"name": "photo", "value": "", "type": "file", "fileName": ""}
+        ]
+      }
+    },
+    {
+      "_id": "req_criminal_status",
+      "parentId": "fld_criminal",
+      "_type": "request",
+      "name": "Update Wanted Status",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/criminal-records/REPLACE_WITH_RECORD_ID/wanted-status",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"wantedStatus\": \"wanted\",\n  \"reason\": \"New arrest warrant issued\"\n}"
+      }
+    },
+
+    {"_id": "fld_evidence", "parentId": "wrk_safenet", "_type": "request_group", "name": "📸 05 — Evidence"},
+    {
+      "_id": "req_evidence_list",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "List Evidence",
+      "method": "GET",
+      "url": "{{ _.base_url }}/evidence",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_evidence_list_filtered",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "List Evidence (by case)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/evidence?caseId=REPLACE_WITH_CASE_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_evidence_get",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "Get Evidence by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/evidence/REPLACE_WITH_EVIDENCE_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_evidence_create_json",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "Collect Evidence (JSON / URLs)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/evidence",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"caseId\": \"REPLACE_WITH_CASE_ID\",\n  \"type\": \"photo\",\n  \"description\": \"Photo of broken window at scene entrance\",\n  \"location\": { \"type\": \"Point\", \"coordinates\": [39.270, 8.548] },\n  \"mediaUrls\": [\"https://example.com/photo1.jpg\"]\n}"
+      }
+    },
+    {
+      "_id": "req_evidence_create_upload",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "Collect Evidence (File Upload)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/evidence",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {"name": "caseId", "value": "REPLACE_WITH_CASE_ID", "type": "text"},
+          {"name": "type", "value": "photo", "type": "text"},
+          {"name": "description", "value": "Scene photos uploaded from device", "type": "text"},
+          {"name": "files", "value": "", "type": "file", "fileName": ""}
+        ]
+      }
+    },
+    {
+      "_id": "req_evidence_transfer",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "Transfer Evidence",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/evidence/REPLACE_WITH_EVIDENCE_ID/transfer",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"toOfficerId\": \"REPLACE_WITH_OFFICER_ID\",\n  \"action\": \"transferred_to_lab\",\n  \"reason\": \"Sending for fingerprint analysis\"\n}"
+      }
+    },
+    {
+      "_id": "req_evidence_status",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "Update Evidence Status",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/evidence/REPLACE_WITH_EVIDENCE_ID/status",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"status\": \"in_analysis\"\n}"
+      }
+    },
+    {
+      "_id": "req_evidence_qr",
+      "parentId": "fld_evidence",
+      "_type": "request",
+      "name": "Scan QR Code",
+      "method": "GET",
+      "url": "{{ _.base_url }}/evidence/scan/REPLACE_WITH_QR_CODE",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_alerts", "parentId": "wrk_safenet", "_type": "request_group", "name": "🚨 06 — Alerts"},
+    {
+      "_id": "req_alerts_list",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "List Alerts",
+      "method": "GET",
+      "url": "{{ _.base_url }}/alerts",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_alerts_active",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Get Active Alerts",
+      "method": "GET",
+      "url": "{{ _.base_url }}/alerts/active",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_alerts_get",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Get Alert by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/alerts/REPLACE_WITH_ALERT_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_alerts_create",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Broadcast Alert (Commander)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/alerts",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"type\": \"crime\",\n  \"priority\": \"high\",\n  \"title\": \"Armed Robbery in Progress — Kebele 06\",\n  \"message\": \"Armed robbery reported at Kebele 06 commercial area. All nearby units respond immediately.\",\n  \"recipientIds\": [\"all\"]\n}"
+      }
+    },
+    {
+      "_id": "req_alerts_ack",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Acknowledge Alert",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/alerts/REPLACE_WITH_ALERT_ID/acknowledge",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_alerts_resolve",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Resolve Alert",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/alerts/REPLACE_WITH_ALERT_ID/resolve",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_alerts_delete",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Delete Alert (Commander/Admin)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/alerts/REPLACE_WITH_ALERT_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_users", "parentId": "wrk_safenet", "_type": "request_group", "name": "👥 07 — Users"},
+    {
+      "_id": "req_users_list",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "List Users",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_users_filter",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "List Users (by role)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users?role=officer",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_users_get",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Get User by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/users/REPLACE_WITH_USER_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_users_update",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Update User",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/users/REPLACE_WITH_USER_ID",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"fullName\": \"Updated Officer Name\",\n  \"email\": \"updated.officer@safenet.gov.et\",\n  \"role\": \"investigator\",\n  \"rank\": \"Sergeant\",\n  \"phone\": \"+251 911 222 333\"\n}"
+      }
+    },
+    {
+      "_id": "req_users_deactivate",
+      "parentId": "fld_users",
+      "_type": "request",
+      "name": "Deactivate User (Admin)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/users/REPLACE_WITH_USER_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_stations", "parentId": "wrk_safenet", "_type": "request_group", "name": "🏢 08 — Stations"},
+    {
+      "_id": "req_stations_list",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "List Stations",
+      "method": "GET",
+      "url": "{{ _.base_url }}/stations",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_stations_get",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "Get Station by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/stations/REPLACE_WITH_STATION_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_stations_officers",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "Get Station Officers",
+      "method": "GET",
+      "url": "{{ _.base_url }}/stations/REPLACE_WITH_STATION_ID/officers",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_stations_stats",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "Get Station Stats",
+      "method": "GET",
+      "url": "{{ _.base_url }}/stations/REPLACE_WITH_STATION_ID/stats",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_stations_create",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "Create Station (Admin)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/stations",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"stationCode\": \"STN-NEW-01\",\n  \"name\": \"New Test Station\",\n  \"district\": \"Kebele 15\",\n  \"lat\": 8.5500,\n  \"lng\": 39.2800,\n  \"contactPhone\": \"+251 222 333 444\",\n  \"address\": \"Main St, Kebele 15, Adama\"\n}"
+      }
+    },
+    {
+      "_id": "req_stations_update",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "Update Station (Admin)",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/stations/REPLACE_WITH_STATION_ID",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Updated Station Name\",\n  \"contactPhone\": \"+251 222 555 666\"\n}"
+      }
+    },
+    {
+      "_id": "req_stations_delete",
+      "parentId": "fld_stations",
+      "_type": "request",
+      "name": "Delete Station (Admin)",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/stations/REPLACE_WITH_STATION_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_patrols", "parentId": "wrk_safenet", "_type": "request_group", "name": "🚔 09 — Patrols"},
+    {
+      "_id": "req_patrols_list",
+      "parentId": "fld_patrols",
+      "_type": "request",
+      "name": "List Patrols",
+      "method": "GET",
+      "url": "{{ _.base_url }}/patrols",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_patrols_active",
+      "parentId": "fld_patrols",
+      "_type": "request",
+      "name": "Get Active Patrols",
+      "method": "GET",
+      "url": "{{ _.base_url }}/patrols/active",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_patrols_get",
+      "parentId": "fld_patrols",
+      "_type": "request",
+      "name": "Get Patrol by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/patrols/REPLACE_WITH_PATROL_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_patrols_start",
+      "parentId": "fld_patrols",
+      "_type": "request",
+      "name": "Start Patrol (Officer)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/patrols/start",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"location\": { \"lat\": 8.5469, \"lng\": 39.2671 },\n  \"vehicleId\": \"PAT-VH-020\"\n}"
+      }
+    },
+    {
+      "_id": "req_patrols_location",
+      "parentId": "fld_patrols",
+      "_type": "request",
+      "name": "Update Patrol Location",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/patrols/REPLACE_WITH_PATROL_ID/location",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"lat\": 8.5475,\n  \"lng\": 39.2685\n}"
+      }
+    },
+    {
+      "_id": "req_patrols_end",
+      "parentId": "fld_patrols",
+      "_type": "request",
+      "name": "End Patrol (Officer)",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/patrols/REPLACE_WITH_PATROL_ID/end",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_hotspots", "parentId": "wrk_safenet", "_type": "request_group", "name": "🗺️ 10 — Hotspots"},
+    {
+      "_id": "req_hotspots_list",
+      "parentId": "fld_hotspots",
+      "_type": "request",
+      "name": "List Hotspots",
+      "method": "GET",
+      "url": "{{ _.base_url }}/hotspots",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_hotspots_get",
+      "parentId": "fld_hotspots",
+      "_type": "request",
+      "name": "Get Hotspot by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/hotspots/REPLACE_WITH_HOTSPOT_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_hotspots_model",
+      "parentId": "fld_hotspots",
+      "_type": "request",
+      "name": "ML Model Status",
+      "method": "GET",
+      "url": "{{ _.base_url }}/hotspots/model-status",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_hotspots_trends",
+      "parentId": "fld_hotspots",
+      "_type": "request",
+      "name": "Crime Trends (6 months)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/hotspots/crime-trends?months=6",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_hotspots_predict",
+      "parentId": "fld_hotspots",
+      "_type": "request",
+      "name": "Run ML Prediction",
+      "method": "POST",
+      "url": "{{ _.base_url }}/hotspots/predict",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"crimeType\": \"theft\",\n  \"algorithm\": \"all\",\n  \"nClusters\": 5\n}"
+      }
+    },
+    {
+      "_id": "req_hotspots_retrain",
+      "parentId": "fld_hotspots",
+      "_type": "request",
+      "name": "Retrain ML Model (Commander)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/hotspots/retrain",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_reports", "parentId": "wrk_safenet", "_type": "request_group", "name": "📈 11 — Reports"},
+    {
+      "_id": "req_reports_dashboard",
+      "parentId": "fld_reports",
+      "_type": "request",
+      "name": "Dashboard KPIs",
+      "method": "GET",
+      "url": "{{ _.base_url }}/reports/dashboard",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_reports_generate",
+      "parentId": "fld_reports",
+      "_type": "request",
+      "name": "Generate Report",
+      "method": "POST",
+      "url": "{{ _.base_url }}/reports/generate",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"type\": \"weekly\",\n  \"period\": {\n    \"start\": \"2026-03-01T00:00:00.000Z\",\n    \"end\": \"2026-03-14T23:59:59.000Z\"\n  }\n}"
+      }
+    },
+    {
+      "_id": "req_reports_list",
+      "parentId": "fld_reports",
+      "_type": "request",
+      "name": "List Reports",
+      "method": "GET",
+      "url": "{{ _.base_url }}/reports",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_reports_get",
+      "parentId": "fld_reports",
+      "_type": "request",
+      "name": "Get Report by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/reports/REPLACE_WITH_REPORT_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_reports_export_json",
+      "parentId": "fld_reports",
+      "_type": "request",
+      "name": "Export Report (JSON)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/reports/REPLACE_WITH_REPORT_ID/export?format=json",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_reports_export_csv",
+      "parentId": "fld_reports",
+      "_type": "request",
+      "name": "Export Report (CSV)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/reports/REPLACE_WITH_REPORT_ID/export?format=csv",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_persons", "parentId": "wrk_safenet", "_type": "request_group", "name": "👤 12 — Persons"},
+    {
+      "_id": "req_persons_list",
+      "parentId": "fld_persons",
+      "_type": "request",
+      "name": "List Persons",
+      "method": "GET",
+      "url": "{{ _.base_url }}/persons",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_persons_lookup",
+      "parentId": "fld_persons",
+      "_type": "request",
+      "name": "Lookup by National ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/persons/lookup/FYD-7777-XY01",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_persons_get",
+      "parentId": "fld_persons",
+      "_type": "request",
+      "name": "Get Person by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/persons/REPLACE_WITH_PERSON_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_persons_create",
+      "parentId": "fld_persons",
+      "_type": "request",
+      "name": "Create Person",
+      "method": "POST",
+      "url": "{{ _.base_url }}/persons",
+      "headers": [
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {"name": "fullName", "value": "Witness Test Person", "type": "text"},
+          {"name": "type", "value": "witness", "type": "text"},
+          {"name": "nationalId", "value": "FYD-8888-WW01", "type": "text"},
+          {"name": "phone", "value": "+251 944 555 666", "type": "text"},
+          {"name": "address", "value": "Kebele 03, Adama", "type": "text"},
+          {"name": "statement", "value": "Witnessed the incident from across the street at approximately 14:30.", "type": "text"},
+          {"name": "linkedCases", "value": "REPLACE_WITH_CASE_ID", "type": "text"},
+          {"name": "photo", "value": "", "type": "file", "fileName": ""}
+        ]
+      }
+    },
+    {
+      "_id": "req_persons_update",
+      "parentId": "fld_persons",
+      "_type": "request",
+      "name": "Update Person",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/persons/REPLACE_WITH_PERSON_ID",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"statement\": \"Updated statement with additional details from follow-up interview.\",\n  \"phone\": \"+251 944 777 888\"\n}"
+      }
+    },
+
+    {"_id": "fld_audit", "parentId": "wrk_safenet", "_type": "request_group", "name": "📜 13 — Audit Logs"},
+    {
+      "_id": "req_audit_list",
+      "parentId": "fld_audit",
+      "_type": "request",
+      "name": "List Audit Logs",
+      "method": "GET",
+      "url": "{{ _.base_url }}/audit-logs",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_audit_filtered",
+      "parentId": "fld_audit",
+      "_type": "request",
+      "name": "Audit Logs (filtered)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/audit-logs?action=CASE_CREATED",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_audit_get",
+      "parentId": "fld_audit",
+      "_type": "request",
+      "name": "Get Audit Log by ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/audit-logs/REPLACE_WITH_LOG_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_audit_user",
+      "parentId": "fld_audit",
+      "_type": "request",
+      "name": "Audit Logs by User",
+      "method": "GET",
+      "url": "{{ _.base_url }}/audit-logs/user/REPLACE_WITH_USER_ID",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+
+    {"_id": "fld_fayda", "parentId": "wrk_safenet", "_type": "request_group", "name": "🪪 14 — Fayda ID Verification"},
+    {
+      "_id": "req_fayda_public",
+      "parentId": "fld_fayda",
+      "_type": "request",
+      "name": "Public Verify (no auth)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/fayda/public/verify/FYD-1001-AA01",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_fayda_verify",
+      "parentId": "fld_fayda",
+      "_type": "request",
+      "name": "Full Verify + Criminal Check",
+      "method": "GET",
+      "url": "{{ _.base_url }}/fayda/verify/FYD-1234-AB89",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_fayda_suspended",
+      "parentId": "fld_fayda",
+      "_type": "request",
+      "name": "Verify Suspended ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/fayda/verify/FYD-1005-EE05",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_fayda_search",
+      "parentId": "fld_fayda",
+      "_type": "request",
+      "name": "Search Citizens by Name",
+      "method": "GET",
+      "url": "{{ _.base_url }}/fayda/search?q=Tigist",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    },
+    {
+      "_id": "req_fayda_notfound",
+      "parentId": "fld_fayda",
+      "_type": "request",
+      "name": "Verify Non-existent ID",
+      "method": "GET",
+      "url": "{{ _.base_url }}/fayda/verify/FYD-0000-XX00",
+      "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
+      "body": {}
+    }
+  ]
+}
