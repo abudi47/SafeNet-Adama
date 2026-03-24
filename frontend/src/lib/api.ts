@@ -1,5 +1,6 @@
 import axios from 'axios';
 
+// Falls back to same-origin API proxy when env var is not provided.
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const api = axios.create({
