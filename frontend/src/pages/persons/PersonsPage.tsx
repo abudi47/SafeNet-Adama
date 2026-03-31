@@ -1,0 +1,631 @@
+import { useState, useEffect, useCallback } from "react"
+import { useTranslation } from "react-i18next"
+import { Link } from "react-router-dom"
+import { motion, AnimatePresence } from "framer-motion"
+import {
+
+  Plus,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  FileX2,
+  Phone,
+  MapPin,
+  FileText,
+  Loader2,
+  Edit,
+  IdCard,
+  MessageSquare,
+  AlertTriangle,
+  ExternalLink,
+  Upload,
+} from "lucide-react"
+import { personsAPI } from "@/lib/api"
+import { useAuth } from "@/contexts/AuthContext"
+import { formatDate, getInitials } from "@/lib/utils"
+import { useToast } from "@/components/ui/use-toast"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Badge } from "@/components/ui/badge"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Textarea } from "@/components/ui/textarea"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import type { Person, Case } from "@/types"
+
+const PAGE_SIZE = 15
+
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
+}
+
+const item = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0 },
+}
+
+function label(value: string) {
+  return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+}
+
+const TYPE_STYLES: Record<string, string> = {
+  victim: "bg-destructive/15 text-destructive border-destructive/30",
+  witness: "bg-info/15 text-info border-info/30",
+  complainant: "bg-chart-5/15 text-chart-5 border-chart-5/30",
+  relative: "bg-muted text-muted-foreground border-border",
+}
+
+const PERSON_TYPES = ["victim", "witness", "complainant", "relative"] as const
+
+const emptyForm = {
+  fullName: "",
+  nationalId: "",
+  type: "victim" as string,
+  phone: "",
+  address: "",
+  statement: "",
+  caseIds: "",
+}
+
+export default function PersonsPage() {
+  const { user } = useAuth()
+  const { toast } = useToast()
+  const { t } = useTranslation()
+
+  const [persons, setPersons] = useState<Person[]>([])
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
+  const [total, setTotal] = useState(0)
+
+  const [search, setSearch] = useState("")
+  const [activeTab, setActiveTab] = useState("all")
+
+  const [lookupId, setLookupId] = useState("")
+  const [lookupLoading, setLookupLoading] = useState(false)
+  const [lookupResult, setLookupResult] = useState<{ found: boolean; persons?: Person[] } | null>(null)
+
+  const [addOpen, setAddOpen] = useState(false)
+  const [addForm, setAddForm] = useState({ ...emptyForm })
+  const [saving, setSaving] = useState(false)
+  const [personPhoto, setPersonPhoto] = useState<File | null>(null)
+
+  const [editOpen, setEditOpen] = useState(false)
+  const [editForm, setEditForm] = useState({ ...emptyForm, _id: "" })
+
+  const typeFilter = activeTab === "all" ? "" : activeTab
+
+  const fetchPersons = useCallback(async () => {
+    setLoading(true)
+    try {
+      const params: Record<string, any> = { page, limit: PAGE_SIZE, sort: "-createdAt" }
+      if (search.trim()) params.search = search.trim()
+      if (typeFilter) params.type = typeFilter
+      const { data } = await personsAPI.list(params)
+      setPersons(data.data ?? [])
+      if (data.pagination) {
+        setTotalPages(data.pagination.pages)
+        setTotal(data.pagination.total)
+      }
+    } catch {
+      toast({ variant: "destructive", title: "Error", description: "Failed to load persons" })
+      setPersons([])
+    } finally {
+      setLoading(false)
+    }
+  }, [page, search, typeFilter])
+
+  useEffect(() => { fetchPersons() }, [fetchPersons])
+  useEffect(() => { setPage(1) }, [search, activeTab])
+
+  async function handleLookup() {
+    if (!lookupId.trim()) return
+    setLookupLoading(true)
+    setLookupResult(null)
+    try {
+      const { data } = await personsAPI.lookup(lookupId.trim())
+      const found = Array.isArray(data.data) ? data.data : data.data ? [data.data] : []
+      setLookupResult({ found: found.length > 0, persons: found })
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        setLookupResult({ found: false })
+      } else {
+        toast({ title: "Lookup failed", variant: "destructive" })
+      }
+    } finally {
+      setLookupLoading(false)
+    }
+  }
+
+  async function handleAdd() {
+    if (!addForm.fullName.trim()) {
+      toast({ title: "Full name is required", variant: "destructive" })
+      return
+    }
+    setSaving(true)
+    try {
+      if (personPhoto) {
+        const formData = new FormData()
+        formData.append('fullName', addForm.fullName.trim())
+        formData.append('type', addForm.type)
+        if (addForm.nationalId.trim()) formData.append('nationalId', addForm.nationalId.trim())
+        if (addForm.phone.trim()) formData.append('phone', addForm.phone.trim())
+        if (addForm.address.trim()) formData.append('address', addForm.address.trim())
+        if (addForm.statement.trim()) formData.append('statement', addForm.statement.trim())
+        if (addForm.caseIds.trim()) {
+          const ids = addForm.caseIds.split(",").map((s: string) => s.trim()).filter(Boolean)
+          ids.forEach(id => formData.append('caseIds', id))
+        }
+        formData.append('photo', personPhoto)
+        await personsAPI.create(formData)
+      } else {
+        const payload: any = {
+          fullName: addForm.fullName.trim(),
+          type: addForm.type,
+        }
+        if (addForm.nationalId.trim()) payload.nationalId = addForm.nationalId.trim()
+        if (addForm.phone.trim()) payload.phone = addForm.phone.trim()
+        if (addForm.address.trim()) payload.address = addForm.address.trim()
+        if (addForm.statement.trim()) payload.statement = addForm.statement.trim()
+        if (addForm.caseIds.trim()) {
+          payload.caseIds = addForm.caseIds.split(",").map((s: string) => s.trim()).filter(Boolean)
+        }
+        await personsAPI.create(payload)
+      }
+      toast({ title: "Person added", variant: "success" })
+      setAddOpen(false)
+      setPersonPhoto(null)
+      setAddForm({ ...emptyForm })
+      fetchPersons()
+    } catch (err: any) {
+      toast({ title: "Failed to add person", description: err?.response?.data?.message || "An error occurred.", variant: "destructive" })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleEdit() {
+    if (!editForm._id || !editForm.fullName.trim()) return
+    setSaving(true)
+    try {
+      const payload: any = {
+        fullName: editForm.fullName.trim(),
+        type: editForm.type,
+      }
+      if (editForm.nationalId.trim()) payload.nationalId = editForm.nationalId.trim()
+      if (editForm.phone.trim()) payload.phone = editForm.phone.trim()
+      if (editForm.address.trim()) payload.address = editForm.address.trim()
+      if (editForm.statement.trim()) payload.statement = editForm.statement.trim()
+      if (editForm.caseIds.trim()) {
+        payload.caseIds = editForm.caseIds.split(",").map((s: string) => s.trim()).filter(Boolean)
+      }
+      await personsAPI.update(editForm._id, payload)
+      toast({ title: "Person updated", variant: "success" })
+      setEditOpen(false)
+      fetchPersons()
+    } catch (err: any) {
+      toast({ title: "Failed to update", description: err?.response?.data?.message || "An error occurred.", variant: "destructive" })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function openEdit(p: Person) {
+    const caseIdStrings = (p.caseIds ?? []).map((c) => (typeof c === "string" ? c : (c as Case)._id)).join(", ")
+    setEditForm({
+      _id: p._id,
+      fullName: p.fullName,
+      nationalId: p.nationalId ?? "",
+      type: p.type,
+      phone: p.phone ?? "",
+      address: p.address ?? "",
+      statement: p.statement ?? "",
+      caseIds: caseIdStrings,
+    })
+    setEditOpen(true)
+  }
+
+  function getCaseCount(p: Person) {
+    return p.caseIds?.length ?? 0
+  }
+
+  function PersonFormFields({ form, setForm, photo, onPhotoChange }: { form: typeof emptyForm; setForm: (fn: (prev: any) => any) => void; photo?: File | null; onPhotoChange?: (file: File | null) => void }) {
+    return (
+      <div className="grid gap-4 py-4">
+        <div className="grid gap-2">
+          <Label>Full Name *</Label>
+          <Input
+            placeholder="Enter full name"
+            value={form.fullName}
+            onChange={(e) => setForm((f: any) => ({ ...f, fullName: e.target.value }))}
+          />
+        </div>
+        {onPhotoChange && (
+          <div className="grid gap-2">
+            <Label>Photo</Label>
+            <div className="rounded-lg border-2 border-dashed border-border p-4 text-center hover:border-primary/50 transition-colors">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                id="person-photo-upload"
+                onChange={(e) => onPhotoChange(e.target.files?.[0] || null)}
+              />
+              {photo ? (
+                <div className="flex items-center justify-center gap-3">
+                  <img src={URL.createObjectURL(photo)} className="h-20 w-20 object-cover rounded-lg border" />
+                  <Button type="button" variant="ghost" size="sm" onClick={() => onPhotoChange(null)}>
+                    Remove
+                  </Button>
+                </div>
+              ) : (
+                <label htmlFor="person-photo-upload" className="cursor-pointer">
+                  <Upload className="h-6 w-6 mx-auto text-muted-foreground mb-1" />
+                  <p className="text-sm text-muted-foreground">Click to upload photo</p>
+                  <p className="text-xs text-muted-foreground mt-1">JPEG, PNG, WebP · 5MB max</p>
+                </label>
+              )}
+            </div>
+          </div>
+        )}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label>National ID</Label>
+            <Input
+              placeholder="Optional"
+              value={form.nationalId}
+              onChange={(e) => setForm((f: any) => ({ ...f, nationalId: e.target.value }))}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label>Type *</Label>
+            <Select value={form.type} onValueChange={(v) => setForm((f: any) => ({ ...f, type: v }))}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {PERSON_TYPES.map((t) => (
+                  <SelectItem key={t} value={t}>{label(t)}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-2">
+            <Label>Phone</Label>
+            <Input
+              placeholder="Phone number"
+              value={form.phone}
+              onChange={(e) => setForm((f: any) => ({ ...f, phone: e.target.value }))}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label>Address</Label>
+            <Input
+              placeholder="Address"
+              value={form.address}
+              onChange={(e) => setForm((f: any) => ({ ...f, address: e.target.value }))}
+            />
+          </div>
+        </div>
+        <div className="grid gap-2">
+          <Label>Statement</Label>
+          <Textarea
+            placeholder="Person's statement or notes..."
+            value={form.statement}
+            onChange={(e) => setForm((f: any) => ({ ...f, statement: e.target.value }))}
+            rows={3}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label>Linked Case IDs</Label>
+          <Input
+            placeholder="Comma-separated case IDs"
+            value={form.caseIds}
+            onChange={(e) => setForm((f: any) => ({ ...f, caseIds: e.target.value }))}
+          />
+          <p className="text-xs text-muted-foreground">Separate multiple case IDs with commas.</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="space-y-6"
+    >
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("persons.title")}</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {t("persons.subtitle")}
+          </p>
+        </div>
+        {["admin", "investigator", "cso", "officer"].includes(user?.role || "") && (
+        <Dialog open={addOpen} onOpenChange={setAddOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              {t("persons.addPerson")}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Add Person</DialogTitle>
+              <DialogDescription>Register a new person in the system.</DialogDescription>
+            </DialogHeader>
+            <PersonFormFields form={addForm} setForm={setAddForm} photo={personPhoto} onPhotoChange={setPersonPhoto} />
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
+              <Button onClick={handleAdd} disabled={saving}>
+                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Add Person
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+        )}
+      </div>
+
+      {/* National ID Lookup */}
+      <Card className="border-success/20">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <IdCard className="h-4 w-4 text-primary" />
+            National ID Lookup
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search persons by National ID..."
+                value={lookupId}
+                onChange={(e) => setLookupId(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleLookup()}
+                className="pl-9"
+              />
+            </div>
+            <Button onClick={handleLookup} disabled={lookupLoading || !lookupId.trim()} variant="outline">
+              {lookupLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+              Lookup
+            </Button>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {lookupResult && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+              >
+                {lookupResult.found && lookupResult.persons && lookupResult.persons.length > 0 ? (
+                  <div className="space-y-2">
+                    {lookupResult.persons.map((p) => (
+                      <Card key={p._id}>
+                        <CardContent className="flex items-center justify-between p-3">
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-9 w-9">
+                              <AvatarFallback className="text-xs">{getInitials(p.fullName)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <p className="font-medium">{p.fullName}</p>
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <Badge variant="outline" className={TYPE_STYLES[p.type] ?? ""}>{label(p.type)}</Badge>
+                                <span>{getCaseCount(p)} case(s)</span>
+                              </div>
+                            </div>
+                          </div>
+                          <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
+                            <Edit className="h-3.5 w-3.5" />
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                    <AlertTriangle className="h-4 w-4" />
+                    No persons found for National ID <strong>{lookupId}</strong>.
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </CardContent>
+      </Card>
+
+      {/* Tabs + Search */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <TabsList>
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="victim">Victims</TabsTrigger>
+            <TabsTrigger value="witness">Witnesses</TabsTrigger>
+            <TabsTrigger value="complainant">Complainants</TabsTrigger>
+          </TabsList>
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search by name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+        </div>
+
+        {/* Shared content for all tabs (server-filtered) */}
+        {["all", "victim", "witness", "complainant"].map((tab) => (
+          <TabsContent key={tab} value={tab}>
+            <Card>
+              <CardContent className="p-0">
+                {loading ? (
+                  <div className="space-y-1 p-4">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <Skeleton key={i} className="h-12 w-full" />
+                    ))}
+                  </div>
+                ) : persons.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <FileX2 className="mb-4 h-12 w-12 text-muted-foreground/50" />
+                    <h3 className="text-lg font-semibold">{t("persons.noPersons")}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Try adjusting your search or add a new person.
+                    </p>
+                    <Button className="mt-4" variant="outline" onClick={() => setAddOpen(true)}>
+                      <Plus className="mr-2 h-4 w-4" /> {t("persons.addPerson")}
+                    </Button>
+                  </div>
+                ) : (
+                  <motion.div variants={container} initial="hidden" animate="show">
+                    <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Full Name</TableHead>
+                          <TableHead>National ID</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead>Phone</TableHead>
+                          <TableHead className="text-center">Cases</TableHead>
+                          <TableHead>Statement</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {persons.map((p) => (
+                          <motion.tr
+                            key={p._id}
+                            variants={item}
+                            className="border-b transition-colors hover:bg-muted/50"
+                          >
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <Avatar className="h-8 w-8">
+                                  <AvatarFallback className="text-xs">
+                                    {getInitials(p.fullName)}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <span className="font-medium">{p.fullName}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="font-mono text-sm text-muted-foreground">
+                              {p.nationalId || "—"}
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className={TYPE_STYLES[p.type] ?? ""}>
+                                {label(p.type)}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-muted-foreground">
+                              {p.phone ? (
+                                <span className="flex items-center gap-1">
+                                  <Phone className="h-3.5 w-3.5" />
+                                  {p.phone}
+                                </span>
+                              ) : "—"}
+                            </TableCell>
+                            <TableCell className="text-center">{getCaseCount(p)}</TableCell>
+                            <TableCell className="max-w-[200px]">
+                              {p.statement ? (
+                                <span className="flex items-center gap-1 truncate text-sm text-muted-foreground" title={p.statement}>
+                                  <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+                                  {p.statement.length > 60 ? p.statement.slice(0, 60) + "..." : p.statement}
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground">—</span>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
+                                <Edit className="h-3.5 w-3.5" />
+                              </Button>
+                            </TableCell>
+                          </motion.tr>
+                        ))}
+                      </TableBody>
+                    </Table>
+                    </div>
+                  </motion.div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        ))}
+      </Tabs>
+
+      {/* Pagination */}
+      {!loading && persons.length > 0 && (
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">
+            Showing{" "}
+            <span className="font-medium">{(page - 1) * PAGE_SIZE + 1}</span>
+            {" – "}
+            <span className="font-medium">{Math.min(page * PAGE_SIZE, total)}</span>{" "}
+            of <span className="font-medium">{total}</span> persons
+          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <ChevronLeft className="mr-1 h-4 w-4" /> Previous
+            </Button>
+            <span className="text-sm text-muted-foreground">
+              Page {page} of {totalPages}
+            </span>
+            <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              Next <ChevronRight className="ml-1 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Person Dialog */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Person</DialogTitle>
+            <DialogDescription>Update this person's information.</DialogDescription>
+          </DialogHeader>
+          <PersonFormFields form={editForm} setForm={setEditForm} />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={handleEdit} disabled={saving}>
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </motion.div>
+  )
+}
