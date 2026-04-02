@@ -1,0 +1,46 @@
+# SafeNet-Adama line-ending and binary handling
+# See: https://git-scm.com/docs/gitattributes
+
+# Default: let Git decide, but normalize to LF in the repo.
+* text=auto eol=lf
+
+# Source / config — always LF in the repo.
+*.js        text eol=lf
+*.jsx       text eol=lf
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.json      text eol=lf
+*.md        text eol=lf
+*.html      text eol=lf
+*.css       text eol=lf
+*.scss      text eol=lf
+*.svg       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.dockerfile text eol=lf
+.env.example text eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+# Binary assets — never touched by Git's eol logic.
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.webp      binary
+*.ico       binary
+*.pdf       binary
+*.zip       binary
+*.gz        binary
+*.tar       binary
+
+# ML artifacts.
+*.joblib    binary
+*.pkl       binary
+*.h5        binary
+*.onnx      binary
