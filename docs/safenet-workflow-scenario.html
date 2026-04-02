@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeNet UPIIS - Real-World Workflow Scenario</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0e27;
+    color: #e0e6ed;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .header {
+    text-align: center;
+    padding: 36px 20px 20px;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0a0e27 100%);
+    border-bottom: 1px solid rgba(99,179,237,0.15);
+  }
+  .header h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #63b3ed, #b794f4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .header p { color: #8892b0; font-size: 0.95rem; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 30px 24px 80px; }
+
+  /* ===== SCENARIO INTRO ===== */
+  .scenario-box {
+    background: linear-gradient(135deg, rgba(99,179,237,0.08), rgba(183,148,244,0.08));
+    border: 1px solid rgba(99,179,237,0.2);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+  }
+  .scenario-box h2 { font-size: 1.2rem; color: #63b3ed; margin-bottom: 10px; }
+  .scenario-box .scene-detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .scene-item {
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .scene-item .label { font-size: 0.7rem; color: #8892b0; text-transform: uppercase; letter-spacing: 1px; }
+  .scene-item .value { font-size: 0.9rem; color: #ccd6f6; font-weight: 600; margin-top: 2px; }
+
+  /* ===== WHO DOES WHAT BOX ===== */
+  .clarify-box {
+    background: rgba(252,129,129,0.06);
+    border: 1px solid rgba(252,129,129,0.2);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 40px;
+  }
+  .clarify-box h3 { color: #fc8181; font-size: 1.05rem; margin-bottom: 12px; }
+  .clarify-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .clarify-card {
+    background: rgba(255,255,255,0.025);
+    border-radius: 10px;
+    padding: 16px 20px;
+    border-left: 3px solid;
+  }
+  .clarify-card h4 { font-size: 0.9rem; margin-bottom: 6px; }
+  .clarify-card .does { font-size: 0.82rem; color: #48bb78; margin-bottom: 4px; }
+  .clarify-card .does::before { content: '✓ '; }
+  .clarify-card .doesnt { font-size: 0.82rem; color: #fc8181; margin-bottom: 4px; }
+  .clarify-card .doesnt::before { content: '✗ '; }
+
+  /* ===== WORKFLOW TIMELINE ===== */
+  .workflow-title {
+    text-align: center;
+    font-size: 1.3rem;
+    color: #ccd6f6;
+    margin-bottom: 8px;
+    font-weight: 700;
+  }
+  .workflow-subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8892b0;
+    margin-bottom: 32px;
+  }
+
+  .timeline { position: relative; padding-left: 0; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 36px;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #48bb78, #f6ad55, #fc8181, #b794f4, #63b3ed, #f6e05e, #48bb78);
+    border-radius: 3px;
+  }
+
+  .step {
+    position: relative;
+    padding-left: 84px;
+    padding-bottom: 36px;
+    animation: fadeIn 0.5s ease forwards;
+    opacity: 0;
+  }
+  .step:last-child { padding-bottom: 0; }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .step-number {
+    position: absolute;
+    left: 16px;
+    top: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    z-index: 2;
+    border: 3px solid;
+  }
+
+  .step-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 22px 24px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .step-card:hover {
+    background: rgba(255,255,255,0.04);
+    transform: translateX(4px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  }
+
+  .step-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .step-card h3 { font-size: 1rem; color: #ccd6f6; margin-bottom: 8px; }
+  .step-card .narrative {
+    font-size: 0.88rem;
+    color: #a8b2d1;
+    line-height: 1.65;
+    margin-bottom: 12px;
+  }
+  .step-card .narrative strong { color: #ccd6f6; }
+  .step-card .system-action {
+    background: rgba(99,179,237,0.06);
+    border: 1px solid rgba(99,179,237,0.12);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    color: #63b3ed;
+    margin-top: 8px;
+  }
+  .step-card .system-action::before { content: '⚡ System: '; font-weight: 700; }
+
+  .step-card .handoff {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    font-size: 0.78rem;
+    color: #8892b0;
+  }
+  .handoff-arrow {
+    font-size: 1.2rem;
+    color: #f6e05e;
+  }
+
+  /* ===== FLOW DIAGRAM ===== */
+  .flow-section { margin-top: 50px; }
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 30px 10px;
+    overflow-x: auto;
+  }
+  .flow-node {
+    padding: 14px 20px;
+    border-radius: 12px;
+    text-align: center;
+    min-width: 120px;
+    border: 2px solid;
+    position: relative;
+  }
+  .flow-node .fn-icon { font-size: 1.4rem; }
+  .flow-node .fn-role { font-size: 0.7rem; font-weight: 700; margin-top: 2px; }
+  .flow-node .fn-action { font-size: 0.68rem; color: #8892b0; margin-top: 4px; line-height: 1.3; }
+  .flow-arrow {
+    font-size: 1.5rem;
+    color: #4a5568;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+
+  /* ===== KEY INSIGHT ===== */
+  .insight-box {
+    background: linear-gradient(135deg, rgba(246,224,94,0.06), rgba(246,173,85,0.06));
+    border: 1px solid rgba(246,224,94,0.2);
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-top: 40px;
+  }
+  .insight-box h3 { color: #f6e05e; font-size: 1rem; margin-bottom: 12px; }
+  .insight-box p { font-size: 0.88rem; color: #a8b2d1; line-height: 1.65; }
+  .insight-box .key { color: #f6e05e; font-weight: 700; }
+
+  /* Colors */
+  .c-citizen { --c: #48bb78; }
+  .c-cso { --c: #f6ad55; }
+  .c-admin { --c: #fc8181; }
+  .c-investigator { --c: #b794f4; }
+  .c-police { --c: #63b3ed; }
+  .c-commander { --c: #f6e05e; }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.4rem; }
+    .clarify-grid { grid-template-columns: 1fr; }
+    .step { padding-left: 70px; }
+    .timeline::before { left: 28px; }
+    .step-number { left: 8px; width: 38px; height: 38px; font-size: 0.75rem; }
+    .flow-diagram { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>SafeNet UPIIS - Complete Workflow Scenario</h1>
+  <p>A real-world case walkthrough from citizen report to case closure</p>
+</div>
+
+<div class="container">
+
+  <!-- ===== CLARIFICATION ===== -->
+  <div class="clarify-box">
+    <h3>Who Assigns Cases? — The Key Distinction</h3>
+    <div class="clarify-grid">
+      <div class="clarify-card" style="border-color: #f6ad55;">
+        <h4 style="color: #f6ad55;">🎧 CSO (Customer Service Officer)</h4>
+        <div class="does">Reviews and validates citizen reports</div>
+        <div class="does">Creates the official FIR (First Information Report)</div>
+        <div class="does">Assigns priority level (high, medium, low)</div>
+        <div class="does">Forwards the validated case to the Administrator</div>
+        <div class="doesnt">Does NOT assign investigators or officers</div>
+        <div class="doesnt">Does NOT manage case workflow after forwarding</div>
+      </div>
+      <div class="clarify-card" style="border-color: #fc8181;">
+        <h4 style="color: #fc8181;">⚙️ Administrator</h4>
+        <div class="does">Receives validated FIRs from CSOs</div>
+        <div class="does">Assigns cases to Investigators and Police units</div>
+        <div class="does">Monitors investigation progress</div>
+        <div class="does">Reassigns cases if needed</div>
+        <div class="doesnt">Does NOT create FIRs (that's the CSO's job)</div>
+        <div class="doesnt">Does NOT investigate cases (that's the Investigator's job)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCENARIO INTRO ===== -->
+  <div class="scenario-box">
+    <h2>Real-World Scenario: "The Market District Robbery"</h2>
+    <p style="color:#a8b2d1; font-size:0.9rem; margin-bottom:8px;">
+      A shop owner in Adama's busy market district witnesses a robbery at a neighboring electronics store.
+      He decides to report it through the SafeNet public portal. Here's how the case flows through every role in the system, step by step.
+    </p>
+    <div class="scene-detail">
+      <div class="scene-item"><div class="label">Crime Type</div><div class="value">Armed Robbery</div></div>
+      <div class="scene-item"><div class="label">Location</div><div class="value">Adama Market District, Zone 3</div></div>
+      <div class="scene-item"><div class="label">Reporter</div><div class="value">Ato Kebede (Shop Owner)</div></div>
+      <div class="scene-item"><div class="label">Date & Time</div><div class="value">Tuesday, 2:30 PM</div></div>
+    </div>
+  </div>
+
+  <!-- ===== LINEAR FLOW DIAGRAM ===== -->
+  <div class="flow-section">
+    <div class="workflow-title">Case Flow Summary</div>
+    <div class="workflow-subtitle">Follow the case as it passes through each role</div>
+    <div class="flow-diagram">
+      <div class="flow-node" style="background:#48bb7812; border-color:#48bb78;">
+        <div class="fn-icon">👤</div>
+        <div class="fn-role" style="color:#48bb78">CITIZEN</div>
+        <div class="fn-action">Reports crime</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:#f6ad5512; border-color:#f6ad55;">
+        <div class="fn-icon">🎧</div>
+        <div class="fn-role" style="color:#f6ad55">CSO</div>
+        <div class="fn-action">Validates &<br>creates FIR</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:#fc818112; border-color:#fc8181;">
+        <div class="fn-icon">⚙️</div>
+        <div class="fn-role" style="color:#fc8181">ADMIN</div>
+        <div class="fn-action">Assigns case<br>to team</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:#b794f412; border-color:#b794f4;">
+        <div class="fn-icon">🔍</div>
+        <div class="fn-role" style="color:#b794f4">INVESTIGATOR</div>
+        <div class="fn-action">Investigates<br>& collects evidence</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:#63b3ed12; border-color:#63b3ed;">
+        <div class="fn-icon">👮</div>
+        <div class="fn-role" style="color:#63b3ed">POLICE OFFICER</div>
+        <div class="fn-action">Field ops,<br>ID checks, arrests</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:#f6e05e12; border-color:#f6e05e;">
+        <div class="fn-icon">⭐</div>
+        <div class="fn-role" style="color:#f6e05e">COMMANDER</div>
+        <div class="fn-action">Approves closure<br>& strategy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DETAILED TIMELINE ===== -->
+  <div class="workflow-title" style="margin-top:40px;">Step-by-Step Walkthrough</div>
+  <div class="workflow-subtitle">What happens at each stage — with system actions</div>
+
+  <div class="timeline">
+
+    <!-- STEP 1: CITIZEN -->
+    <div class="step c-citizen" style="animation-delay:0.1s">
+      <div class="step-number" style="background:#48bb7820; color:#48bb78; border-color:#48bb78;">1</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#48bb7815; color:#48bb78;">👤 Citizen — Ato Kebede</div>
+        <h3>Reports the Robbery via Public Portal</h3>
+        <div class="narrative">
+          Ato Kebede opens the <strong>SafeNet public web portal</strong> on his phone. He enters his <strong>National ID (Fayda)</strong> number. The system verifies his identity through the <strong>Fayda API</strong> and auto-fills his name and contact info.
+          <br><br>
+          He describes what he saw: <em>"Two men with knives entered Dawit Electronics around 2:15 PM. They took phones and cash. They fled on a blue Bajaj heading toward Zone 5."</em> He also attaches a <strong>photo</strong> he took of the fleeing suspects.
+          <br><br>
+          He clicks <strong>"Submit Report"</strong>.
+        </div>
+        <div class="system-action">Generates unique Case ID <strong>#ADM-2026-04-0487</strong>. Stores the report in the database. Sends notification to the CSO queue at the nearest district station. Sends SMS to Kebede: "Your report has been received. Track with ID: ADM-2026-04-0487."</div>
+        <div class="handoff">
+          <span class="handoff-arrow">➡️</span>
+          <span>Case moves to the <strong>CSO's pending review queue</strong> at Adama District 3 Station</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: CSO -->
+    <div class="step c-cso" style="animation-delay:0.2s">
+      <div class="step-number" style="background:#f6ad5520; color:#f6ad55; border-color:#f6ad55;">2</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#f6ad5515; color:#f6ad55;">🎧 CSO — Officer Marta</div>
+        <h3>Validates Report & Creates Official FIR</h3>
+        <div class="narrative">
+          Officer Marta (Customer Service Officer) logs into the <strong>web dashboard</strong> at District 3 station. She sees Kebede's report in her <strong>pending queue</strong>.
+          <br><br>
+          She <strong>reviews the details</strong> — the description is clear, the photo is attached, the location is specific. She cross-references the incident time with other reports and confirms no duplicate exists.
+          <br><br>
+          She clicks <strong>"Convert to FIR"</strong>, which creates the official <strong>First Information Report</strong>. She sets the priority to <strong>"High"</strong> (armed robbery, suspects still at large). She adds a note: <em>"Suspects described — photo attached. Blue Bajaj heading Zone 5. Recommend immediate patrol dispatch."</em>
+          <br><br>
+          She clicks <strong>"Forward to Admin"</strong>.
+        </div>
+        <div class="system-action">FIR officially created with number <strong>FIR-D3-2026-0312</strong>. Case status set to "Pending Assignment". Administrator at District 3 receives a priority notification. Citizen Kebede receives update: "Your report is now an official case."</div>
+        <div class="handoff">
+          <span class="handoff-arrow">➡️</span>
+          <span>Case lands on the <strong>Administrator's dashboard</strong> as a new high-priority FIR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: ADMINISTRATOR -->
+    <div class="step c-admin" style="animation-delay:0.3s">
+      <div class="step-number" style="background:#fc818120; color:#fc8181; border-color:#fc8181;">3</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#fc818115; color:#fc8181;">⚙️ Administrator — Inspector Tadesse</div>
+        <h3>Assigns Case to Investigator & Dispatches Police</h3>
+        <div class="narrative">
+          Inspector Tadesse sees the new high-priority FIR on his <strong>cases dashboard</strong>. He reads the CSO's notes and the citizen's description.
+          <br><br>
+          He checks <strong>investigator workloads</strong> on the dashboard. Detective Almaz has capacity and experience with robbery cases. He <strong>assigns the case to Detective Almaz</strong> (Investigator) with instructions: <em>"Armed robbery — high priority. Collect CCTV from neighboring shops. Interview victim Dawit."</em>
+          <br><br>
+          He also dispatches <strong>two patrol officers</strong> (Officer Bekele and Officer Selam) via the system to the market area to search for the blue Bajaj and secure the scene.
+          <br><br>
+          He updates the <strong>Wanted Persons</strong> registry with the suspect descriptions from Kebede's photo.
+        </div>
+        <div class="system-action">Case assigned to Detective Almaz — status changes to "Investigating". Push notifications sent to Detective Almaz's web portal and Officers Bekele & Selam's mobile apps. Wanted person alert published to the public portal and all officer feeds. Audit log records all assignment actions.</div>
+        <div class="handoff">
+          <span class="handoff-arrow">➡️</span>
+          <span>Case splits: <strong>Investigator</strong> starts the case file | <strong>Police Officers</strong> dispatched to the field</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: POLICE OFFICER (FIELD) -->
+    <div class="step c-police" style="animation-delay:0.4s">
+      <div class="step-number" style="background:#63b3ed20; color:#63b3ed; border-color:#63b3ed;">4</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#63b3ed15; color:#63b3ed;">👮 Police Officer — Officer Bekele (Field)</div>
+        <h3>Field Operations: ID Check, Evidence Collection, Arrest</h3>
+        <div class="narrative">
+          Officer Bekele receives the dispatch alert on his <strong>mobile app</strong> while on patrol. The <strong>Patrol HUD</strong> shows the crime location on GPS and the suspect descriptions.
+          <br><br>
+          He and Officer Selam head to Zone 5. Near a bus station, they spot a man matching the description near a blue Bajaj. Officer Bekele opens the app's <strong>"ID Check"</strong> feature and asks the man for his National ID. He <strong>scans the Fayda ID</strong> — the system instantly returns: <em>"WANTED — linked to case FIR-D3-2026-0312. Armed robbery suspect."</em>
+          <br><br>
+          They detain the suspect. Officer Bekele uses the app to <strong>file a digital arrest report</strong> with GPS coordinates, a photo, and details. He also finds stolen phones in the suspect's bag — he photographs each one, and the app <strong>generates QR codes</strong> for evidence chain-of-custody tracking.
+          <br><br>
+          He submits everything through the mobile app.
+        </div>
+        <div class="system-action">Arrest report logged with GPS. Evidence items created with QR codes (3 stolen phones, 1 knife). Chain-of-custody log started — Officer Bekele is first handler. Case file updated automatically. Detective Almaz notified: "Suspect apprehended. Evidence collected." Wanted person status updated to "Apprehended".</div>
+        <div class="handoff">
+          <span class="handoff-arrow">➡️</span>
+          <span>Evidence transferred to station's <strong>evidence room</strong> | Suspect brought in | Case file updated for <strong>Investigator</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: INVESTIGATOR -->
+    <div class="step c-investigator" style="animation-delay:0.5s">
+      <div class="step-number" style="background:#b794f420; color:#b794f4; border-color:#b794f4;">5</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#b794f415; color:#b794f4;">🔍 Investigator — Detective Almaz</div>
+        <h3>Deep Investigation, Evidence Analysis & Case Building</h3>
+        <div class="narrative">
+          Detective Almaz opens her <strong>assigned case file</strong> on the web portal. She sees everything in one place: Kebede's original report, the CSO's FIR, Officer Bekele's arrest report, the evidence photos with QR tracking, and the suspect's criminal record.
+          <br><br>
+          She <strong>queries the criminal records database</strong> using the suspect's Fayda ID — he has two prior theft convictions. She interviews the shop owner Dawit and uploads the <strong>interview transcript</strong> and <strong>CCTV footage</strong> to the case file.
+          <br><br>
+          The system's AI flags a <strong>pattern match</strong>: three similar armed robberies in Zone 2 and Zone 4 in the past month. Detective Almaz <strong>links the related cases</strong> in the system to coordinate with investigators from those districts.
+          <br><br>
+          After completing the investigation, she <strong>updates the case status</strong> to "Ready for Review" and <strong>submits her final investigation report</strong>.
+        </div>
+        <div class="system-action">Case file updated with 8 evidence items, 3 witness statements, 1 suspect confession. Linked to 3 related cases across districts. Case status → "Review Pending". Final report submitted to Commander for approval. Cross-district investigators notified of case linkage.</div>
+        <div class="handoff">
+          <span class="handoff-arrow">➡️</span>
+          <span>Final report sent to <strong>Commander</strong> for review and case closure approval</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: COMMANDER -->
+    <div class="step c-commander" style="animation-delay:0.6s">
+      <div class="step-number" style="background:#f6e05e20; color:#f6e05e; border-color:#f6e05e;">6</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#f6e05e15; color:#f6e05e;">⭐ Commander — Deputy Chief Hailu</div>
+        <h3>Strategic Review, Approval & Proactive Response</h3>
+        <div class="narrative">
+          Deputy Chief Hailu reviews the case on his <strong>strategic dashboard</strong>. He sees the complete timeline: from citizen report to arrest in 3 hours — a successful resolution.
+          <br><br>
+          He reviews Detective Almaz's final report, verifies the evidence chain-of-custody is intact (all QR scans logged), and <strong>approves the case closure</strong>. The case is now court-ready.
+          <br><br>
+          But his job doesn't stop there. He opens the <strong>AI Hotspot Map</strong> and sees the market district now shows as a <strong>"High Risk" zone</strong> due to the pattern of 4 linked robberies. He <strong>reallocates patrol resources</strong> — increasing patrols in Zones 2-5 during peak hours.
+          <br><br>
+          He <strong>broadcasts a priority alert</strong> to all field officers: <em>"Increased robbery activity in market districts. Heightened vigilance required. Second suspect still at large — details attached."</em>
+        </div>
+        <div class="system-action">Case FIR-D3-2026-0312 officially closed. Court documentation package generated. AI model updated with new crime data — hotspot predictions recalculated. Alert broadcast delivered to 45 field officers. Patrol routes for Zones 2-5 updated. Monthly crime report auto-updated with new statistics.</div>
+      </div>
+    </div>
+
+    <!-- STEP 7: BACK TO CITIZEN -->
+    <div class="step c-citizen" style="animation-delay:0.7s">
+      <div class="step-number" style="background:#48bb7820; color:#48bb78; border-color:#48bb78;">7</div>
+      <div class="step-card">
+        <div class="step-role" style="background:#48bb7815; color:#48bb78;">👤 Citizen — Ato Kebede (Resolution)</div>
+        <h3>Case Resolved — Citizen Gets Closure</h3>
+        <div class="narrative">
+          Ato Kebede receives an SMS notification: <em>"Case #ADM-2026-04-0487 has been resolved. One suspect apprehended. Investigation complete."</em>
+          <br><br>
+          He logs into the <strong>public portal</strong>, enters his case ID, and sees the status: <strong>"Closed — Court Ready"</strong>. He can download an official receipt of the case resolution.
+          <br><br>
+          He also notices the <strong>hotspot map</strong> on the portal now shows his area as high-risk, validating his experience and showing the police are now actively patrolling his neighborhood more heavily.
+        </div>
+        <div class="system-action">Citizen notification sent. Case tracking portal updated. Public satisfaction metrics logged. Full audit trail preserved for judicial review.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== KEY INSIGHT ===== -->
+  <div class="insight-box">
+    <h3>Key Takeaway: The Chain of Responsibility</h3>
+    <p>
+      The workflow follows a clear <span class="key">chain of responsibility</span> where each role has a specific job and then hands off to the next:
+    </p>
+    <br>
+    <p>
+      <span class="key">Citizen</span> reports → <span class="key">CSO</span> validates & creates FIR → <span class="key">Administrator</span> assigns to team → <span class="key">Investigator</span> builds the case → <span class="key">Police Officers</span> execute field operations → <span class="key">Commander</span> approves and strategizes
+    </p>
+    <br>
+    <p>
+      The <span class="key">CSO is a gatekeeper</span>, not a decision-maker. They ensure only valid, well-documented reports enter the system as official FIRs. The <span class="key">Administrator is the dispatcher</span> — the one who decides WHO works on WHAT. The <span class="key">Commander oversees everything</span> from above and makes strategic decisions based on AI-powered analytics. No single role can do everything — the system enforces <span class="key">separation of duties</span> for accountability and security.
+    </p>
+  </div>
+
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.step').forEach(step => observer.observe(step));
+</script>
+
+</body>
+</html>

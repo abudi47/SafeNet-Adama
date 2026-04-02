@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeNet UPIIS — Database Schema</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e1e4ed;
+    --muted: #8b8fa3;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+    --pink: #ec4899;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+  #toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; align-items: center; gap: 16px;
+  }
+  #toolbar h1 { font-size: 16px; font-weight: 700; color: var(--accent); }
+  #toolbar span { color: var(--muted); font-size: 13px; }
+  .btn {
+    padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; font-size: 12px;
+  }
+  .btn:hover { background: var(--border); }
+
+  #canvas-container {
+    position: absolute; top: 50px; left: 0; right: 0; bottom: 0;
+    overflow: hidden; cursor: grab;
+  }
+  #canvas-container.dragging { cursor: grabbing; }
+
+  #schema-canvas {
+    position: absolute; transform-origin: 0 0;
+  }
+
+  .collection {
+    position: absolute; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; min-width: 260px; box-shadow: 0 4px 20px rgba(0,0,0,.4);
+    cursor: move; user-select: none; transition: box-shadow .2s;
+  }
+  .collection:hover { box-shadow: 0 4px 30px rgba(59,130,246,.15); border-color: var(--accent); }
+  .collection.highlight { border-color: var(--accent); box-shadow: 0 0 20px rgba(59,130,246,.3); }
+
+  .coll-header {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px; border-radius: 10px 10px 0 0;
+  }
+  .coll-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .coll-name { font-weight: 700; font-size: 14px; }
+  .coll-db { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+  .fields { padding: 6px 0; max-height: 400px; overflow-y: auto; }
+  .field {
+    padding: 3px 14px; display: flex; align-items: center; gap: 6px; font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .field:hover { background: rgba(255,255,255,.03); }
+  .f-name { flex: 1; color: var(--text); }
+  .f-type { color: var(--muted); font-size: 11px; }
+  .f-badge {
+    font-size: 9px; padding: 1px 5px; border-radius: 3px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .f-pk { background: rgba(59,130,246,.15); color: var(--accent); }
+  .f-req { background: rgba(245,158,11,.12); color: var(--amber); }
+  .f-ref { background: rgba(168,85,247,.15); color: var(--purple); }
+  .f-idx { background: rgba(34,197,94,.12); color: var(--green); }
+  .f-embed { background: rgba(236,72,153,.12); color: var(--pink); }
+  .f-enum { background: rgba(6,182,212,.12); color: var(--cyan); }
+
+  .section-label {
+    padding: 4px 14px; font-size: 10px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; border-top: 1px solid var(--border); margin-top: 4px;
+  }
+
+  .coll-footer {
+    padding: 6px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted);
+    display: flex; gap: 12px; border-radius: 0 0 10px 10px;
+  }
+
+  svg#lines {
+    position: absolute; top: 0; left: 0; pointer-events: none; z-index: -1;
+  }
+
+  #legend {
+    position: fixed; bottom: 16px; left: 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
+    font-size: 11px; z-index: 100; display: flex; gap: 14px; flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  #detail-panel {
+    position: fixed; right: -400px; top: 50px; bottom: 0; width: 380px;
+    background: var(--surface); border-left: 1px solid var(--border);
+    z-index: 200; transition: right .3s; overflow-y: auto; padding: 20px;
+  }
+  #detail-panel.open { right: 0; }
+  #detail-panel h2 { font-size: 18px; margin-bottom: 12px; }
+  #detail-panel .close-btn { position: absolute; top: 12px; right: 12px; cursor: pointer; color: var(--muted); font-size: 18px; }
+  #detail-panel table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #detail-panel th { text-align: left; padding: 6px 8px; color: var(--muted); border-bottom: 1px solid var(--border); }
+  #detail-panel td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.04); font-family: 'JetBrains Mono', monospace; }
+  #detail-panel .section { margin-top: 16px; }
+  #detail-panel .section h3 { font-size: 13px; color: var(--accent); margin-bottom: 6px; }
+  #detail-panel .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin: 2px; }
+</style>
+</head>
+<body>
+
+<div id="toolbar">
+  <h1>SafeNet UPIIS</h1>
+  <span>MongoDB Database Schema — 11 Collections · MongoDB Atlas</span>
+  <div style="flex:1"></div>
+  <button class="btn" onclick="resetView()">Reset View</button>
+  <button class="btn" onclick="fitAll()">Fit All</button>
+  <span style="font-size:11px">Scroll to zoom · Drag to pan · Drag cards to move · Click card for details</span>
+</div>
+
+<div id="canvas-container">
+  <div id="schema-canvas">
+    <svg id="lines" width="6000" height="4000"></svg>
+  </div>
+</div>
+
+<div id="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div> Primary/Unique</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--amber)"></div> Required</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div> Reference (FK)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--pink)"></div> Embedded</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div> Enum</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Indexed</div>
+  <div class="legend-item"><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="var(--purple)" stroke-width="1.5" stroke-dasharray="4,3"/></svg> Relationship</div>
+</div>
+
+<div id="detail-panel">
+  <span class="close-btn" onclick="closeDetail()">&times;</span>
+  <div id="detail-content"></div>
+</div>
+
+<script>
+const SCHEMA = [
+  {
+    name: 'User', collection: 'users', icon: '👤', color: '#3b82f6',
+    x: 100, y: 100,
+    fields: [
+      { n: 'badgeNumber', t: 'String', pk: true, req: true, idx: true },
+      { n: 'fullName', t: 'String', req: true },
+      { n: 'email', t: 'String', req: true, pk: true },
+      { n: 'passwordHash', t: 'String', req: true, note: 'select: false, bcrypt' },
+      { n: 'role', t: 'String', req: true, en: ['officer','investigator','admin','commander','cso'], idx: true },
+      { n: 'stationId', t: 'ObjectId', req: true, ref: 'Station', idx: true },
+      { n: 'phone', t: 'String' },
+      { n: 'rank', t: 'String' },
+      { n: 'avatar', t: 'String', note: 'Cloudinary URL or local path' },
+      { n: 'status', t: 'String', en: ['active','inactive','suspended'], def: 'active', idx: true },
+      { n: 'resetPasswordToken', t: 'String', note: 'select: false' },
+      { n: 'resetPasswordExpires', t: 'Date', note: 'select: false' },
+      { n: 'refreshToken', t: 'String', note: 'select: false' },
+    ],
+    indexes: ['stationId', '{role, status}'],
+    hooks: ['pre(save): bcrypt hash', 'comparePassword()'],
+  },
+  {
+    name: 'Station', collection: 'stations', icon: '🏢', color: '#22c55e',
+    x: 100, y: 600,
+    fields: [
+      { n: 'stationCode', t: 'String', pk: true, req: true },
+      { n: 'name', t: 'String', req: true },
+      { n: 'district', t: 'String', req: true },
+      { n: 'coordinates', t: 'GeoJSON Point', req: true, idx: true, note: '2dsphere' },
+      { n: 'contactPhone', t: 'String', req: true },
+    ],
+    indexes: ['coordinates (2dsphere)'],
+    hooks: ['fromLatLng() static', 'virtual: officers → User'],
+  },
+  {
+    name: 'Case', collection: 'cases', icon: '📁', color: '#f59e0b',
+    x: 500, y: 100,
+    fields: [
+      { n: 'caseNumber', t: 'String', pk: true, req: true, note: 'FIR-YYYY-NNNN auto' },
+      { n: 'crimeType', t: 'String', req: true, en: ['assault','burglary','theft','robbery','fraud','vandalism','drug','cybercrime','domestic_violence','kidnapping','missing_person','homicide','other'], idx: true },
+      { n: 'description', t: 'String' },
+      { n: 'status', t: 'String', en: ['pending','registered','assigned','investigating','under_review','pending_closure','closed','rejected'], def: 'pending', idx: true },
+      { n: 'priority', t: 'String', en: ['low','medium','high','critical'], def: 'medium', idx: true },
+      { n: 'location', t: 'Embedded', embed: true, note: 'address + GeoJSON Point' },
+      { n: 'assignedOfficerIds', t: '[ObjectId]', ref: 'User', idx: true },
+      { n: 'evidenceIds', t: '[ObjectId]', ref: 'Evidence' },
+      { n: 'suspectIds', t: '[ObjectId]', ref: 'CriminalRecord' },
+      { n: 'personIds', t: '[ObjectId]', ref: 'Person' },
+      { n: 'notes[]', t: 'Embedded', embed: true, note: 'text, addedBy→User, type' },
+      { n: 'reporterInfo', t: 'Embedded', embed: true, note: 'nationalId, name, phone' },
+      { n: 'createdBy', t: 'ObjectId', ref: 'User' },
+      { n: 'stationId', t: 'ObjectId', ref: 'Station', idx: true },
+    ],
+    indexes: ['status', 'priority', 'crimeType', 'stationId', 'assignedOfficerIds', 'location.coordinates (2dsphere)', 'createdAt'],
+    hooks: ['pre(validate): auto caseNumber', 'pre(save): status transition validation'],
+  },
+  {
+    name: 'CriminalRecord', collection: 'criminal_records', icon: '🔍', color: '#ef4444',
+    x: 1000, y: 100,
+    fields: [
+      { n: 'nationalId', t: 'String', pk: true, req: true },
+      { n: 'fullName', t: 'String', req: true, idx: true, note: 'text index' },
+      { n: 'dateOfBirth', t: 'Date' },
+      { n: 'gender', t: 'String', en: ['male','female','other'] },
+      { n: 'address', t: 'String' },
+      { n: 'photo', t: 'String' },
+      { n: 'wantedStatus', t: 'String', en: ['clear','wanted','missing'], def: 'clear', idx: true },
+      { n: 'criminalHistory[]', t: 'Embedded', embed: true, note: 'crimeType, caseId→Case, date, disposition' },
+      { n: 'associatedCases', t: '[ObjectId]', ref: 'Case' },
+      { n: 'physicalDescription', t: 'Embedded', embed: true, note: 'height, weight, marks' },
+      { n: 'createdBy', t: 'ObjectId', ref: 'User' },
+    ],
+    indexes: ['wantedStatus', 'fullName (text)'],
+    hooks: ['virtual: offenseCount'],
+  },
+  {
+    name: 'Evidence', collection: 'evidence', icon: '📸', color: '#a855f7',
+    x: 500, y: 600,
+    fields: [
+      { n: 'caseId', t: 'ObjectId', req: true, ref: 'Case', idx: true },
+      { n: 'qrCode', t: 'String', pk: true, note: 'auto-generated UUID' },
+      { n: 'type', t: 'String', req: true, en: ['physical','digital','document','photo','video'] },
+      { n: 'description', t: 'String', req: true },
+      { n: 'status', t: 'String', en: ['collected','in_transit','received','in_analysis','in_storage','in_court','disposed','archived'], def: 'collected', idx: true },
+      { n: 'mediaUrls', t: '[String]', note: 'local or Cloudinary URLs' },
+      { n: 'location', t: 'GeoJSON Point' },
+      { n: 'chainOfCustody[]', t: 'Embedded', embed: true, note: 'officerId→User, action, timestamp, notes' },
+      { n: 'collectedBy', t: 'ObjectId', req: true, ref: 'User', idx: true },
+    ],
+    indexes: ['caseId', 'status', 'collectedBy', 'qrCode (unique)'],
+    hooks: ['pre(validate): auto qrCode', 'pre(save): initial custody entry'],
+  },
+  {
+    name: 'Alert', collection: 'alerts', icon: '🚨', color: '#ec4899',
+    x: 1000, y: 600,
+    fields: [
+      { n: 'type', t: 'String', req: true, en: ['crime','missing','wanted','emergency'] },
+      { n: 'priority', t: 'String', req: true, en: ['low','medium','high'], def: 'medium' },
+      { n: 'title', t: 'String', req: true },
+      { n: 'message', t: 'String', req: true },
+      { n: 'recipientIds', t: '[ObjectId]', ref: 'User', idx: true },
+      { n: 'acknowledgedBy[]', t: 'Embedded', embed: true, note: 'officerId→User, acknowledgedAt' },
+      { n: 'caseId', t: 'ObjectId', ref: 'Case', idx: true },
+      { n: 'createdBy', t: 'ObjectId', req: true, ref: 'User', idx: true },
+      { n: 'location', t: 'GeoJSON Point' },
+      { n: 'status', t: 'String', en: ['active','resolved'], def: 'active', idx: true },
+      { n: 'expiresAt', t: 'Date' },
+    ],
+    indexes: ['{status, priority}', 'recipientIds', 'createdBy', 'caseId', 'createdAt'],
+    hooks: ['virtual: acknowledgmentRate', 'virtual: isExpired'],
+  },
+  {
+    name: 'Person', collection: 'persons', icon: '👤', color: '#06b6d4',
+    x: 1400, y: 100,
+    fields: [
+      { n: 'nationalId', t: 'String', idx: true },
+      { n: 'fullName', t: 'String', req: true },
+      { n: 'type', t: 'String', req: true, en: ['victim','witness','complainant','relative'], idx: true },
+      { n: 'phone', t: 'String' },
+      { n: 'address', t: 'String' },
+      { n: 'photo', t: 'String', note: 'Cloudinary URL or local path' },
+      { n: 'statement', t: 'String' },
+      { n: 'caseIds', t: '[ObjectId]', ref: 'Case', idx: true },
+    ],
+    indexes: ['nationalId', 'type', 'caseIds'],
+    hooks: [],
+  },
+  {
+    name: 'PatrolLog', collection: 'patrol_logs', icon: '🚔', color: '#14b8a6',
+    x: 1400, y: 500,
+    fields: [
+      { n: 'officerId', t: 'ObjectId', req: true, ref: 'User', idx: true },
+      { n: 'status', t: 'String', en: ['active','completed'], def: 'active', idx: true },
+      { n: 'route[]', t: 'Embedded', embed: true, note: 'lat, lng, timestamp' },
+      { n: 'startTime', t: 'Date', req: true, idx: true },
+      { n: 'endTime', t: 'Date' },
+      { n: 'vehicleId', t: 'String' },
+      { n: 'stationId', t: 'ObjectId', ref: 'Station', idx: true },
+    ],
+    indexes: ['{officerId, status}', 'stationId', 'startTime'],
+    hooks: ['pre(save): auto endTime on complete', 'virtual: durationMinutes'],
+  },
+  {
+    name: 'Hotspot', collection: 'hotspots', icon: '🗺️', color: '#f97316',
+    x: 1400, y: 850,
+    fields: [
+      { n: 'zoneName', t: 'String', req: true },
+      { n: 'riskLevel', t: 'String', req: true, en: ['low','medium','high','critical'], idx: true },
+      { n: 'geometry', t: 'GeoJSON Polygon', req: true, idx: true, note: '2dsphere' },
+      { n: 'crimeType', t: 'String', idx: true },
+      { n: 'confidenceScore', t: 'Number', note: '0–1' },
+      { n: 'predictedCount', t: 'Number' },
+      { n: 'algorithm', t: 'String' },
+      { n: 'lastUpdated', t: 'Date' },
+    ],
+    indexes: ['riskLevel', 'crimeType', 'geometry (2dsphere)'],
+    hooks: [],
+  },
+  {
+    name: 'Report', collection: 'reports', icon: '📈', color: '#8b5cf6',
+    x: 100, y: 1000,
+    fields: [
+      { n: 'title', t: 'String', req: true },
+      { n: 'type', t: 'String', req: true, en: ['daily','weekly','monthly'], idx: true },
+      { n: 'period', t: 'Embedded', embed: true, req: true, note: 'start, end (Date)' },
+      { n: 'data', t: 'Mixed', note: 'flexible JSON analytics' },
+      { n: 'generatedBy', t: 'ObjectId', req: true, ref: 'User', idx: true },
+      { n: 'stationId', t: 'ObjectId', ref: 'Station', idx: true },
+    ],
+    indexes: ['type', 'generatedBy', 'stationId', 'createdAt'],
+    hooks: ['virtual: isCityWide'],
+  },
+  {
+    name: 'AuditLog', collection: 'audit_logs', icon: '📜', color: '#64748b',
+    x: 500, y: 1000,
+    fields: [
+      { n: 'userId', t: 'ObjectId', ref: 'User', idx: true },
+      { n: 'action', t: 'String', req: true, en: ['USER_LOGIN','CASE_CREATED','EVIDENCE_COLLECTED','...20+ actions'], idx: true },
+      { n: 'entityType', t: 'String', req: true, en: ['user','case','evidence','criminal_record','alert','station','report','patrol_log','person','hotspot'] },
+      { n: 'entityId', t: 'ObjectId', idx: true },
+      { n: 'details', t: 'Mixed' },
+      { n: 'ipAddress', t: 'String' },
+      { n: 'userAgent', t: 'String' },
+      { n: 'timestamp', t: 'Date', req: true, idx: true, note: 'immutable' },
+    ],
+    indexes: ['timestamp', 'userId', 'action', '{entityType, entityId}'],
+    hooks: ['IMMUTABLE — blocks all update/delete operations'],
+  },
+];
+
+const RELATIONS = [
+  { from: 'User', to: 'Station', field: 'stationId', type: 'N:1' },
+  { from: 'Case', to: 'User', field: 'assignedOfficerIds', type: 'N:N' },
+  { from: 'Case', to: 'User', field: 'createdBy', type: 'N:1' },
+  { from: 'Case', to: 'Station', field: 'stationId', type: 'N:1' },
+  { from: 'Case', to: 'Evidence', field: 'evidenceIds', type: '1:N' },
+  { from: 'Case', to: 'CriminalRecord', field: 'suspectIds', type: 'N:N' },
+  { from: 'Case', to: 'Person', field: 'personIds', type: 'N:N' },
+  { from: 'Evidence', to: 'Case', field: 'caseId', type: 'N:1' },
+  { from: 'Evidence', to: 'User', field: 'collectedBy', type: 'N:1' },
+  { from: 'Alert', to: 'User', field: 'recipientIds', type: 'N:N' },
+  { from: 'Alert', to: 'User', field: 'createdBy', type: 'N:1' },
+  { from: 'Alert', to: 'Case', field: 'caseId', type: 'N:1' },
+  { from: 'CriminalRecord', to: 'Case', field: 'associatedCases', type: 'N:N' },
+  { from: 'CriminalRecord', to: 'User', field: 'createdBy', type: 'N:1' },
+  { from: 'Person', to: 'Case', field: 'caseIds', type: 'N:N' },
+  { from: 'PatrolLog', to: 'User', field: 'officerId', type: 'N:1' },
+  { from: 'PatrolLog', to: 'Station', field: 'stationId', type: 'N:1' },
+  { from: 'AuditLog', to: 'User', field: 'userId', type: 'N:1' },
+  { from: 'Report', to: 'User', field: 'generatedBy', type: 'N:1' },
+  { from: 'Report', to: 'Station', field: 'stationId', type: 'N:1' },
+];
+
+const canvas = document.getElementById('schema-canvas');
+const container = document.getElementById('canvas-container');
+const svg = document.getElementById('lines');
+let scale = 0.85, panX = 50, panY = 20;
+let isPanning = false, panStartX, panStartY;
+let dragEl = null, dragOffX, dragOffY;
+
+function renderCollections() {
+  SCHEMA.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'collection';
+    div.id = `coll-${s.name}`;
+    div.style.left = s.x + 'px';
+    div.style.top = s.y + 'px';
+
+    let fieldsHtml = '';
+    s.fields.forEach(f => {
+      let badges = '';
+      if (f.pk) badges += '<span class="f-badge f-pk">unique</span>';
+      if (f.req) badges += '<span class="f-badge f-req">req</span>';
+      if (f.ref) badges += `<span class="f-badge f-ref">→${f.ref}</span>`;
+      if (f.embed) badges += '<span class="f-badge f-embed">embed</span>';
+      if (f.en) badges += '<span class="f-badge f-enum">enum</span>';
+      if (f.idx && !f.pk) badges += '<span class="f-badge f-idx">idx</span>';
+      fieldsHtml += `<div class="field"><span class="f-name">${f.n}</span><span class="f-type">${f.t}</span>${badges}</div>`;
+    });
+
+    let footerParts = [];
+    if (s.indexes?.length) footerParts.push(`${s.indexes.length} indexes`);
+    if (s.hooks?.length) footerParts.push(`${s.hooks.length} hooks`);
+
+    div.innerHTML = `
+      <div class="coll-header" style="background:${s.color}15">
+        <div class="coll-icon" style="background:${s.color}25;color:${s.color}">${s.icon}</div>
+        <div>
+          <div class="coll-name" style="color:${s.color}">${s.name}</div>
+          <div class="coll-db">${s.collection}</div>
+        </div>
+      </div>
+      <div class="fields">${fieldsHtml}</div>
+      <div class="coll-footer">${footerParts.join(' · ')}</div>
+    `;
+
+    div.addEventListener('mousedown', startDrag);
+    div.addEventListener('click', (e) => { if (!div._dragged) showDetail(s); });
+    canvas.appendChild(div);
+  });
+}
+
+function drawRelations() {
+  svg.innerHTML = '';
+  const drawn = new Set();
+  RELATIONS.forEach(r => {
+    const key = `${r.from}-${r.to}`;
+    const fromEl = document.getElementById(`coll-${r.from}`);
+    const toEl = document.getElementById(`coll-${r.to}`);
+    if (!fromEl || !toEl) return;
+
+    const fx = parseInt(fromEl.style.left) + fromEl.offsetWidth / 2;
+    const fy = parseInt(fromEl.style.top) + fromEl.offsetHeight / 2;
+    const tx = parseInt(toEl.style.left) + toEl.offsetWidth / 2;
+    const ty = parseInt(toEl.style.top) + toEl.offsetHeight / 2;
+
+    const color = drawn.has(key) ? '#4b5563' : '#7c3aed';
+    drawn.add(key);
+
+    const midX = (fx + tx) / 2;
+    const midY = (fy + ty) / 2;
+    const offset = drawn.has(key + '-2') ? 30 : 0;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const cx1 = fx + (midX - fx) * 0.5 + offset;
+    const cy1 = fy;
+    const cx2 = tx - (tx - midX) * 0.5 - offset;
+    const cy2 = ty;
+    path.setAttribute('d', `M${fx},${fy} C${cx1},${cy1} ${cx2},${cy2} ${tx},${ty}`);
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', '1.2');
+    path.setAttribute('stroke-dasharray', '5,4');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('opacity', '0.5');
+    svg.appendChild(path);
+
+    drawn.add(key + '-2');
+  });
+}
+
+function updateTransform() {
+  canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+}
+
+container.addEventListener('wheel', e => {
+  e.preventDefault();
+  const delta = e.deltaY > 0 ? 0.9 : 1.1;
+  scale = Math.max(0.2, Math.min(2, scale * delta));
+  updateTransform();
+});
+
+container.addEventListener('mousedown', e => {
+  if (e.target === container || e.target === canvas || e.target === svg) {
+    isPanning = true;
+    panStartX = e.clientX - panX;
+    panStartY = e.clientY - panY;
+    container.classList.add('dragging');
+  }
+});
+
+window.addEventListener('mousemove', e => {
+  if (isPanning) {
+    panX = e.clientX - panStartX;
+    panY = e.clientY - panStartY;
+    updateTransform();
+  }
+  if (dragEl) {
+    const x = (e.clientX - panX) / scale - dragOffX;
+    const y = (e.clientY - panY - 50) / scale - dragOffY;
+    dragEl.style.left = x + 'px';
+    dragEl.style.top = y + 'px';
+    dragEl._dragged = true;
+    drawRelations();
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  isPanning = false;
+  container.classList.remove('dragging');
+  if (dragEl) {
+    setTimeout(() => { dragEl._dragged = false; }, 50);
+    dragEl = null;
+  }
+});
+
+function startDrag(e) {
+  if (e.target.closest('.close-btn')) return;
+  dragEl = e.currentTarget;
+  dragEl._dragged = false;
+  const rect = dragEl.getBoundingClientRect();
+  dragOffX = (e.clientX - rect.left) / scale;
+  dragOffY = (e.clientY - rect.top) / scale;
+  e.stopPropagation();
+}
+
+function showDetail(s) {
+  const panel = document.getElementById('detail-panel');
+  const content = document.getElementById('detail-content');
+
+  let html = `<h2 style="color:${s.color}">${s.icon} ${s.name}</h2>`;
+  html += `<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Collection: <code>${s.collection}</code></p>`;
+
+  html += `<div class="section"><h3>Fields (${s.fields.length})</h3><table><tr><th>Name</th><th>Type</th><th>Flags</th></tr>`;
+  s.fields.forEach(f => {
+    let flags = [];
+    if (f.pk) flags.push('<span class="tag" style="background:rgba(59,130,246,.15);color:var(--accent)">unique</span>');
+    if (f.req) flags.push('<span class="tag" style="background:rgba(245,158,11,.12);color:var(--amber)">required</span>');
+    if (f.ref) flags.push(`<span class="tag" style="background:rgba(168,85,247,.15);color:var(--purple)">→ ${f.ref}</span>`);
+    if (f.embed) flags.push('<span class="tag" style="background:rgba(236,72,153,.12);color:var(--pink)">embedded</span>');
+    if (f.idx) flags.push('<span class="tag" style="background:rgba(34,197,94,.12);color:var(--green)">indexed</span>');
+    html += `<tr><td>${f.n}</td><td style="color:var(--muted)">${f.t}</td><td>${flags.join('')}</td></tr>`;
+    if (f.en) {
+      const enums = Array.isArray(f.en) ? f.en.join(', ') : f.en;
+      html += `<tr><td></td><td colspan="2" style="color:var(--cyan);font-size:10px">enum: ${enums}</td></tr>`;
+    }
+    if (f.note) html += `<tr><td></td><td colspan="2" style="color:var(--muted);font-size:10px">${f.note}</td></tr>`;
+  });
+  html += `</table></div>`;
+
+  if (s.indexes?.length) {
+    html += `<div class="section"><h3>Indexes (${s.indexes.length})</h3><ul style="font-size:12px;padding-left:18px;color:var(--green)">`;
+    s.indexes.forEach(i => { html += `<li style="margin:3px 0">${i}</li>`; });
+    html += `</ul></div>`;
+  }
+
+  if (s.hooks?.length) {
+    html += `<div class="section"><h3>Hooks & Methods</h3><ul style="font-size:12px;padding-left:18px;color:var(--amber)">`;
+    s.hooks.forEach(h => { html += `<li style="margin:3px 0">${h}</li>`; });
+    html += `</ul></div>`;
+  }
+
+  const rels = RELATIONS.filter(r => r.from === s.name || r.to === s.name);
+  if (rels.length) {
+    html += `<div class="section"><h3>Relationships (${rels.length})</h3><table><tr><th>Direction</th><th>Collection</th><th>Via</th><th>Type</th></tr>`;
+    rels.forEach(r => {
+      const dir = r.from === s.name ? '→' : '←';
+      const other = r.from === s.name ? r.to : r.from;
+      html += `<tr><td>${dir}</td><td style="color:var(--purple)">${other}</td><td>${r.field}</td><td>${r.type}</td></tr>`;
+    });
+    html += `</table></div>`;
+  }
+
+  content.innerHTML = html;
+  panel.classList.add('open');
+
+  document.querySelectorAll('.collection').forEach(c => c.classList.remove('highlight'));
+  document.getElementById(`coll-${s.name}`)?.classList.add('highlight');
+}
+
+function closeDetail() {
+  document.getElementById('detail-panel').classList.remove('open');
+  document.querySelectorAll('.collection').forEach(c => c.classList.remove('highlight'));
+}
+
+function resetView() {
+  scale = 0.85; panX = 50; panY = 20;
+  updateTransform();
+}
+
+function fitAll() {
+  scale = 0.55; panX = 80; panY = 20;
+  updateTransform();
+}
+
+renderCollections();
+drawRelations();
+updateTransform();
+</script>
+</body>
+</html>

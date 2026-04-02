@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeNet UPIIS - Role-Based Functionalities</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0e27;
+    color: #e0e6ed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0a0e27 100%);
+    border-bottom: 1px solid rgba(99, 179, 237, 0.15);
+  }
+  .header h1 {
+    font-size: 2.2rem;
+    background: linear-gradient(135deg, #63b3ed, #b794f4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .header p {
+    color: #8892b0;
+    font-size: 1rem;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 20px 10px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: #8892b0;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  .tab:hover { background: rgba(255,255,255,0.06); color: #ccd6f6; }
+  .tab.active {
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .view-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 20px;
+  }
+  .view-btn {
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    color: #8892b0;
+    transition: all 0.3s ease;
+  }
+  .view-btn:hover { color: #ccd6f6; }
+  .view-btn.active { background: rgba(99,179,237,0.15); color: #63b3ed; border-color: #63b3ed; }
+
+  .content { padding: 10px 30px 60px; max-width: 1400px; margin: 0 auto; }
+
+  /* ---------- CARD VIEW ---------- */
+  .card-view { display: none; }
+  .card-view.active { display: block; }
+
+  .role-section {
+    margin-bottom: 40px;
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } from { transform: translateY(20px); } }
+
+  .role-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .role-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .role-header h2 { font-size: 1.4rem; font-weight: 700; }
+  .role-header .role-desc { color: #8892b0; font-size: 0.88rem; margin-top: 2px; }
+
+  .func-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .func-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .func-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent);
+    opacity: 0.6;
+    border-radius: 3px 0 0 3px;
+  }
+  .func-card:hover {
+    background: rgba(255,255,255,0.045);
+    border-color: rgba(255,255,255,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  .func-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 6px; color: #ccd6f6; }
+  .func-card p { font-size: 0.82rem; color: #8892b0; line-height: 1.55; }
+  .func-card .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-top: 8px;
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+
+  /* ---------- DIAGRAM VIEW ---------- */
+  .diagram-view { display: none; }
+  .diagram-view.active { display: block; }
+
+  .diagram-container {
+    position: relative;
+    width: 100%;
+    min-height: 700px;
+    padding: 40px 20px;
+  }
+
+  .center-hub {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1f4e, #2d3561);
+    border: 2px solid rgba(99,179,237,0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    box-shadow: 0 0 40px rgba(99,179,237,0.15);
+  }
+  .center-hub span:first-child { font-size: 1.8rem; }
+  .center-hub span:last-child { font-size: 0.75rem; font-weight: 700; color: #63b3ed; margin-top: 4px; text-align: center; line-height: 1.2; }
+
+  .orbit-role {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    z-index: 5;
+  }
+  .orbit-role:hover { transform: scale(1.12); z-index: 20; }
+  .orbit-role span:first-child { font-size: 1.4rem; }
+  .orbit-role span:last-child { font-size: 0.65rem; font-weight: 600; margin-top: 3px; text-align: center; line-height: 1.15; }
+
+  .connector {
+    position: absolute;
+    height: 2px;
+    transform-origin: left center;
+    z-index: 1;
+    opacity: 0.2;
+  }
+
+  .orbit-funcs {
+    position: absolute;
+    background: rgba(15,18,45,0.97);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px;
+    width: 260px;
+    z-index: 30;
+    display: none;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+  }
+  .orbit-funcs.visible { display: block; animation: fadeUp 0.3s ease forwards; }
+  .orbit-funcs h4 { font-size: 0.85rem; margin-bottom: 10px; font-weight: 700; }
+  .orbit-funcs ul { list-style: none; }
+  .orbit-funcs li {
+    font-size: 0.78rem;
+    color: #8892b0;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .orbit-funcs li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+  /* ---------- MATRIX VIEW ---------- */
+  .matrix-view { display: none; }
+  .matrix-view.active { display: block; }
+
+  .matrix-table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,0.06); }
+  .matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .matrix-table th, .matrix-table td {
+    padding: 12px 16px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .matrix-table thead th {
+    background: rgba(255,255,255,0.04);
+    color: #ccd6f6;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .matrix-table thead th:first-child { text-align: left; min-width: 220px; }
+  .matrix-table tbody td:first-child {
+    text-align: left;
+    font-weight: 600;
+    color: #ccd6f6;
+    background: rgba(255,255,255,0.02);
+    min-width: 220px;
+  }
+  .matrix-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+  .check { color: #48bb78; font-size: 1.1rem; font-weight: bold; }
+  .dot { color: rgba(255,255,255,0.1); }
+
+  /* ---------- STATS BAR ---------- */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    padding: 20px 30px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-card .stat-num {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #63b3ed, #b794f4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-card .stat-label { font-size: 0.75rem; color: #8892b0; margin-top: 4px; }
+
+  /* Color themes per role */
+  [data-role="citizen"]    { --accent: #48bb78; --accent-bg: rgba(72,187,120,0.12); --accent-glow: rgba(72,187,120,0.15); }
+  [data-role="cso"]        { --accent: #f6ad55; --accent-bg: rgba(246,173,85,0.12); --accent-glow: rgba(246,173,85,0.15); }
+  [data-role="police"]     { --accent: #63b3ed; --accent-bg: rgba(99,179,237,0.12); --accent-glow: rgba(99,179,237,0.15); }
+  [data-role="investigator"]{ --accent: #b794f4; --accent-bg: rgba(183,148,244,0.12); --accent-glow: rgba(183,148,244,0.15); }
+  [data-role="admin"]      { --accent: #fc8181; --accent-bg: rgba(252,129,129,0.12); --accent-glow: rgba(252,129,129,0.15); }
+  [data-role="commander"]  { --accent: #f6e05e; --accent-bg: rgba(246,224,94,0.12); --accent-glow: rgba(246,224,94,0.15); }
+
+  .legend { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; padding: 10px 20px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: #8892b0; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* BAR CHART VIEW */
+  .chart-view { display: none; }
+  .chart-view.active { display: block; }
+  .bar-chart { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .bar-row { display: flex; align-items: center; margin-bottom: 14px; gap: 14px; }
+  .bar-label { width: 140px; text-align: right; font-size: 0.85rem; font-weight: 600; color: #ccd6f6; flex-shrink: 0; }
+  .bar-track { flex: 1; height: 36px; background: rgba(255,255,255,0.03); border-radius: 8px; position: relative; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    transition: width 1s ease;
+    width: 0;
+  }
+  .bar-fill.animated { width: var(--w); }
+  .bar-count { width: 30px; text-align: center; font-size: 0.85rem; font-weight: 700; color: #ccd6f6; flex-shrink: 0; }
+
+  @media (max-width: 768px) {
+    .header h1 { font-size: 1.5rem; }
+    .content { padding: 10px 14px 60px; }
+    .func-grid { grid-template-columns: 1fr; }
+    .diagram-container { min-height: 500px; }
+    .orbit-role { width: 80px; height: 80px; }
+    .orbit-role span:first-child { font-size: 1rem; }
+    .center-hub { width: 110px; height: 110px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>SafeNet UPIIS - Role Functionalities</h1>
+  <p>Urban Police Integrated Information System &mdash; Core functionalities mapped across all 6 system roles</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-num">6</div><div class="stat-label">System Roles</div></div>
+  <div class="stat-card"><div class="stat-num">30</div><div class="stat-label">Core Functions</div></div>
+  <div class="stat-card"><div class="stat-num">7</div><div class="stat-label">System Modules</div></div>
+  <div class="stat-card"><div class="stat-num">2</div><div class="stat-label">Platforms (Web + Mobile)</div></div>
+  <div class="stat-card"><div class="stat-num">10</div><div class="stat-label">Data Collections</div></div>
+</div>
+
+<div class="view-toggle">
+  <button class="view-btn active" onclick="switchView('card')">Card View</button>
+  <button class="view-btn" onclick="switchView('diagram')">Hub Diagram</button>
+  <button class="view-btn" onclick="switchView('matrix')">Matrix Table</button>
+  <button class="view-btn" onclick="switchView('chart')">Bar Chart</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#48bb78"></div>Citizen</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f6ad55"></div>CSO</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#63b3ed"></div>Police Officer</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#b794f4"></div>Investigator</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#fc8181"></div>Administrator</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f6e05e"></div>Commander</div>
+</div>
+
+<div class="content">
+
+<!-- ==================== CARD VIEW ==================== -->
+<div class="card-view active" id="cardView"></div>
+
+<!-- ==================== DIAGRAM VIEW ==================== -->
+<div class="diagram-view" id="diagramView">
+  <div class="diagram-container" id="diagramContainer">
+    <div class="center-hub"><span>🛡️</span><span>SafeNet<br>UPIIS</span></div>
+  </div>
+</div>
+
+<!-- ==================== MATRIX VIEW ==================== -->
+<div class="matrix-view" id="matrixView"></div>
+
+<!-- ==================== BAR CHART VIEW ==================== -->
+<div class="chart-view" id="chartView"></div>
+
+</div>
+
+<script>
+const roles = [
+  {
+    id: "citizen",
+    name: "Public User (Citizen)",
+    icon: "👤",
+    color: "#48bb78",
+    desc: "Individuals who report crimes, track cases, and view public safety information via the web portal.",
+    platform: "Web Portal",
+    funcs: [
+      { title: "Crime Reporting", desc: "Submit crime reports digitally through the public portal with National ID (Fayda) verification.", tag: "FR-AUTH / UC-SN-01" },
+      { title: "Case Status Tracking", desc: "Track the progress of reported cases using a unique case tracking number.", tag: "Public Portal" },
+      { title: "View Wanted/Missing Persons", desc: "Browse public registries of wanted and missing persons published by administrators.", tag: "Public Engagement" },
+      { title: "View Crime Hotspot Maps", desc: "Access AI-generated predictive hotspot maps showing high-risk zones in the city.", tag: "UC-SN-05" },
+      { title: "Receive Safety Alerts", desc: "Get real-time public safety alerts and notifications from the police command.", tag: "Notification Service" },
+    ]
+  },
+  {
+    id: "cso",
+    name: "Customer Service Officer (CSO)",
+    icon: "🎧",
+    color: "#f6ad55",
+    desc: "Front-desk police personnel responsible for receiving, validating, and processing public crime reports into official FIRs.",
+    platform: "Web Application",
+    funcs: [
+      { title: "Review Citizen Reports", desc: "Access and review all incoming public-submitted crime reports in a pending queue.", tag: "FR-CSO-01" },
+      { title: "Validate Report Details", desc: "Verify and cross-reference report information, flag incomplete reports for follow-up.", tag: "Validation" },
+      { title: "Create Official FIR", desc: "Convert validated citizen reports into formal First Information Reports (FIRs) with assigned priority.", tag: "FR-CSO-03" },
+      { title: "Forward Cases to Admin", desc: "Send validated and formalized cases to the Administrator for investigator assignment.", tag: "FR-CSO-04" },
+      { title: "Citizen Communication", desc: "Send automated messages to citizens requesting additional information or providing updates.", tag: "Notification Service" },
+    ]
+  },
+  {
+    id: "police",
+    name: "Police Officer (Field)",
+    icon: "👮",
+    color: "#63b3ed",
+    desc: "Law enforcement officers performing patrols, traffic stops, and initial scene response using the mobile companion app.",
+    platform: "Mobile App + Web",
+    funcs: [
+      { title: "Field ID Verification", desc: "Scan National IDs (Fayda) using the mobile camera for instant identity and criminal history checks.", tag: "FR-POL-02 / UC-SN-03" },
+      { title: "Digital Field Reporting", desc: "File digital arrest and incident reports with GPS location, photos, and voice notes from the scene.", tag: "FR-POL-03" },
+      { title: "Digital Evidence Logging", desc: "Photograph and log evidence with QR code generation for chain-of-custody tracking.", tag: "UC-SN-04" },
+      { title: "Receive Real-Time Alerts", desc: "Get push notifications for dispatches, wanted persons, and emergency broadcasts.", tag: "FR-POL-04" },
+      { title: "Patrol HUD & GPS", desc: "Toggle duty status, view active GPS maps, receive silent dispatches via the heads-up display.", tag: "Mobile HUD" },
+      { title: "Wanted Persons Access", desc: "Search and access the Wanted Persons database for on-field identification.", tag: "FR-POL-04" },
+      { title: "Evidence Room Management", desc: "(Inner Police) Manage physical evidence storage, chain-of-custody logs, and court documentation.", tag: "FR-POL-05" },
+    ]
+  },
+  {
+    id: "investigator",
+    name: "Investigator / Detective",
+    icon: "🔍",
+    color: "#b794f4",
+    desc: "Specialized officers assigned to investigate criminal cases, manage evidence, and prepare cases for prosecution.",
+    platform: "Web Application",
+    funcs: [
+      { title: "Access Digital Case Files", desc: "Open and review complete digital case files including all evidence, notes, and linked records.", tag: "FR-INV-01" },
+      { title: "Add Evidence & Notes", desc: "Upload evidence items, interview records, witness statements, and investigation notes to cases.", tag: "FR-INV-02" },
+      { title: "Update Case Status", desc: "Progress case status through the investigation workflow (open, investigating, closed).", tag: "FR-INV-03" },
+      { title: "Submit Final Report", desc: "Prepare and submit the final investigation report for Commander approval and court readiness.", tag: "FR-INV-04" },
+      { title: "Link Related Cases", desc: "Identify patterns and link related cases across districts for coordinated investigation.", tag: "FR-INV-05 / UC-SN-06" },
+      { title: "Cross-District Collaboration", desc: "Work in shared digital workspaces with investigators from other districts on linked cases.", tag: "UC-SN-06" },
+    ]
+  },
+  {
+    id: "admin",
+    name: "Administrator",
+    icon: "⚙️",
+    color: "#fc8181",
+    desc: "Police station managers overseeing daily operations, case assignment, resource allocation, and system administration.",
+    platform: "Web Application",
+    funcs: [
+      { title: "Cases Dashboard", desc: "View a comprehensive dashboard of all cases across the station with filters and status tracking.", tag: "FR-ADM-01" },
+      { title: "Case Assignment", desc: "Assign incoming cases to appropriate investigators and police units based on workload and expertise.", tag: "FR-ADM-02" },
+      { title: "Registry Management", desc: "Manage the Missing Persons and Wanted Persons registries, publish entries to public portal.", tag: "FR-ADM-03 / UC-SN-08" },
+      { title: "Monitor Investigations", desc: "Track investigation progress across all active cases and reassign as needed.", tag: "FR-ADM-04" },
+      { title: "Generate Station Reports", desc: "Produce station activity reports including crime statistics and performance metrics.", tag: "FR-ADM-05" },
+      { title: "User Account Management", desc: "Create, edit, and manage police personnel accounts with role-based permissions (RBAC).", tag: "System Admin" },
+      { title: "Audit Log Review", desc: "Access and review immutable system audit logs for security compliance and accountability.", tag: "Security Module" },
+    ]
+  },
+  {
+    id: "commander",
+    name: "Commander",
+    icon: "⭐",
+    color: "#f6e05e",
+    desc: "Senior officers with strategic oversight across multiple units or districts, making data-driven decisions for the urban center.",
+    platform: "Web Application",
+    funcs: [
+      { title: "Strategic Overview Dashboard", desc: "Access a city-wide dashboard showing all station activities, metrics, and key performance indicators.", tag: "FR-COM-01" },
+      { title: "Approve Major Actions", desc: "Approve major case closures, resource allocations, and cross-district permission escalations.", tag: "FR-COM-02" },
+      { title: "AI Hotspot Monitoring", desc: "View AI-predicted crime hotspot maps, analyze risk zones, and plan proactive patrol deployment.", tag: "UC-SN-05" },
+      { title: "Alert Broadcasting", desc: "Create and send urgent priority alerts (wanted person, emergency) to all or selected field officers.", tag: "FR-COM-03 / UC-SN-07" },
+      { title: "Strategic Reports", desc: "Generate and review strategic crime trend analysis reports for policy formulation and resource planning.", tag: "FR-COM-04" },
+      { title: "Resource Allocation", desc: "Optimize deployment of patrol units and allocation of physical assets across city districts based on data.", tag: "Intelligence Module" },
+    ]
+  }
+];
+
+const allFunctionalities = [
+  "Crime Reporting", "Case Status Tracking", "View Wanted/Missing Persons",
+  "View Crime Hotspot Maps", "Receive Safety Alerts",
+  "Review Citizen Reports", "Create Official FIR", "Forward Cases to Admin",
+  "Field ID Verification", "Digital Field Reporting", "Digital Evidence Logging",
+  "Patrol HUD & GPS", "Evidence Room Management",
+  "Access Digital Case Files", "Add Evidence & Notes", "Update Case Status",
+  "Submit Final Report", "Link Related Cases",
+  "Cases Dashboard", "Case Assignment", "Registry Management",
+  "Monitor Investigations", "Generate Station Reports", "User Account Management",
+  "Audit Log Review",
+  "Strategic Overview Dashboard", "Approve Major Actions", "AI Hotspot Monitoring",
+  "Alert Broadcasting", "Strategic Reports"
+];
+
+function buildCardView() {
+  const container = document.getElementById('cardView');
+  let html = '';
+  roles.forEach((role, idx) => {
+    html += `<div class="role-section" data-role="${role.id}" style="animation-delay:${idx * 0.1}s">
+      <div class="role-header">
+        <div class="role-icon" style="background:${role.color}15; border:1px solid ${role.color}40">${role.icon}</div>
+        <div>
+          <h2 style="color:${role.color}">${role.name}</h2>
+          <div class="role-desc">${role.desc}</div>
+          <div style="margin-top:4px;font-size:0.75rem;color:${role.color};font-weight:600">Platform: ${role.platform} &middot; ${role.funcs.length} Functions</div>
+        </div>
+      </div>
+      <div class="func-grid">`;
+    role.funcs.forEach(f => {
+      html += `<div class="func-card" data-role="${role.id}">
+        <h3>${f.title}</h3>
+        <p>${f.desc}</p>
+        <span class="tag">${f.tag}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function buildDiagramView() {
+  const container = document.getElementById('diagramContainer');
+  const W = container.offsetWidth;
+  const H = 700;
+  container.style.height = H + 'px';
+  const cx = W / 2, cy = H / 2;
+  const radius = Math.min(W, H) * 0.34;
+
+  let existingOrbs = container.querySelectorAll('.orbit-role, .connector, .orbit-funcs');
+  existingOrbs.forEach(e => e.remove());
+
+  roles.forEach((role, i) => {
+    const angle = (i / roles.length) * Math.PI * 2 - Math.PI / 2;
+    const x = cx + radius * Math.cos(angle) - 60;
+    const y = cy + radius * Math.sin(angle) - 60;
+
+    const line = document.createElement('div');
+    line.className = 'connector';
+    const dx = (x + 60) - cx, dy = (y + 60) - cy;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    line.style.cssText = `left:${cx}px;top:${cy}px;width:${dist - 80}px;transform:rotate(${ang}deg) translateX(80px);background:${role.color};`;
+    container.appendChild(line);
+
+    const orb = document.createElement('div');
+    orb.className = 'orbit-role';
+    orb.style.cssText = `left:${x}px;top:${y}px;background:${role.color}15;border-color:${role.color};`;
+    orb.innerHTML = `<span>${role.icon}</span><span style="color:${role.color}">${role.name.split('(')[0].trim()}</span>`;
+    orb.onclick = (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.orbit-funcs').forEach(el => el.classList.remove('visible'));
+      const popup = document.getElementById('popup-' + role.id);
+      popup.classList.toggle('visible');
+    };
+    container.appendChild(orb);
+
+    const popup = document.createElement('div');
+    popup.className = 'orbit-funcs';
+    popup.id = 'popup-' + role.id;
+    const popupX = x + 60 > cx ? x - 270 : x + 130;
+    const popupY = Math.max(10, Math.min(y, H - 300));
+    popup.style.cssText = `left:${popupX}px;top:${popupY}px;`;
+    popup.innerHTML = `<h4 style="color:${role.color}">${role.icon} ${role.name}</h4><ul>${role.funcs.map(f =>
+      `<li style="--c:${role.color}"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:${role.color};flex-shrink:0;margin-top:5px"></span>${f.title}</li>`
+    ).join('')}</ul>`;
+    popup.onclick = (e) => e.stopPropagation();
+    container.appendChild(popup);
+  });
+}
+
+function buildMatrixView() {
+  const container = document.getElementById('matrixView');
+  const roleFuncMap = {};
+  roles.forEach(r => { roleFuncMap[r.id] = r.funcs.map(f => f.title); });
+
+  let html = `<div class="matrix-table-wrapper"><table class="matrix-table"><thead><tr><th>Functionality</th>`;
+  roles.forEach(r => { html += `<th style="color:${r.color}">${r.icon} ${r.name.split('(')[0].trim()}</th>`; });
+  html += `</tr></thead><tbody>`;
+
+  allFunctionalities.forEach(func => {
+    html += `<tr><td>${func}</td>`;
+    roles.forEach(r => {
+      const has = roleFuncMap[r.id].includes(func);
+      html += `<td>${has ? `<span class="check" style="color:${r.color}">&#10003;</span>` : '<span class="dot">&middot;</span>'}</td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table></div>`;
+  container.innerHTML = html;
+}
+
+function buildChartView() {
+  const container = document.getElementById('chartView');
+  const max = Math.max(...roles.map(r => r.funcs.length));
+  let html = '<div class="bar-chart"><h3 style="text-align:center;margin-bottom:24px;color:#ccd6f6;font-size:1.1rem;">Functionalities per Role</h3>';
+  roles.forEach(r => {
+    const pct = (r.funcs.length / max) * 100;
+    html += `<div class="bar-row">
+      <div class="bar-label" style="color:${r.color}">${r.icon} ${r.name.split('(')[0].trim()}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="background:linear-gradient(90deg, ${r.color}cc, ${r.color}66); --w:${pct}%">${r.funcs.length} functions</div>
+      </div>
+      <div class="bar-count" style="color:${r.color}">${r.funcs.length}</div>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function switchView(view) {
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.card-view, .diagram-view, .matrix-view, .chart-view').forEach(v => v.classList.remove('active'));
+  event.target.classList.add('active');
+
+  if (view === 'card') document.getElementById('cardView').classList.add('active');
+  if (view === 'diagram') { document.getElementById('diagramView').classList.add('active'); buildDiagramView(); }
+  if (view === 'matrix') document.getElementById('matrixView').classList.add('active');
+  if (view === 'chart') {
+    document.getElementById('chartView').classList.add('active');
+    setTimeout(() => document.querySelectorAll('.bar-fill').forEach(b => b.classList.add('animated')), 100);
+  }
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.orbit-funcs').forEach(el => el.classList.remove('visible'));
+});
+
+window.addEventListener('resize', () => {
+  if (document.getElementById('diagramView').classList.contains('active')) buildDiagramView();
+});
+
+buildCardView();
+buildMatrixView();
+buildChartView();
+</script>
+</body>
+</html>
