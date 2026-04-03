@@ -17,19 +17,16 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
-.directory
 
 # IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*.sublime-*
 
 # Build output
 dist/
 build/
-.cache/
 
 # Uploads (keep directory structure)
 backend/uploads/evidence/*
@@ -40,4 +37,3 @@ ml-service/models/*.joblib
 
 # Archives
 *.zip
-*.tar.gz
