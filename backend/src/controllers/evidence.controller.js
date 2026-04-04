@@ -81,13 +81,35 @@ exports.getById = async (req, res, next) => {
 exports.scanQR = async (req, res, next) => {
   try {
     const evidence = await Evidence.findOne({ qrCode: req.params.qrCode })
-      .populate('caseId', 'caseNumber crimeType status')
+      .populate('caseId', 'caseNumber crimeType status assignedOfficerIds stationId')
       .populate('collectedBy', 'fullName badgeNumber')
       .populate('chainOfCustody.officerId', 'fullName badgeNumber');
 
     if (!evidence) {
       return res.status(404).json({ success: false, message: 'No evidence found for this QR code' });
     }
+
+    if (evidence.caseId && ['officer', 'investigator'].includes(req.user.role)) {
+      const assignedIds = (evidence.caseId.assignedOfficerIds || []).map(id => id.toString());
+      if (!assignedIds.includes(req.user._id.toString())) {
+        return res.status(403).json({ success: false, message: 'Access denied' });
+      }
+    }
+    if (evidence.caseId && req.user.role === 'cso') {
+      const caseStation = evidence.caseId.stationId?.toString();
+      if (caseStation && caseStation !== req.user.stationId?.toString()) {
+        return res.status(403).json({ success: false, message: 'Access denied' });
+      }
+    }
+
+    await logAudit({
+      userId: req.user._id,
+      action: 'EVIDENCE_QR_SCANNED',
+      entityType: 'evidence',
+      entityId: evidence._id,
+      details: { qrCode: evidence.qrCode },
+      req,
+    });
 
     res.json({ success: true, data: evidence });
   } catch (err) {
