@@ -71,29 +71,6 @@ router.get('/active', authorize('admin', 'commander', 'officer'), ctrl.getActive
 
 /**
  * @swagger
- * /api/patrols/{id}:
- *   get:
- *     tags: [Patrols]
- *     summary: Get patrol by ID
- *     description: Returns full patrol data including route history.
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Patrol details with route
- *       404:
- *         $ref: '#/components/responses/NotFound'
- */
-router.get('/:id', ctrl.getById);
-
-/**
- * @swagger
  * /api/patrols/start:
  *   post:
  *     tags: [Patrols]
@@ -125,6 +102,34 @@ router.get('/:id', ctrl.getById);
  *         $ref: '#/components/responses/Forbidden'
  */
 router.post('/start', authorize('officer'), ctrl.start);
+
+/**
+ * @swagger
+ * /api/patrols/{id}:
+ *   get:
+ *     tags: [Patrols]
+ *     summary: Get patrol by ID
+ *     description: Returns full patrol data including route history. The literal "start" is reserved for `POST /api/patrols/start` and rejected here.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Patrol details with route
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.get('/:id', (req, res, next) => {
+  if (req.params.id === 'start') {
+    return res.status(404).json({ success: false, message: 'Patrol not found' });
+  }
+  return ctrl.getById(req, res, next);
+});
 
 /**
  * @swagger
