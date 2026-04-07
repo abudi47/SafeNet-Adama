@@ -19,7 +19,7 @@ router.use(authenticate);
  *       200:
  *         description: Dashboard data with case counts, patrol status, alert summary
  */
-router.get('/dashboard', authorize('admin', 'commander'), ctrl.getDashboard);
+router.get('/dashboard', authorize('admin', 'commander', 'officer'), ctrl.getDashboard);
 
 router.use(authorize('admin', 'commander'));
 

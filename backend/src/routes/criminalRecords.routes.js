@@ -98,7 +98,7 @@ router.get('/lookup/:nationalId', ctrl.lookupByNationalId);
  *       404:
  *         $ref: '#/components/responses/NotFound'
  */
-router.get('/:id', authorize('investigator', 'admin', 'commander'), ctrl.getById);
+router.get('/:id', authorize('investigator', 'admin', 'commander', 'officer'), ctrl.getById);
 
 /**
  * @swagger

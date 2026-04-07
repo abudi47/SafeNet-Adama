@@ -86,7 +86,7 @@ router.get('/', ctrl.list);
  *       403:
  *         $ref: '#/components/responses/Forbidden'
  */
-router.get('/stats', ctrl.getStats);
+router.get('/stats', authorize('admin', 'commander', 'cso'), ctrl.getStats);
 
 /**
  * @swagger

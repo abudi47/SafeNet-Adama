@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo, Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { motion } from "framer-motion"
 import {
@@ -12,6 +12,9 @@ import {
   Loader2,
   Users,
 } from "lucide-react"
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet"
+import L from "leaflet"
+import "leaflet/dist/leaflet.css"
 import { useAuth } from "@/contexts/AuthContext"
 import { patrolsAPI } from "@/lib/api"
 import { useToast } from "@/components/ui/use-toast"
@@ -73,6 +76,90 @@ function getDuration(start: string, end?: string): string {
   const hrs = Math.floor(mins / 60)
   const rem = mins % 60
   return `${hrs}h ${rem}m`
+}
+
+const ADAMA_CENTER: [number, number] = [8.54, 39.27]
+
+const patrolIcon = new L.Icon({
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+  iconSize: [25, 41],
+  iconAnchor: [12, 41],
+  popupAnchor: [1, -34],
+  shadowSize: [41, 41],
+})
+
+const ROUTE_COLORS = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"]
+
+function FitBounds({ bounds }: { bounds: L.LatLngBoundsExpression | null }) {
+  const map = useMap()
+  useEffect(() => {
+    if (bounds) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 })
+  }, [bounds, map])
+  return null
+}
+
+function PatrolMap({ patrols }: { patrols: PatrolLog[] }) {
+  const markers = useMemo(() => {
+    return patrols
+      .filter((p) => p.route && p.route.length > 0)
+      .map((p, idx) => ({
+        patrol: p,
+        positions: p.route!.map((r) => [r.lat, r.lng] as [number, number]),
+        color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
+      }))
+  }, [patrols])
+
+  const bounds = useMemo(() => {
+    const all = markers.flatMap((m) => m.positions)
+    if (all.length === 0) return null
+    return L.latLngBounds(all)
+  }, [markers])
+
+  return (
+    <div className="relative min-h-[400px] lg:min-h-[500px]">
+      <MapContainer
+        center={ADAMA_CENTER}
+        zoom={13}
+        className="h-[400px] lg:h-[500px] w-full z-0"
+        scrollWheelZoom
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
+        {bounds && <FitBounds bounds={bounds} />}
+
+        {markers.map(({ patrol, positions, color }) => (
+          <Fragment key={patrol._id}>
+            {positions.length > 1 && (
+              <Polyline positions={positions} pathOptions={{ color, weight: 3, opacity: 0.8 }} />
+            )}
+            <Marker position={positions[positions.length - 1]} icon={patrolIcon}>
+              <Popup>
+                <div className="text-sm space-y-1">
+                  <p className="font-semibold">{getOfficerName(patrol.officerId)}</p>
+                  <p className="text-xs text-gray-500">{getStationName(patrol.stationId)}</p>
+                  <p className="text-xs">
+                    Status: <span className="font-medium capitalize">{patrol.status}</span>
+                  </p>
+                  <p className="text-xs">Duration: {getDuration(patrol.startTime, patrol.endTime)}</p>
+                  <p className="text-xs">{positions.length} GPS point{positions.length !== 1 ? "s" : ""}</p>
+                </div>
+              </Popup>
+            </Marker>
+          </Fragment>
+        ))}
+
+        {markers.length === 0 && (
+          <Marker position={ADAMA_CENTER} icon={patrolIcon}>
+            <Popup>Adama Central — No patrol routes to display</Popup>
+          </Marker>
+        )}
+      </MapContainer>
+    </div>
+  )
 }
 
 export default function PatrolsPage() {
@@ -322,34 +409,22 @@ export default function PatrolsPage() {
           </Tabs>
         </div>
 
-        {/* Right: Map Placeholder */}
+        {/* Right: Leaflet Map */}
         <div className="lg:col-span-2">
           <Card className="sticky top-6 overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <MapPin className="h-4 w-4 text-primary" />
                 Patrol Map
+                {activePatrols.length > 0 && (
+                  <Badge variant="secondary" className="ml-auto text-[10px]">
+                    {activePatrols.length} active
+                  </Badge>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <div
-                id="patrol-map"
-                className="flex min-h-[400px] flex-col items-center justify-center bg-muted/50 lg:min-h-[500px]"
-              >
-                <MapPin className="mb-3 h-12 w-12 text-muted-foreground/30" />
-                <p className="text-sm font-medium text-muted-foreground">
-                  Map View
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground/70">
-                  Map view requires Leaflet — will be integrated separately
-                </p>
-                {activePatrols.length > 0 && (
-                  <div className="mt-4 flex items-center gap-2 rounded-full bg-background px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
-                    <Users className="h-3.5 w-3.5" />
-                    {activePatrols.length} active patrol{activePatrols.length !== 1 ? "s" : ""} to display
-                  </div>
-                )}
-              </div>
+              <PatrolMap patrols={activePatrols.length > 0 ? activePatrols : allPatrols.slice(0, 20)} />
             </CardContent>
           </Card>
         </div>

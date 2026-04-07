@@ -67,7 +67,7 @@ router.get('/', ctrl.list);
  *       200:
  *         description: Active patrols with GPS data
  */
-router.get('/active', authorize('admin', 'commander'), ctrl.getActive);
+router.get('/active', authorize('admin', 'commander', 'officer'), ctrl.getActive);
 
 /**
  * @swagger

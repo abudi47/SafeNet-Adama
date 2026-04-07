@@ -8,6 +8,11 @@ const ALLOWED_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
+  'image/heif',
+  'image/heic',
+  'image/gif',
+  'image/bmp',
+  'image/tiff',
   'video/mp4',
   'video/quicktime',
   'application/pdf',
@@ -43,7 +48,7 @@ const evidenceUpload = multer({
 
 const PHOTO_DIR = path.join(__dirname, '../../uploads/photos');
 
-const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heif', 'image/heic'];
 
 const photoStorage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, PHOTO_DIR),

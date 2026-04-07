@@ -39,7 +39,12 @@ exports.list = async (req, res, next) => {
 
 exports.getActive = async (req, res, next) => {
   try {
-    const patrols = await PatrolLog.find({ status: 'active' })
+    const filter = { status: 'active' };
+    if (req.user.role === 'officer') {
+      filter.officerId = req.user._id;
+    }
+
+    const patrols = await PatrolLog.find(filter)
       .populate('officerId', 'fullName badgeNumber rank')
       .populate('stationId', 'name stationCode')
       .lean();

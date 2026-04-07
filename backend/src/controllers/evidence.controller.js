@@ -11,6 +11,11 @@ exports.list = async (req, res, next) => {
     if (status) filter.status = status;
     if (type) filter.type = type;
 
+    if (['officer', 'investigator'].includes(req.user.role) && !caseId) {
+      const assignedCases = await Case.find({ assignedOfficerIds: req.user._id }).select('_id').lean();
+      filter.caseId = { $in: assignedCases.map(c => c._id) };
+    }
+
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
     const [items, total] = await Promise.all([
@@ -116,8 +121,16 @@ exports.create = async (req, res, next) => {
       collectedBy: req.user._id,
     });
 
-    // Link evidence to the case
-    await Case.findByIdAndUpdate(caseId, { $addToSet: { evidenceIds: evidence._id } });
+    await Case.findByIdAndUpdate(caseId, {
+      $addToSet: { evidenceIds: evidence._id },
+      $push: {
+        notes: {
+          text: `Evidence uploaded: ${type}${description ? ' — ' + description : ''} (${mediaUrls.length} file${mediaUrls.length !== 1 ? 's' : ''})`,
+          type: 'evidence_note',
+          addedBy: req.user._id,
+        },
+      },
+    });
 
     await logAudit({
       userId: req.user._id,

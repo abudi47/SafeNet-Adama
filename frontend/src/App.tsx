@@ -125,7 +125,7 @@ function AppRoutes() {
         <Route path="/stations" element={<RoleRoute allowed={["admin","commander","cso"]}><Suspense fallback={<InlineLoader />}><StationsPage /></Suspense></RoleRoute>} />
         <Route path="/criminal-records" element={<RoleRoute allowed={["admin","commander","cso","investigator","officer"]}><Suspense fallback={<InlineLoader />}><CriminalRecordsPage /></Suspense></RoleRoute>} />
         <Route path="/criminal-records/:id" element={<RoleRoute allowed={["admin","commander","cso","investigator","officer"]}><Suspense fallback={<InlineLoader />}><CriminalRecordDetailPage /></Suspense></RoleRoute>} />
-        <Route path="/persons" element={<RoleRoute allowed={["admin","commander","cso","investigator"]}><Suspense fallback={<InlineLoader />}><PersonsPage /></Suspense></RoleRoute>} />
+        <Route path="/persons" element={<RoleRoute allowed={["admin","commander","cso","investigator","officer"]}><Suspense fallback={<InlineLoader />}><PersonsPage /></Suspense></RoleRoute>} />
         <Route path="/reports" element={<RoleRoute allowed={["admin","commander","cso"]}><Suspense fallback={<InlineLoader />}><ReportsPage /></Suspense></RoleRoute>} />
         <Route path="/hotspots" element={<RoleRoute allowed={["admin","commander","cso"]}><Suspense fallback={<InlineLoader />}><HotspotsPage /></Suspense></RoleRoute>} />
         <Route path="/audit-logs" element={<RoleRoute allowed={["admin","commander"]}><Suspense fallback={<InlineLoader />}><AuditLogsPage /></Suspense></RoleRoute>} />

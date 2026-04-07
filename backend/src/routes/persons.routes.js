@@ -56,7 +56,7 @@ router.use(authenticate);
  *                   items:
  *                     $ref: '#/components/schemas/Person'
  */
-router.get('/', authorize('investigator', 'admin', 'commander'), ctrl.list);
+router.get('/', authorize('investigator', 'admin', 'commander', 'officer'), ctrl.list);
 
 /**
  * @swagger

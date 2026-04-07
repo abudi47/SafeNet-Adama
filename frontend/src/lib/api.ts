@@ -76,7 +76,7 @@ export const evidenceAPI = {
     api.post('/evidence', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   transfer: (id: string, data: any) => api.post(`/evidence/${id}/transfer`, data),
   updateStatus: (id: string, status: string) =>
-    api.patch(`/evidence/${id}/status`, { status }),
+    api.put(`/evidence/${id}/status`, { status }),
 };
 
 // Alerts API
@@ -85,8 +85,8 @@ export const alertsAPI = {
   getActive: () => api.get('/alerts/active'),
   getById: (id: string) => api.get(`/alerts/${id}`),
   create: (data: any) => api.post('/alerts', data),
-  acknowledge: (id: string) => api.patch(`/alerts/${id}/acknowledge`),
-  resolve: (id: string) => api.patch(`/alerts/${id}/resolve`),
+  acknowledge: (id: string) => api.put(`/alerts/${id}/acknowledge`),
+  resolve: (id: string) => api.put(`/alerts/${id}/resolve`),
   remove: (id: string) => api.delete(`/alerts/${id}`),
 };
 
@@ -97,8 +97,8 @@ export const patrolsAPI = {
   getById: (id: string) => api.get(`/patrols/${id}`),
   start: (data?: any) => api.post('/patrols/start', data),
   updateLocation: (id: string, lat: number, lng: number) =>
-    api.patch(`/patrols/${id}/location`, { lat, lng }),
-  end: (id: string) => api.patch(`/patrols/${id}/end`),
+    api.put(`/patrols/${id}/location`, { lat, lng }),
+  end: (id: string) => api.put(`/patrols/${id}/end`),
 };
 
 // Users API
@@ -106,7 +106,7 @@ export const usersAPI = {
   list: (params?: Record<string, any>) => api.get('/users', { params }),
   getById: (id: string) => api.get(`/users/${id}`),
   update: (id: string, data: any) => api.put(`/users/${id}`, data),
-  deactivate: (id: string) => api.patch(`/users/${id}/deactivate`),
+  deactivate: (id: string) => api.delete(`/users/${id}`),
   register: (data: any) => api.post('/auth/register', data),
 };
 
@@ -139,7 +139,7 @@ export const criminalRecordsAPI = {
     return api.put(`/criminal-records/${id}`, data)
   },
   updateWantedStatus: (id: string, data: any) =>
-    api.patch(`/criminal-records/${id}/wanted-status`, data),
+    api.put(`/criminal-records/${id}/wanted-status`, data),
 };
 
 // Persons API

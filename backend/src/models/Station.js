@@ -35,6 +35,10 @@ const stationSchema = new mongoose.Schema(
       required: [true, 'Contact phone is required'],
       trim: true,
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,

@@ -45,7 +45,7 @@ const navSections: NavSection[] = [
     titleKey: "records",
     items: [
       { labelKey: "nav.criminalRecords", path: "/criminal-records", icon: Fingerprint, roles: ["admin", "commander", "investigator", "officer"] },
-      { labelKey: "nav.persons", path: "/persons", icon: UserCircle, roles: ["admin", "commander", "investigator"] },
+      { labelKey: "nav.persons", path: "/persons", icon: UserCircle, roles: ["admin", "commander", "investigator", "officer"] },
     ],
   },
   {
