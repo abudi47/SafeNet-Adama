@@ -179,7 +179,7 @@ export default function LoginPage() {
             <p className="text-xs font-semibold text-muted-foreground mb-3 text-center uppercase tracking-wider">
               {t("auth.testAccounts")}
             </p>
-            <div className="grid grid-cols-1 gap-1.5 max-h-[220px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-3 gap-1.5 max-h-[220px] overflow-y-auto pr-1">
               {[
                 { badge: "POL-001", pass: "Admin@2026", role: "Admin", name: "Dawit Mengistu" },
                 { badge: "POL-002", pass: "Commander@2026", role: "Commander", name: "Ibrahim Hassan" },
@@ -195,11 +195,8 @@ export default function LoginPage() {
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="text-[10px] font-bold uppercase text-primary shrink-0">{cred.role}</span>
-                    <span className="text-muted-foreground truncate text-xs">{cred.name}</span>
                   </div>
-                  <code className="text-[11px] font-mono text-muted-foreground group-hover:text-foreground shrink-0 ml-2">
-                    {cred.badge}
-                  </code>
+
                 </button>
               ))}
             </div>

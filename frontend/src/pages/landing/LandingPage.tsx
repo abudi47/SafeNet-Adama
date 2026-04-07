@@ -7,7 +7,15 @@ import {
   BarChart3, Fingerprint, Phone, Mail, MapPinned,
   ChevronRight, CheckCircle2, Clock, Users, Lock,
   Radio, Flame, Eye, Zap, Globe, ChevronDown,
-  Menu, X, AlertTriangle, Sun, Moon,
+  Menu, X, AlertTriangle, Sun, Moon, Sparkles,
+  Compass, Radar, Cctv, BadgeCheck, Award, Star,
+  Cloud, CloudRain, CloudLightning, Activity, Binary,
+  Cpu, ShieldCheck, UserCheck, Brain, Network, Satellite,
+  Heart, ShieldAlert, ShieldQuestion, ShieldPlus,
+  Fingerprint as FingerprintIcon, Key, ScanEye, Rocket,
+  Infinity, Target, TrendingUp, Building2, Car, Ambulance,
+  Megaphone, RadioTower, Siren, TriangleAlert, Weight,
+  Scale, Gavel, Handshake, HeartHandshake, HelpingHand
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,7 +25,7 @@ import { publicAPI } from "@/lib/api"
 import { useToast } from "@/components/ui/use-toast"
 import { useTheme } from "@/contexts/ThemeContext"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
-
+import Navbar from "@/components/layout/Navbar"
 /* ── Animated counter ── */
 function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
   const [count, setCount] = useState(0)
@@ -58,32 +66,111 @@ function Section({ children, className, id }: { children: React.ReactNode; class
   )
 }
 
+/* ── Glowing orb component ── */
+function GlowingOrb({ className, color = "primary", size = "lg" }: { className?: string; color?: string; size?: string }) {
+  const sizeClasses = {
+    sm: "w-32 h-32",
+    md: "w-64 h-64",
+    lg: "w-96 h-96",
+    xl: "w-[32rem] h-[32rem]"
+  }
+  const colorClasses = {
+    primary: "bg-primary/20",
+    blue: "bg-blue-500/20",
+    purple: "bg-purple-500/20",
+    cyan: "bg-cyan-500/20"
+  }
+  return (
+    <div className={cn("absolute rounded-full blur-3xl animate-pulse", sizeClasses[size as keyof typeof sizeClasses], colorClasses[color as keyof typeof colorClasses], className)} />
+  )
+}
+
+/* ── Floating particles ── */
+function FloatingParticles() {
+  const particles = Array.from({ length: 50 }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100,
+    y: Math.random() * 100,
+    duration: 5 + Math.random() * 10,
+    delay: Math.random() * 5,
+    size: 2 + Math.random() * 4
+  }))
+
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {particles.map((particle) => (
+        <motion.div
+          key={particle.id}
+          className="absolute rounded-full bg-primary/30"
+          style={{
+            left: `${particle.x}%`,
+            top: `${particle.y}%`,
+            width: particle.size,
+            height: particle.size,
+          }}
+          animate={{
+            y: [0, -30, 0],
+            opacity: [0, 1, 0],
+          }}
+          transition={{
+            duration: particle.duration,
+            repeat: Infinity,
+            delay: particle.delay,
+            ease: "easeInOut",
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ── Animated gradient text ── */
+function AnimatedGradientText({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <motion.span
+      className={cn("bg-gradient-to-r from-primary via-purple-500 to-cyan-500 bg-clip-text text-transparent bg-300% animate-gradient", className)}
+    >
+      {children}
+    </motion.span>
+  )
+}
+
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [trackNumber, setTrackNumber] = useState("")
   const [trackResult, setTrackResult] = useState<any>(null)
   const [trackLoading, setTrackLoading] = useState(false)
+  const [hoveredFeature, setHoveredFeature] = useState<number | null>(null)
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const { toast } = useToast()
   const navigate = useNavigate()
   const { resolvedTheme, setTheme } = useTheme()
   const { t } = useTranslation()
 
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY })
+    }
+    window.addEventListener("mousemove", handleMouseMove)
+    return () => window.removeEventListener("mousemove", handleMouseMove)
+  }, [])
+
   const features = [
-    { icon: FileText, title: t("features.caseManagement"), desc: t("features.caseManagementDesc") },
-    { icon: Search, title: t("features.evidenceTracking"), desc: t("features.evidenceTrackingDesc") },
-    { icon: Bell, title: t("features.realTimeAlerts"), desc: t("features.realTimeAlertsDesc") },
-    { icon: MapPin, title: t("features.patrolTracking"), desc: t("features.patrolTrackingDesc") },
-    { icon: Flame, title: t("features.crimeHotspotAI"), desc: t("features.crimeHotspotAIDesc") },
-    { icon: Fingerprint, title: t("features.identityVerification"), desc: t("features.identityVerificationDesc") },
-    { icon: BarChart3, title: t("features.analytics"), desc: t("features.analyticsDesc") },
-    { icon: Lock, title: t("features.roleBasedAccess"), desc: t("features.roleBasedAccessDesc") },
+    { icon: FileText, title: t("features.caseManagement"), desc: t("features.caseManagementDesc"), color: "from-blue-500 to-cyan-500" },
+    { icon: Search, title: t("features.evidenceTracking"), desc: t("features.evidenceTrackingDesc"), color: "from-emerald-500 to-teal-500" },
+    { icon: Bell, title: t("features.realTimeAlerts"), desc: t("features.realTimeAlertsDesc"), color: "from-red-500 to-orange-500" },
+    { icon: MapPin, title: t("features.patrolTracking"), desc: t("features.patrolTrackingDesc"), color: "from-green-500 to-lime-500" },
+    { icon: Flame, title: t("features.crimeHotspotAI"), desc: t("features.crimeHotspotAIDesc"), color: "from-orange-500 to-red-500" },
+    { icon: Fingerprint, title: t("features.identityVerification"), desc: t("features.identityVerificationDesc"), color: "from-purple-500 to-pink-500" },
+    { icon: BarChart3, title: t("features.analytics"), desc: t("features.analyticsDesc"), color: "from-indigo-500 to-purple-500" },
+    { icon: Lock, title: t("features.roleBasedAccess"), desc: t("features.roleBasedAccessDesc"), color: "from-rose-500 to-pink-500" },
   ]
 
   const stats = [
-    { value: 4, suffix: "+", label: t("landing.stationsConnected") },
-    { value: 100, suffix: "+", label: t("landing.officersConnected") },
-    { value: 24, suffix: "/7", label: t("landing.monitoring") },
-    { value: 99, suffix: "%", label: t("landing.uptime") },
+    { value: 4, suffix: "+", label: t("landing.stationsConnected"), icon: Building2 },
+    { value: 100, suffix: "+", label: t("landing.officersConnected"), icon: Users },
+    { value: 24, suffix: "/7", label: t("landing.monitoring"), icon: Clock },
+    { value: 99, suffix: "%", label: t("landing.uptime"), icon: Activity },
   ]
 
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
@@ -91,6 +178,7 @@ export default function LandingPage() {
   const { scrollYProgress } = useScroll()
   const heroOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
   const heroScale = useTransform(scrollYProgress, [0, 0.15], [1, 0.95])
+  const heroY = useTransform(scrollYProgress, [0, 0.15], [0, -50])
 
   const handleTrackCase = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -114,173 +202,153 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* ══════════ NAVBAR ══════════ */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/70 backdrop-blur-xl border-b border-border/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2.5">
-              <img src="/logo.png" alt="SafeNet" className="w-9 h-9 rounded-lg object-cover" />
-              <span className="text-lg font-bold tracking-tight">SafeNet</span>
-            </Link>
+      {/* Custom cursor */}
 
-            {/* Desktop nav */}
-            <div className="hidden md:flex items-center gap-1">
-              <button onClick={() => scrollTo("features")} className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50">{t("landing.features")}</button>
-              <button onClick={() => scrollTo("services")} className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50">{t("landing.services")}</button>
-              <Link to="/wanted" className="px-3 py-2 text-sm font-medium text-destructive hover:text-destructive/80 transition-colors rounded-lg hover:bg-destructive/5">{t("landing.wanted")}</Link>
-              <Link to="/missing" className="px-3 py-2 text-sm font-medium text-warning hover:text-warning/80 transition-colors rounded-lg hover:bg-warning/5">{t("landing.missing")}</Link>
-              <Link to="/safety" className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50">{t("landing.safety")}</Link>
-              <button onClick={() => scrollTo("contact")} className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50">{t("landing.contact")}</button>
-            </div>
 
-            {/* CTA buttons */}
-            <div className="hidden md:flex items-center gap-3">
-              <LanguageSwitcher />
-              <Button variant="ghost" size="icon" className="h-9 w-9 relative" onClick={toggleTheme}>
-                <Sun className="h-4 w-4 rotate-0 scale-100 transition-transform dark:-rotate-90 dark:scale-0" />
-                <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-transform dark:rotate-0 dark:scale-100" />
-                <span className="sr-only">{t("common.toggleTheme")}</span>
-              </Button>
-              <Button variant="ghost" size="sm" onClick={() => scrollTo("track")}>
-                {t("landing.trackCase")}
-              </Button>
-              <Button size="sm" onClick={() => navigate("/login")}>
-                {t("auth.officerLogin")} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Button>
-            </div>
+      <Navbar scrollTo={scrollTo} toggleTheme={toggleTheme} t={t} />
 
-            {/* Mobile menu button */}
-            <button
-              className="md:hidden p-2 rounded-lg hover:bg-muted"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+      {/* ══════════ HERO SECTION ══════════ */}
+      <motion.section
+        className="relative bg-slate-900 min-h-screen flex items-center overflow-hidden"
+      >
+        {/* Diagonal Split Background */}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-900/50"></div>
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-bl from-blue-600/20 to-transparent clip-diagonal"></div>
+        </div>
+
+        {/* Top Left Glowing Light Background */}
+        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/30 rounded-full filter blur-[120px] -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+
+        {/* Animated background elements (preserved from original) */}
+        <div className="absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background opacity-50" />
+          <GlowingOrb color="primary" size="xl" className="top-1/4 -left-48 opacity-30" />
+          <GlowingOrb color="purple" size="lg" className="bottom-1/4 -right-48 opacity-30" />
+          <GlowingOrb color="cyan" size="md" className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20" />
+          <FloatingParticles />
+
+          {/* Animated grid pattern */}
+          <svg className="absolute inset-0 w-full h-full opacity-5" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" strokeWidth="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+          </svg>
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-20">
+          <div className="grid lg:grid-cols-12 gap-8 sm:gap-12 items-center">
+            {/* Left Column - Main Content */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+              className="lg:col-span-6 text-center lg:text-left"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+
+
+              {/* Title with gradient */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mb-6"
+              >
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl  pt-20 font-extrabold tracking-tight leading-[1.15] text-white">
+                  UPIIS - Urban Police
+                  Integrated Information
+                  System
+
+                </h1>
+              </motion.div>
+
+              {/* Description */}
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.5 }}
+                className="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0"
+              >
+                {t("landing.heroSubtitle")}
+              </motion.p>
+
+              {/* CTA Buttons */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+                className="flex flex-wrap gap-4 justify-center lg:justify-start mb-8 sm:mb-12"
+              >
+                <Button
+                  size="lg"
+                  className="bg-primary hover:bg-primary/90 text-white px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 inline-flex items-center gap-3 shadow-lg hover:shadow-primary/30 group"
+                  onClick={() => scrollTo("services")}
+                >
+                  {t("landing.publicServices")}
+                  <Rocket className="h-4 w-4 sm:h-5 sm:w-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-2 border-white/30 hover:border-primary text-black hover:text-primary px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 inline-flex items-center gap-3"
+                  onClick={() => navigate("/login")}
+                >
+                  {t("landing.officerPortal")}
+                  <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
+                </Button>
+              </motion.div>
+            </motion.div>
+
+            {/* Right Column - Visual Element */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              className="lg:col-span-6 flex justify-center items-center"
+            >
+              <div className="relative w-full flex justify-center">
+                <div className="absolute inset-0  rounded-full filter blur-3xl animate-pulse"></div>
+                {/* Replace with your visual element - could be logo, illustration, or keep the orbs */}
+
+                <img src="/logo.png" alt="SafeNet" className="relative w-[66%]  rounded-lg object-cover" />
+
+              </div>
+            </motion.div>
           </div>
         </div>
 
-        {/* Mobile menu */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl"
-            >
-              <div className="px-4 py-4 space-y-1">
-                <button onClick={() => scrollTo("features")} className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors">{t("landing.features")}</button>
-                <button onClick={() => scrollTo("services")} className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors">{t("landing.services")}</button>
-                <Link to="/wanted" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/5 transition-colors">{t("landing.wantedPersons")}</Link>
-                <Link to="/missing" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-warning hover:bg-warning/5 transition-colors">{t("landing.missingPersons")}</Link>
-                <Link to="/safety" onClick={() => setMobileMenuOpen(false)} className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors">{t("landing.safetyInfo")}</Link>
-                <button onClick={() => scrollTo("contact")} className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors">{t("landing.contact")}</button>
-                <div className="pt-3 flex gap-2">
-                  <LanguageSwitcher />
-                  <Button variant="outline" size="icon" className="h-9 w-9 shrink-0 relative" onClick={toggleTheme}>
-                    <Sun className="h-4 w-4 rotate-0 scale-100 transition-transform dark:-rotate-90 dark:scale-0" />
-                    <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-transform dark:rotate-0 dark:scale-100" />
-                  </Button>
-                  <Button variant="outline" size="sm" className="flex-1" onClick={() => { setMobileMenuOpen(false); scrollTo("track") }}>
-                    {t("landing.trackCase")}
-                  </Button>
-                  <Button size="sm" className="flex-1" onClick={() => navigate("/login")}>
-                    {t("auth.officerLogin")}
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+        {/* Animated scroll indicator - preserved */}
 
-      {/* ══════════ HERO ══════════ */}
-      <motion.section style={{ opacity: heroOpacity, scale: heroScale }} className="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-background" />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <Badge variant="secondary" className="mb-6 px-4 py-1.5 text-sm font-medium">
-              <Zap className="w-3.5 h-3.5 mr-1.5 text-primary" />
-              {t("landing.badge")}
-            </Badge>
-          </motion.div>
-
-          <motion.h1
-            className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-extrabold tracking-tight leading-[1.05] mb-6"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-          >
-            <span className="bg-gradient-to-r from-foreground via-foreground to-muted-foreground bg-clip-text">
-              {t("landing.heroTitle1")}
-            </span>
-            <br />
-            <span className="bg-gradient-to-r from-primary via-chart-5 to-info bg-clip-text text-transparent">
-              {t("landing.heroTitle2")}
-            </span>
-          </motion.h1>
-
-          <motion.p
-            className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-          >
-            {t("landing.heroSubtitle")}
-          </motion.p>
-
-          <motion.div
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-          >
-            <Button size="lg" className="h-13 px-8 text-base font-semibold rounded-xl" onClick={() => scrollTo("services")}>
-              {t("landing.publicServices")} <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-            <Button size="lg" variant="outline" className="h-13 px-8 text-base font-semibold rounded-xl" onClick={() => navigate("/login")}>
-              {t("landing.officerPortal")} <Lock className="w-4 h-4 ml-1.5" />
-            </Button>
-          </motion.div>
-
-          {/* Scroll hint */}
-          <motion.div
-            className="mt-20"
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          >
-            <ChevronDown className="w-6 h-6 text-muted-foreground/50 mx-auto" />
-          </motion.div>
-        </div>
       </motion.section>
 
       {/* ══════════ STATS BAR ══════════ */}
       <Section className="py-16 border-y border-border/50 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                className="text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
-                  <Counter value={stat.value} suffix={stat.suffix} />
-                </div>
-                <p className="text-sm text-muted-foreground mt-1 font-medium">{stat.label}</p>
-              </motion.div>
-            ))}
+            {stats.map((stat, i) => {
+              const Icon = stat.icon
+              return (
+                <motion.div
+                  key={stat.label}
+                  className="text-center group"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                >
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300">
+                    <Icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
+                    <Counter value={stat.value} suffix={stat.suffix} />
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1 font-medium">{stat.label}</p>
+                </motion.div>
+              )
+            })}
           </div>
         </div>
       </Section>
@@ -289,7 +357,7 @@ export default function LandingPage() {
       <Section id="features" className="py-24 lg:py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <Badge variant="outline" className="mb-4">
+            <Badge variant="outline" className="mb-4 rounded-full">
               <Globe className="w-3.5 h-3.5 mr-1.5" /> {t("landing.platformFeatures")}
             </Badge>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
@@ -303,20 +371,37 @@ export default function LandingPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {features.map((feat, i) => {
               const Icon = feat.icon
+              const isHovered = hoveredFeature === i
               return (
                 <motion.div
                   key={feat.title}
-                  className="rounded-2xl border border-border bg-card p-6 hover:border-primary/30 transition-colors"
+                  className="relative rounded-2xl border border-border bg-card p-6 overflow-hidden group cursor-pointer"
                   initial={{ opacity: 0, y: 30 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.08 }}
+                  onMouseEnter={() => setHoveredFeature(i)}
+                  onMouseLeave={() => setHoveredFeature(null)}
+                  whileHover={{ y: -5 }}
                 >
-                  <div className="w-11 h-11 rounded-xl bg-primary/10 border border-border/50 flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-primary" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${feat.color} rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500`} />
+
+                  <div className="relative z-10">
+                    <div className="w-11 h-11 rounded-xl bg-primary/10 border border-border/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                      <Icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <h3 className="text-base font-semibold mb-2">{feat.title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
+
+                    <motion.div
+                      className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      initial={{ x: -10 }}
+                      animate={isHovered ? { x: 0 } : { x: -10 }}
+                    >
+                      <ChevronRight className="w-4 h-4 text-primary" />
+                    </motion.div>
                   </div>
-                  <h3 className="text-base font-semibold mb-2">{feat.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
                 </motion.div>
               )
             })}
@@ -325,10 +410,10 @@ export default function LandingPage() {
       </Section>
 
       {/* ══════════ PUBLIC SERVICES ══════════ */}
-      <Section id="services" className="py-24 lg:py-32 bg-muted/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <Section id="services" className="py-24 lg:py-32 bg-gradient-to-b from-muted/20 to-background">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <Badge variant="outline" className="mb-4">
+            <Badge variant="outline" className="mb-4 rounded-full">
               <Users className="w-3.5 h-3.5 mr-1.5" /> {t("landing.forCitizens")}
             </Badge>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
@@ -339,111 +424,118 @@ export default function LandingPage() {
             </p>
           </div>
 
-          {/* Quick access cards */}
-          <div className="grid sm:grid-cols-3 gap-5 max-w-5xl mx-auto mb-12">
+          <div className="grid sm:grid-cols-3 gap-5 max-w-7xl mx-auto mb-12">
             {[
-              { to: "/wanted", icon: AlertTriangle, title: t("landing.wantedPersons"), desc: t("landing.wantedDesc"), color: "bg-destructive/10 text-destructive", border: "hover:border-destructive/40" },
-              { to: "/missing", icon: Search, title: t("landing.missingPersons"), desc: t("landing.missingDesc"), color: "bg-warning/10 text-warning", border: "hover:border-warning/40" },
-              { to: "/safety", icon: Flame, title: t("landing.safetyInfo"), desc: t("landing.safetyDesc"), color: "bg-primary/10 text-primary", border: "hover:border-primary/40" },
+              { to: "/wanted", icon: AlertTriangle, title: t("landing.wantedPersons"), desc: t("landing.wantedDesc"), color: "from-red-500 to-orange-500", gradient: "bg-gradient-to-br from-red-500/20 to-orange-500/20" },
+              { to: "/missing", icon: Search, title: t("landing.missingPersons"), desc: t("landing.missingDesc"), color: "from-yellow-500 to-amber-500", gradient: "bg-gradient-to-br from-yellow-500/20 to-amber-500/20" },
+              { to: "/safety", icon: Flame, title: t("landing.safetyInfo"), desc: t("landing.safetyDesc"), color: "from-primary to-cyan-500", gradient: "bg-gradient-to-br from-primary/20 to-cyan-500/20" },
             ].map((card, i) => (
               <motion.div key={card.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
-                <Link to={card.to} className={cn("block rounded-xl border border-border bg-card p-6 transition-colors hover:shadow-sm", card.border)}>
-                  <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4", card.color)}>
-                    <card.icon className="w-6 h-6" />
+                <Link to={card.to} className="block rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:shadow-xl group overflow-hidden relative">
+                  <div className={`absolute inset-0 ${card.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+                  <div className="relative z-10">
+                    <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-r", card.color, "bg-clip-text text-transparent")}>
+                      <card.icon className="w-6 h-6" style={{ color: "inherit" }} />
+                    </div>
+                    <h3 className="font-bold text-xl mb-1">{card.title}</h3>
+                    <p className="text-lg text-muted-foreground">{card.desc}</p>
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-3 group-hover:gap-2 transition-all duration-300">
+                      View <ChevronRight className="w-3.5 h-3.5" />
+                    </span>
                   </div>
-                  <h3 className="font-bold text-lg mb-1">{card.title}</h3>
-                  <p className="text-sm text-muted-foreground">{card.desc}</p>
-                  <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-3">
-                    View <ChevronRight className="w-3.5 h-3.5" />
-                  </span>
                 </Link>
               </motion.div>
             ))}
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* Report a Crime */}
+          <div className="grid md:grid-cols-2 gap-8 max-w-7xl mx-auto">
             <motion.div
-              className="rounded-2xl border border-border bg-card p-8 hover:shadow-sm transition-colors"
+              className="rounded-2xl border border-border bg-card p-8 hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
+              whileHover={{ y: -5 }}
             >
-              <div className="w-14 h-14 rounded-2xl bg-destructive/10 flex items-center justify-center mb-6">
-                <Phone className="w-7 h-7 text-destructive" />
+              <div className="absolute inset-0 bg-gradient-to-br from-destructive/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="relative z-10">
+                <div className="w-14 h-14 rounded-2xl bg-destructive/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Phone className="w-7 h-7 text-destructive" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3">{t("landing.reportCrime")}</h3>
+                <p className="text-muted-foreground mb-6 leading-relaxed">
+                  {t("landing.reportCrimeDesc")}
+                </p>
+                <ul className="space-y-2.5 mb-8">
+                  {[t("landing.noAccountNeeded"), t("landing.anonymousOption"), t("landing.getTrackingNumber"), t("landing.directToStation")].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 text-sm">
+                      <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button className="w-full h-12 text-base font-semibold rounded-xl group-hover:scale-105 transition-transform duration-300" variant="destructive" onClick={() => navigate("/report")}>
+                  {t("landing.reportNow")} <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
+                </Button>
               </div>
-              <h3 className="text-2xl font-bold mb-3">{t("landing.reportCrime")}</h3>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                {t("landing.reportCrimeDesc")}
-              </p>
-              <ul className="space-y-2.5 mb-8">
-                {[t("landing.noAccountNeeded"), t("landing.anonymousOption"), t("landing.getTrackingNumber"), t("landing.directToStation")].map((item) => (
-                  <li key={item} className="flex items-center gap-2.5 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button className="w-full h-12 text-base font-semibold rounded-xl" variant="destructive" onClick={() => navigate("/report")}>
-                {t("landing.reportNow")} <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
             </motion.div>
 
-            {/* Track a Case */}
             <motion.div
               id="track"
-              className="rounded-2xl border border-border bg-card p-8 hover:shadow-sm transition-colors"
+              className="rounded-2xl border border-border bg-card p-8 hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
+              whileHover={{ y: -5 }}
             >
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
-                <Eye className="w-7 h-7 text-primary" />
-              </div>
-              <h3 className="text-2xl font-bold mb-3">{t("landing.trackYourCase")}</h3>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                {t("landing.trackCaseDesc")}
-              </p>
-              <form onSubmit={handleTrackCase} className="space-y-3 mb-4">
-                <Input
-                  placeholder={t("landing.enterCaseNumber")}
-                  value={trackNumber}
-                  onChange={(e) => setTrackNumber(e.target.value.toUpperCase())}
-                  className="h-12 text-base rounded-xl"
-                />
-                <Button type="submit" className="w-full h-12 text-base font-semibold rounded-xl" disabled={trackLoading}>
-                  {trackLoading ? t("landing.searching") : t("landing.trackCase")} <Search className="w-4 h-4 ml-2" />
-                </Button>
-              </form>
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="relative z-10">
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <Eye className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-2xl font-bold mb-3">{t("landing.trackYourCase")}</h3>
+                <p className="text-muted-foreground mb-6 leading-relaxed">
+                  {t("landing.trackCaseDesc")}
+                </p>
+                <form onSubmit={handleTrackCase} className="space-y-3 mb-4">
+                  <Input
+                    placeholder={t("landing.enterCaseNumber")}
+                    value={trackNumber}
+                    onChange={(e) => setTrackNumber(e.target.value.toUpperCase())}
+                    className="h-12 text-base rounded-xl"
+                  />
+                  <Button type="submit" className="w-full h-12 text-base font-semibold rounded-xl group-hover:scale-105 transition-transform duration-300" disabled={trackLoading}>
+                    {trackLoading ? t("landing.searching") : t("landing.trackCase")} <Search className="w-4 h-4 ml-2 group-hover:rotate-12 transition-transform duration-300" />
+                  </Button>
+                </form>
 
-              {/* Track result */}
-              <AnimatePresence>
-                {trackResult && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="rounded-xl border border-border bg-muted/50 p-4 space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold">{trackResult.caseNumber}</span>
-                      <Badge variant={trackResult.status === "closed" ? "success" : "secondary"}>
-                        {trackResult.status?.replace(/_/g, " ")}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{trackResult.crimeType?.replace(/_/g, " ")}</p>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <Clock className="w-3.5 h-3.5" />
-                      Filed: {new Date(trackResult.createdAt).toLocaleDateString()}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                <AnimatePresence>
+                  {trackResult && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="rounded-xl border border-border bg-muted/50 p-4 space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold">{trackResult.caseNumber}</span>
+                        <Badge variant={trackResult.status === "closed" ? "success" : "secondary"} className="rounded-full">
+                          {trackResult.status?.replace(/_/g, " ")}
+                        </Badge>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{trackResult.crimeType?.replace(/_/g, " ")}</p>
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Clock className="w-3.5 h-3.5" />
+                        Filed: {new Date(trackResult.createdAt).toLocaleDateString()}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </motion.div>
           </div>
         </div>
       </Section>
 
-      {/* ══════════ ABOUT ══════════ */}
+      {/* ══════════ ABOUT SECTION ══════════ */}
       <Section id="about" className="py-24 lg:py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-              <Badge variant="outline" className="mb-4">
+              <Badge variant="outline" className="mb-4 rounded-full">
                 <Radio className="w-3.5 h-3.5 mr-1.5" /> About SafeNet
               </Badge>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-6">
@@ -457,47 +549,49 @@ export default function LandingPage() {
               </p>
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: Shield, label: "Secure & Audited", desc: "Full audit trail on every action" },
-                  { icon: Zap, label: "Real-Time", desc: "WebSocket-powered live updates" },
-                  { icon: Flame, label: "AI-Powered", desc: "ML crime prediction engine" },
-                  { icon: Globe, label: "Accessible", desc: "Public portal for citizens" },
+                  { icon: ShieldCheck, label: "Secure & Audited", desc: "Full audit trail on every action", color: "bg-blue-900" },
+                  { icon: Zap, label: "Real-Time", desc: "WebSocket-powered live updates", color: "bg-blue-900" },
+                  { icon: Brain, label: "AI-Powered", desc: "ML crime prediction engine", color: "bg-blue-900" },
+                  { icon: Globe, label: "Accessible", desc: "Public portal for citizens", color: "bg-blue-900" },
                 ].map((item) => (
-                  <div key={item.label} className="flex gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                      <item.icon className="w-5 h-5 text-primary" />
+                  <motion.div key={item.label} className="flex gap-3 group" whileHover={{ x: 5 }}>
+                    <div className={`w-10 h-10 rounded-lg ${item.color} bg-opacity-10 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                      <item.icon className="w-5 h-5 text-white" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold">{item.label}</p>
                       <p className="text-xs text-muted-foreground">{item.desc}</p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
 
-            {/* Visual card stack */}
-            <div className="relative hidden lg:block">
+            <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-chart-5/10 rounded-3xl blur-3xl" />
               <div className="relative space-y-4">
                 {[
-                  { icon: FileText, title: "Case FIR-2026-0042", sub: "Burglary — Investigating", accent: "border-l-primary" },
-                  { icon: Bell, title: "Alert: Missing Person", sub: "High priority — Broadcast to all units", accent: "border-l-primary" },
-                  { icon: MapPin, title: "Patrol Unit P-07", sub: "Active — Adama Central District", accent: "border-l-primary" },
-                  { icon: Flame, title: "Hotspot Detected", sub: "High risk zone — Market area, confidence 87%", accent: "border-l-primary" },
+                  { icon: FileText, title: "Case FIR-2026-0042", sub: "Burglary — Investigating", accent: "border-l-primary", color: "bg-blue-900" },
+                  { icon: Bell, title: "Alert: Missing Person", sub: "High priority — Broadcast to all units", accent: "border-l-primary", color: "bg-blue-900" },
+                  { icon: MapPin, title: "Patrol Unit P-07", sub: "Active — Adama Central District", accent: "border-l-primary", color: "bg-blue-900" },
+                  { icon: Flame, title: "Hotspot Detected", sub: "High risk zone — Market area, confidence 87%", accent: "border-l-primary", color: "bg-blue-900" },
                 ].map((card, i) => (
                   <motion.div
                     key={card.title}
                     className={cn(
-                      "rounded-xl border border-border bg-card/80 backdrop-blur-sm p-5 border-l-4",
+                      "rounded-xl border border-border bg-card/80 backdrop-blur-sm p-5 border-l-4 hover:shadow-xl transition-all duration-300 cursor-pointer group",
                       card.accent
                     )}
                     initial={{ opacity: 0, x: 40 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.15 }}
+                    whileHover={{ x: 10 }}
                   >
                     <div className="flex items-center gap-3">
-                      <card.icon className="w-5 h-5 text-muted-foreground" />
+                      <div className={`w-10 h-10 rounded-lg  ${card.color} bg-opacity-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                        <card.icon className="w-5 h-5 text-white" />
+                      </div>
                       <div>
                         <p className="font-semibold text-sm">{card.title}</p>
                         <p className="text-xs text-muted-foreground">{card.sub}</p>
@@ -512,11 +606,11 @@ export default function LandingPage() {
       </Section>
 
       {/* ══════════ CONTACT / EMERGENCY ══════════ */}
-      <Section id="contact" className="py-24 lg:py-32 bg-muted/20">
+      <Section id="contact" className="py-24 lg:py-32 bg-gradient-to-b from-background to-muted/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <Badge variant="destructive" className="mb-4">
-              <Phone className="w-3.5 h-3.5 mr-1.5" /> Emergency
+            <Badge variant="destructive" className="mb-4 rounded-full">
+              <Siren className="w-3.5 h-3.5 mr-1.5" /> Emergency
             </Badge>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
               {t("landing.needHelp")}
@@ -528,24 +622,25 @@ export default function LandingPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
             {[
-              { icon: Phone, title: t("landing.emergency"), value: "911", desc: "24/7 Emergency Line", color: "bg-primary/10 text-primary" },
-              { icon: Phone, title: t("landing.nonEmergency"), value: "+251 221 100 100", desc: "Adama Central Station", color: "bg-primary/10 text-primary" },
-              { icon: Mail, title: "Email", value: "info@safenet.gov.et", desc: t("landing.generalInquiries"), color: "bg-primary/10 text-primary" },
-              { icon: MapPinned, title: t("landing.visitUs"), value: "Adama City", desc: "Central Police HQ", color: "bg-primary/10 text-primary" },
+              { icon: Phone, title: t("landing.emergency"), value: "911", desc: "24/7 Emergency Line", color: "bg-blue-900" },
+              { icon: Phone, title: t("landing.nonEmergency"), value: "+251 221 100 100", desc: "Adama Central Station", color: "bg-blue-900" },
+              { icon: Mail, title: "Email", value: "info@safenet.gov.et", desc: t("landing.generalInquiries"), color: "bg-blue-900" },
+              { icon: MapPinned, title: t("landing.visitUs"), value: "Adama City", desc: "Central Police HQ", color: "bg-blue-900" },
             ].map((contact, i) => (
               <motion.div
                 key={contact.title}
-                className="rounded-2xl border border-border bg-card p-6 text-center hover:shadow-lg transition-shadow"
+                className="rounded-2xl border border-border bg-card p-6 text-center hover:shadow-xl transition-all duration-300 group cursor-pointer"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
+                whileHover={{ y: -5 }}
               >
-                <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4", contact.color)}>
-                  <contact.icon className="w-7 h-7" />
+                <div className={`w-14 h-14 rounded-2xl  ${contact.color} bg-opacity-10 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                  <contact.icon className="w-7 h-7 text-white" />
                 </div>
                 <h3 className="font-semibold mb-1">{contact.title}</h3>
-                <p className="font-bold text-lg mb-1">{contact.value}</p>
+                <p className="font-bold text-lg mb-1 bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">{contact.value}</p>
                 <p className="text-sm text-muted-foreground">{contact.desc}</p>
               </motion.div>
             ))}
@@ -554,15 +649,18 @@ export default function LandingPage() {
       </Section>
 
       {/* ══════════ FOOTER ══════════ */}
-      <footer className="border-t border-border bg-sidebar-background text-sidebar-foreground">
+      <footer className="border-t border-border bg-gradient-to-b from-background to-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5 mb-4">
-                <img src="/logo.png" alt="SafeNet" className="w-9 h-9 rounded-lg object-cover" />
-                <span className="text-lg font-bold tracking-tight">SafeNet UPIIS</span>
+              <div className="flex items-center gap-2.5 mb-4 group">
+                <div className="relative">
+                  <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md group-hover:bg-primary/30 transition-all duration-300" />
+                  <img src="/logo.png" alt="SafeNet" className="relative w-9 h-9 rounded-lg object-cover" />
+                </div>
+                <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">SafeNet UPIIS</span>
               </div>
-              <p className="text-sidebar-muted text-sm max-w-md leading-relaxed">
+              <p className="text-muted-foreground text-sm max-w-md leading-relaxed">
                 {t("landing.footerDesc")}
               </p>
             </div>
@@ -578,7 +676,7 @@ export default function LandingPage() {
                   <button
                     key={item.key}
                     onClick={() => scrollTo(item.key)}
-                    className="block text-sm text-sidebar-muted hover:text-sidebar-foreground transition-colors"
+                    className="block text-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:translate-x-1"
                   >
                     {item.label}
                   </button>
@@ -588,30 +686,31 @@ export default function LandingPage() {
             <div>
               <h4 className="font-semibold text-sm mb-3">{t("landing.publicServicesTitle")}</h4>
               <div className="space-y-2">
-                <Link to="/wanted" className="block text-sm text-sidebar-muted hover:text-sidebar-foreground transition-colors">
+                <Link to="/wanted" className="block text-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:translate-x-1">
                   {t("landing.wantedPersons")}
                 </Link>
-                <Link to="/missing" className="block text-sm text-sidebar-muted hover:text-sidebar-foreground transition-colors">
+                <Link to="/missing" className="block text-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:translate-x-1">
                   {t("landing.missingPersons")}
                 </Link>
-                <Link to="/safety" className="block text-sm text-sidebar-muted hover:text-sidebar-foreground transition-colors">
+                <Link to="/safety" className="block text-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:translate-x-1">
                   {t("landing.safetyInfo")}
                 </Link>
-                <Link to="/report" className="block text-sm text-sidebar-muted hover:text-sidebar-foreground transition-colors">
+                <Link to="/report" className="block text-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:translate-x-1">
                   {t("landing.reportCrime")}
                 </Link>
-                <Link to="/login" className="block text-sm text-sidebar-muted hover:text-sidebar-foreground transition-colors">
+                <Link to="/login" className="block text-sm text-muted-foreground hover:text-foreground transition-all duration-300 hover:translate-x-1">
                   {t("auth.officerLogin")}
                 </Link>
               </div>
             </div>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-sidebar-border flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-sidebar-muted">
+          <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs text-muted-foreground">
               &copy; {new Date().getFullYear()} SafeNet UPIIS — {t("landing.badge")}. {t("landing.allRightsReserved")}
             </p>
-            <p className="text-xs text-sidebar-muted">
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <Heart className="w-3 h-3 text-destructive animate-pulse" />
               {t("landing.designedForSafety")}
             </p>
           </div>

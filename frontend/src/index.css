@@ -150,13 +150,16 @@ body {
   width: 6px;
   height: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
 }
@@ -166,6 +169,10 @@ html.disable-transitions *,
 html.disable-transitions *::before,
 html.disable-transitions *::after {
   transition-duration: 0s !important;
+}
+
+.clip-diagonal {
+  clip-path: polygon(15% 0%, 100% 0%, 100% 100%, 0% 100%);
 }
 
 button,
@@ -197,10 +204,22 @@ input[type="button"],
 
 /* Hotspot pulsing animation for high/critical risk markers */
 @keyframes hotspot-pulse-ring {
-  0% { stroke-opacity: 0.6; stroke-width: 3; }
-  50% { stroke-opacity: 0.2; stroke-width: 6; }
-  100% { stroke-opacity: 0.6; stroke-width: 3; }
+  0% {
+    stroke-opacity: 0.6;
+    stroke-width: 3;
+  }
+
+  50% {
+    stroke-opacity: 0.2;
+    stroke-width: 6;
+  }
+
+  100% {
+    stroke-opacity: 0.6;
+    stroke-width: 3;
+  }
 }
+
 .hotspot-pulse {
   animation: hotspot-pulse-ring 2s ease-in-out infinite;
 }
@@ -211,27 +230,33 @@ input[type="button"],
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15) !important;
   padding: 0 !important;
 }
+
 .leaflet-popup-content {
   margin: 12px 14px !important;
   line-height: 1.5 !important;
 }
+
 .leaflet-popup-tip {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
 }
+
 .hotspot-tooltip .leaflet-tooltip-content {
   padding: 0 !important;
 }
+
 .leaflet-tooltip {
   border-radius: 8px !important;
   padding: 6px 10px !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
 }
+
 .dark .leaflet-popup-content-wrapper,
 .dark .leaflet-popup-tip {
   background: hsl(222.2 47.4% 11.2%) !important;
   color: #e2e8f0 !important;
 }
+
 .dark .leaflet-tooltip {
   background: hsl(222.2 47.4% 11.2%) !important;
   color: #e2e8f0 !important;

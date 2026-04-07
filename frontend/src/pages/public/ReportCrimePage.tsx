@@ -18,6 +18,8 @@ import {
 import { useToast } from "@/components/ui/use-toast"
 import { publicAPI } from "@/lib/api"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
+import Navbar from "@/components/layout/Navbar"
+
 
 const CRIME_TYPES = [
   "assault", "burglary", "theft", "robbery", "vehicle_theft",
@@ -46,7 +48,10 @@ export default function ReportCrimePage() {
 
   const update = (field: string, value: string | boolean) =>
     setForm((prev) => ({ ...prev, [field]: value }))
+  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
+  const scrollTo = (id: string) => {
 
+  }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.crimeType || !form.description) {
@@ -116,25 +121,7 @@ export default function ReportCrimePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <div className="border-b border-border bg-background/80 backdrop-blur-md sticky top-0 z-20">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="SafeNet" className="w-6 h-6 rounded object-cover" />
-            <span className="font-bold text-sm">SafeNet</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <LanguageSwitcher />
-            <Button variant="ghost" size="icon" className="h-8 w-8 relative" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
-              <Sun className="h-4 w-4 rotate-0 scale-100 transition-transform dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-transform dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">Toggle theme</span>
-            </Button>
-            <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-              <ArrowLeft className="w-4 h-4" /> {t("common.backToHome")}
-            </Link>
-          </div>
-        </div>
-      </div>
+      <Navbar scrollTo={scrollTo} toggleTheme={toggleTheme} t={t} />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         {!submitted ? (
