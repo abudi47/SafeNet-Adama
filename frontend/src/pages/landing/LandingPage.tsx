@@ -313,7 +313,7 @@ export default function LandingPage() {
                 <div className="absolute inset-0  rounded-full filter blur-3xl animate-pulse"></div>
                 {/* Replace with your visual element - could be logo, illustration, or keep the orbs */}
 
-                <img src="/logo.png" alt="SafeNet" className="relative w-[66%]  rounded-lg object-cover" />
+                <img src="/logo.png" alt="SafeNet" className="relative w-[56%]  ml-20 mt-10 rounded-lg object-cover" />
 
               </div>
             </motion.div>
