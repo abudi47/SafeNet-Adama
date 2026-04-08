@@ -62,7 +62,7 @@ function getStationName(stationId: User["stationId"]): string {
 }
 
 export default function ProfilePage() {
-  const { user } = useAuth()
+  const { user, updateUser } = useAuth()
   const { theme, setTheme } = useTheme()
   const { toast } = useToast()
   const { t } = useTranslation()
@@ -84,7 +84,9 @@ export default function ProfilePage() {
       const formData = new FormData()
       formData.append('avatar', file)
       const { data } = await authAPI.uploadAvatar(formData)
-      setAvatarUrl(data.data?.avatar || URL.createObjectURL(file))
+      const newAvatar = data.data?.avatar || URL.createObjectURL(file)
+      setAvatarUrl(newAvatar)
+      if (user) updateUser({ ...user, avatar: newAvatar })
       toast({ title: "Avatar updated", variant: "success" })
     } catch {
       toast({ title: "Failed to upload avatar", variant: "destructive" })
