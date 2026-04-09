@@ -308,12 +308,10 @@ export default function MissingPersonsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredRecords, setFilteredRecords] = useState<MissingPerson[]>([]);
 
-  // Mock API call - Replace with your actual API
   useEffect(() => {
     const fetchMissingPersons = async () => {
       setLoading(true);
       try {
-        // Using your actual publicAPI call
         const response = await publicAPI.getMissing({
           page,
           limit: ITEMS_PER_PAGE
@@ -335,7 +333,7 @@ export default function MissingPersonsPage() {
       }
     };
     fetchMissingPersons();
-  }, []);
+  }, [page]);
 
   // Filter records based on search
   useEffect(() => {
@@ -354,12 +352,8 @@ export default function MissingPersonsPage() {
     }
   }, [searchTerm, records]);
 
-  // Pagination logic
-  const paginatedRecords = filteredRecords.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE
-  );
-  const totalPages = Math.ceil(filteredRecords.length / ITEMS_PER_PAGE);
+  const paginatedRecords = filteredRecords;
+  const totalPages = pagination.pages || 1;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-amber-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-amber-950/20">
