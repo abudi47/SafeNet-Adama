@@ -5,7 +5,7 @@ const { emitCaseUpdate } = require('../config/socket');
 exports.list = async (req, res, next) => {
   try {
     const { status, priority, crimeType, station, search, page = 1, limit = 20 } = req.query;
-    const filter = {};
+    const filter = { isDeleted: { $ne: true } };
 
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
@@ -60,7 +60,7 @@ exports.getById = async (req, res, next) => {
       .populate('notes.addedBy', 'fullName badgeNumber')
       .populate('createdBy', 'fullName badgeNumber');
 
-    if (!caseDoc) {
+    if (!caseDoc || caseDoc.isDeleted) {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
@@ -405,13 +405,53 @@ exports.getTimeline = async (req, res, next) => {
   }
 };
 
+exports.remove = async (req, res, next) => {
+  try {
+    if (!['admin', 'commander'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Only admin or commander can delete cases' });
+    }
+
+    const caseDoc = await Case.findById(req.params.id);
+    if (!caseDoc || caseDoc.isDeleted) {
+      return res.status(404).json({ success: false, message: 'Case not found' });
+    }
+
+    const reason = (req.body && req.body.reason) ? String(req.body.reason).slice(0, 500) : '';
+
+    caseDoc.isDeleted = true;
+    caseDoc.deletedAt = new Date();
+    caseDoc.deletedBy = req.user._id;
+    caseDoc.notes.push({
+      text: reason ? `Case deleted (soft). Reason: ${reason}` : 'Case deleted (soft).',
+      addedBy: req.user._id,
+      type: 'status_change',
+    });
+    await caseDoc.save();
+
+    await logAudit({
+      userId: req.user._id,
+      action: 'CASE_DELETED',
+      entityType: 'case',
+      entityId: caseDoc._id,
+      details: { caseNumber: caseDoc.caseNumber, reason },
+      req,
+    });
+
+    res.json({ success: true, data: { _id: caseDoc._id, isDeleted: true } });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.getStats = async (req, res, next) => {
   try {
     const stats = await Case.aggregate([
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
 
     const byType = await Case.aggregate([
+      { $match: { isDeleted: { $ne: true } } },
       { $group: { _id: '$crimeType', count: { $sum: 1 } } },
     ]);
 

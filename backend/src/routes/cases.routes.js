@@ -404,4 +404,37 @@ router.put(
   ctrl.linkSuspects
 );
 
+/**
+ * @swagger
+ * /api/cases/{id}:
+ *   delete:
+ *     tags: [Cases]
+ *     summary: Soft-delete a case
+ *     description: Marks the case as deleted (isDeleted=true). Hidden from list/getById. Admin/commander only.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               reason:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Case soft-deleted
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.delete('/:id', authorize('admin', 'commander'), ctrl.remove);
+
 module.exports = router;
