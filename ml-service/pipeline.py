@@ -111,8 +111,8 @@ class HotspotPipeline:
         # DBSCAN — tighter eps for more precise, non-overlapping zones
         self.dbscan_model = DBSCAN(eps=0.3, min_samples=2)
         df["dbscan_cluster"] = self.dbscan_model.fit_predict(scaled)
-
         # Random Forest — predict crime type from location
+
         crime_types = df["crimeType"].unique()
         if len(crime_types) >= 2:
             crime_map = {ct: i for i, ct in enumerate(crime_types)}

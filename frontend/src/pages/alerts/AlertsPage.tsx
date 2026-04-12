@@ -169,7 +169,19 @@ export default function AlertsPage() {
     }
     setCreating(true)
     try {
-      await alertsAPI.create(createForm)
+      let recipientIds: string[]
+      if (createForm.recipients === "station" && user?.stationId) {
+        recipientIds = [`station:${typeof user.stationId === "object" ? (user.stationId as { _id: string })._id : user.stationId}`]
+      } else {
+        recipientIds = ["all"]
+      }
+      await alertsAPI.create({
+        type: createForm.type,
+        priority: createForm.priority,
+        title: createForm.title,
+        message: createForm.message,
+        recipientIds,
+      })
       toast({ title: "Alert created", variant: "success" })
       setCreateOpen(false)
       setCreateForm({ type: "crime", priority: "medium", title: "", message: "", recipients: "all" })
