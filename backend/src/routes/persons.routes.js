@@ -193,4 +193,29 @@ router.post(
  */
 router.put('/:id', authorize('investigator', 'admin'), photoUpload.single('photo'), ctrl.update);
 
+/**
+ * @swagger
+ * /api/persons/{id}:
+ *   delete:
+ *     tags: [Persons]
+ *     summary: Soft-delete a person record
+ *     description: Marks the person as deleted (isDeleted=true). Admin/commander only.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Person soft-deleted
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.delete('/:id', authorize('admin', 'commander'), ctrl.remove);
+
 module.exports = router;
