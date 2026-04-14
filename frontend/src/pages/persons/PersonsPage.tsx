@@ -19,6 +19,7 @@ import {
   AlertTriangle,
   ExternalLink,
   Upload,
+  Trash2,
 } from "lucide-react"
 import { personsAPI } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthContext"
@@ -57,6 +58,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import type { Person, Case } from "@/types"
 
 const PAGE_SIZE = 15
@@ -119,6 +130,10 @@ export default function PersonsPage() {
 
   const [editOpen, setEditOpen] = useState(false)
   const [editForm, setEditForm] = useState({ ...emptyForm, _id: "" })
+
+  const [deleteTarget, setDeleteTarget] = useState<Person | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const canDelete = ["admin", "commander"].includes(user?.role || "")
 
   const typeFilter = activeTab === "all" ? "" : activeTab
 
@@ -234,6 +249,25 @@ export default function PersonsPage() {
       toast({ title: "Failed to update", description: err?.response?.data?.message || "An error occurred.", variant: "destructive" })
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await personsAPI.remove(deleteTarget._id)
+      toast({ title: "Person deleted", variant: "success" })
+      setDeleteTarget(null)
+      fetchPersons()
+    } catch (err: any) {
+      toast({
+        title: "Failed to delete",
+        description: err?.response?.data?.message || "An error occurred.",
+        variant: "destructive",
+      })
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -568,9 +602,22 @@ export default function PersonsPage() {
                               )}
                             </TableCell>
                             <TableCell className="text-right">
-                              <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
-                                <Edit className="h-3.5 w-3.5" />
-                              </Button>
+                              <div className="flex items-center justify-end gap-1">
+                                <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
+                                  <Edit className="h-3.5 w-3.5" />
+                                </Button>
+                                {canDelete && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                    onClick={() => setDeleteTarget(p)}
+                                    title="Delete person"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </Button>
+                                )}
+                              </div>
                             </TableCell>
                           </motion.tr>
                         ))}
@@ -608,6 +655,34 @@ export default function PersonsPage() {
           </div>
         </div>
       )}
+
+      {/* Delete confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this person record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget ? (
+                <>
+                  This will hide <strong>{deleteTarget.fullName}</strong> from listings and lookups.
+                  The record is retained for audit history and can be restored by an administrator.
+                </>
+              ) : null}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleDelete() }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Edit Person Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>

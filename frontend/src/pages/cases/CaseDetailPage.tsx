@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react"
-import { useParams, Link } from "react-router-dom"
+import { useParams, Link, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
   ArrowLeft,
@@ -30,6 +30,7 @@ import {
     X,
     HardDrive,
     Loader2,
+    Trash2,
 } from "lucide-react"
 import { casesAPI, usersAPI, evidenceAPI, criminalRecordsAPI } from "@/lib/api"
 import {
@@ -68,6 +69,16 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import type { Case, User, Station, Evidence, CriminalRecord, Person } from "@/types"
 
 interface TimelineEntry {
@@ -138,6 +149,7 @@ function getTimelineIcon(type: string) {
 
 export default function CaseDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const { toast } = useToast()
 
@@ -173,6 +185,11 @@ export default function CaseDetailPage() {
   const [editForm, setEditForm] = useState({ description: "", priority: "", crimeType: "" })
   const [editSaving, setEditSaving] = useState(false)
   const [peopleTypeFilter, setPeopleTypeFilter] = useState<string>("all")
+
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteReason, setDeleteReason] = useState("")
+  const [deleting, setDeleting] = useState(false)
+  const canDelete = user?.role === "admin" || user?.role === "commander"
 
   const isAssigned = caseData?.assignedOfficerIds?.some(
     (o: any) => (typeof o === "string" ? o : o._id) === user?._id
@@ -363,6 +380,25 @@ export default function CaseDetailPage() {
       toast({ title: "Error", description: "Failed to update case.", variant: "destructive" })
     } finally {
       setEditSaving(false)
+    }
+  }
+
+  async function handleDeleteCase() {
+    if (!id) return
+    setDeleting(true)
+    try {
+      await casesAPI.remove(id, deleteReason.trim() || undefined)
+      toast({ title: "Case deleted", variant: "success" })
+      setDeleteOpen(false)
+      navigate("/cases", { replace: true })
+    } catch (err: any) {
+      toast({
+        title: "Failed to delete case",
+        description: err?.response?.data?.message || "An error occurred.",
+        variant: "destructive",
+      })
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -585,6 +621,18 @@ export default function CaseDetailPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+
+            {canDelete && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => { setDeleteReason(""); setDeleteOpen(true) }}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete Case
+              </Button>
+            )}
           </>)}
         </div>
       </div>
@@ -1313,6 +1361,39 @@ export default function CaseDetailPage() {
           </Card>
         </div>
       </div>
+
+      <AlertDialog open={deleteOpen} onOpenChange={(open) => { if (!open) setDeleteOpen(false) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete case {caseData.caseNumber}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will hide the case from all listings. The record is retained for audit history
+              and can be restored by an administrator.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="delete-reason">Reason (optional)</Label>
+            <Textarea
+              id="delete-reason"
+              placeholder="e.g. Duplicate FIR, created by mistake, …"
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              rows={3}
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleDeleteCase() }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete Case
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.div>
   )
 }

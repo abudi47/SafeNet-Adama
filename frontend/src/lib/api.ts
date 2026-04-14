@@ -66,6 +66,7 @@ export const casesAPI = {
     api.put(`/cases/${id}/suspects`, { suspectIds }),
   getTimeline: (id: string) => api.get(`/cases/${id}/timeline`),
   getStats: () => api.get('/cases/stats'),
+  remove: (id: string, reason?: string) => api.delete(`/cases/${id}`, { data: reason ? { reason } : {} }),
 };
 
 // Evidence API
@@ -160,6 +161,7 @@ export const personsAPI = {
     }
     return api.put(`/persons/${id}`, data)
   },
+  remove: (id: string) => api.delete(`/persons/${id}`),
 };
 
 // Reports API
