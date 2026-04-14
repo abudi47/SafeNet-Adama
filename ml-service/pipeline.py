@@ -1,6 +1,7 @@
 """
 Crime Hotspot Analysis Pipeline
 Uses K-Means, DBSCAN, and Random Forest for spatial crime pattern detection.
+Implements 80/20 train/test split with evaluation metrics.
 """
 
 import os
@@ -14,8 +15,24 @@ import joblib
 from pymongo import MongoClient
 from scipy.spatial import ConvexHull
 from sklearn.cluster import KMeans, DBSCAN
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import ExtraTreesClassifier, RandomForestClassifier
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, train_test_split
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    confusion_matrix,
+    precision_score,
+    recall_score,
+    f1_score,
+    classification_report,
+    silhouette_score,
+)
+
+TRAIN_RATIO = 0.80
+TEST_RATIO = 0.20
 
 
 MODEL_DIR = os.path.join(os.path.dirname(__file__), "models")
@@ -30,6 +47,7 @@ class HotspotPipeline:
         self.kmeans_model = None
         self.dbscan_model = None
         self.rf_model = None
+        self.supervised_feature_profile = {}
         self.last_trained = None
         self.training_stats = {}
 
@@ -45,9 +63,70 @@ class HotspotPipeline:
                 self.last_trained = datetime.fromtimestamp(
                     os.path.getmtime(kmeans_path)
                 ).isoformat()
+            clf_path = os.path.join(MODEL_DIR, "classifier.joblib")
+            if os.path.exists(clf_path):
+                self.rf_model = joblib.load(clf_path)
+                feature_profile_path = os.path.join(MODEL_DIR, "feature_profile.joblib")
+                if os.path.exists(feature_profile_path):
+                    self.supervised_feature_profile = joblib.load(feature_profile_path)
+            if self.kmeans_model or self.rf_model:
                 print("[ML] Loaded saved models")
         except Exception as e:
             print(f"[ML] Could not load saved models: {e}")
+
+    @staticmethod
+    def _safe_datetime(series):
+        return pd.to_datetime(series, errors="coerce")
+
+    def _build_supervised_features(self, df, center_lat, center_lng, defaults=None):
+        """Build tabular features for supervised classification."""
+        features = pd.DataFrame(index=df.index)
+        features["lat"] = df["lat"].astype(float)
+        features["lng"] = df["lng"].astype(float)
+        features["lat_x_lng"] = features["lat"] * features["lng"]
+        features["distance_to_center"] = np.sqrt(
+            (features["lat"] - float(center_lat)) ** 2
+            + (features["lng"] - float(center_lng)) ** 2
+        )
+        features["lat_bin"] = features["lat"].round(3).astype(str)
+        features["lng_bin"] = features["lng"].round(3).astype(str)
+
+        if "createdAt" in df.columns:
+            dt = self._safe_datetime(df["createdAt"])
+        else:
+            dt = pd.Series([pd.NaT] * len(df), index=df.index)
+        default_hour = int((defaults or {}).get("hour", 12))
+        default_dow = int((defaults or {}).get("day_of_week", 2))
+        default_month = int((defaults or {}).get("month", 1))
+
+        features["hour"] = dt.dt.hour.fillna(default_hour).astype(int)
+        features["day_of_week"] = dt.dt.dayofweek.fillna(default_dow).astype(int)
+        features["month"] = dt.dt.month.fillna(default_month).astype(int)
+        features["is_weekend"] = features["day_of_week"].isin([5, 6]).astype(int)
+
+        priority_default = (defaults or {}).get("priority", "medium")
+        status_default = (defaults or {}).get("status", "pending")
+        features["priority"] = df.get("priority", pd.Series(index=df.index)).fillna(priority_default)
+        features["status"] = df.get("status", pd.Series(index=df.index)).fillna(status_default)
+        return features
+
+    @staticmethod
+    def _build_confusion_summary(y_true, y_pred):
+        """Return concise confusion matrix diagnostics."""
+        labels = sorted(list(set(y_true) | set(y_pred)))
+        matrix = confusion_matrix(y_true, y_pred, labels=labels)
+        top_errors = []
+        for i, actual in enumerate(labels):
+            for j, predicted in enumerate(labels):
+                if i == j:
+                    continue
+                count = int(matrix[i, j])
+                if count > 0:
+                    top_errors.append(
+                        {"actual": actual, "predicted": predicted, "count": count}
+                    )
+        top_errors.sort(key=lambda x: -x["count"])
+        return {"labels": labels, "matrix": matrix.tolist(), "topErrors": top_errors[:8]}
 
     def _get_case_data(self, crime_type=None):
         """Fetch cases with geo coordinates from MongoDB."""
@@ -91,57 +170,265 @@ class HotspotPipeline:
         return pd.DataFrame(rows)
 
     def train(self):
-        """Train all models on current case data."""
+        """Train all models with 80/20 train/test split and evaluation metrics."""
         df = self._get_case_data()
-        if df.empty or len(df) < 3:
+        if df.empty or len(df) < 10:
             raise ValueError(
-                f"Not enough geo-located cases to train ({len(df)} found, need at least 3)"
+                f"Not enough geo-located cases to train ({len(df)} found, need at least 10)"
             )
 
         coords = df[["lat", "lng"]].values
-        scaled = self.scaler.fit_transform(coords)
 
-        # K-Means — scale clusters with data size for tighter zones
-        n_clusters = min(max(5, len(df) // 3), 15, len(df))
+        # ── 80/20 Train / Test Split ────────────────────────────────────
+        try:
+            train_idx, test_idx = train_test_split(
+                np.arange(len(df)),
+                test_size=TEST_RATIO,
+                random_state=42,
+                stratify=df["crimeType"],
+            )
+        except ValueError:
+            # Fallback when rare classes have only one sample.
+            train_idx, test_idx = train_test_split(
+                np.arange(len(df)),
+                test_size=TEST_RATIO,
+                random_state=42,
+                stratify=None,
+            )
+        df_train = df.iloc[train_idx].copy()
+        df_test = df.iloc[test_idx].copy()
+
+        coords_train = coords[train_idx]
+        coords_test = coords[test_idx]
+
+        self.scaler.fit(coords_train)
+        scaled_train = self.scaler.transform(coords_train)
+        scaled_test = self.scaler.transform(coords_test)
+        scaled_all = self.scaler.transform(coords)
+
+        evaluation = {
+            "splitRatio": f"{int(TRAIN_RATIO*100)}/{int(TEST_RATIO*100)}",
+            "trainSize": len(df_train),
+            "testSize": len(df_test),
+        }
+
+        # ── K-Means ─────────────────────────────────────────────────────
+        n_clusters = min(max(5, len(df_train) // 20), 15, len(df_train))
         self.kmeans_model = KMeans(
             n_clusters=n_clusters, random_state=42, n_init=10
         )
-        df["kmeans_cluster"] = self.kmeans_model.fit_predict(scaled)
+        train_km_labels = self.kmeans_model.fit_predict(scaled_train)
+        test_km_labels = self.kmeans_model.predict(scaled_test)
+        df["kmeans_cluster"] = self.kmeans_model.predict(scaled_all)
 
-        # DBSCAN — tighter eps for more precise, non-overlapping zones
+        train_silhouette = float(silhouette_score(scaled_train, train_km_labels))
+        test_silhouette = float(silhouette_score(scaled_test, test_km_labels))
+
+        train_inertia = float(self.kmeans_model.inertia_)
+
+        evaluation["kmeans"] = {
+            "nClusters": n_clusters,
+            "trainSilhouette": round(train_silhouette, 4),
+            "testSilhouette": round(test_silhouette, 4),
+            "inertia": round(train_inertia, 4),
+        }
+
+        # ── DBSCAN ──────────────────────────────────────────────────────
         self.dbscan_model = DBSCAN(eps=0.3, min_samples=2)
-        df["dbscan_cluster"] = self.dbscan_model.fit_predict(scaled)
-        # Random Forest — predict crime type from location
+        train_db_labels = self.dbscan_model.fit_predict(scaled_train)
+        df["dbscan_cluster"] = DBSCAN(eps=0.3, min_samples=2).fit_predict(scaled_all)
 
-        crime_types = df["crimeType"].unique()
+        n_dbscan_clusters = len(set(train_db_labels) - {-1})
+        n_noise = int((train_db_labels == -1).sum())
+
+        db_sil = None
+        if n_dbscan_clusters >= 2:
+            non_noise = train_db_labels != -1
+            if non_noise.sum() >= 2:
+                db_sil = round(float(silhouette_score(
+                    scaled_train[non_noise], train_db_labels[non_noise]
+                )), 4)
+
+        evaluation["dbscan"] = {
+            "clustersFound": n_dbscan_clusters,
+            "noisePoints": n_noise,
+            "noiseRatio": round(n_noise / len(df_train), 4),
+            "silhouette": db_sil,
+        }
+
+        # ── Supervised Classifier with engineered features + CV search
+        crime_types = sorted(df["crimeType"].astype(str).unique().tolist())
+        rf_evaluation = None
         if len(crime_types) >= 2:
-            crime_map = {ct: i for i, ct in enumerate(crime_types)}
-            y = df["crimeType"].map(crime_map).values
-            self.rf_model = RandomForestClassifier(
-                n_estimators=100, random_state=42, max_depth=5
-            )
-            self.rf_model.fit(scaled, y)
-            self.rf_model.crime_map_ = {v: k for k, v in crime_map.items()}
+            y_train = df_train["crimeType"].astype(str).values
+            y_test = df_test["crimeType"].astype(str).values
+            train_center_lat = float(df_train["lat"].mean())
+            train_center_lng = float(df_train["lng"].mean())
 
-        # Save models
+            profile = {
+                "priority": str(df_train["priority"].mode().iloc[0]) if not df_train["priority"].mode().empty else "medium",
+                "status": str(df_train["status"].mode().iloc[0]) if not df_train["status"].mode().empty else "pending",
+                "hour": int(self._safe_datetime(df_train["createdAt"]).dt.hour.mode().iloc[0]) if not self._safe_datetime(df_train["createdAt"]).dt.hour.mode().empty else 12,
+                "day_of_week": int(self._safe_datetime(df_train["createdAt"]).dt.dayofweek.mode().iloc[0]) if not self._safe_datetime(df_train["createdAt"]).dt.dayofweek.mode().empty else 2,
+                "month": int(self._safe_datetime(df_train["createdAt"]).dt.month.mode().iloc[0]) if not self._safe_datetime(df_train["createdAt"]).dt.month.mode().empty else 1,
+                "center_lat": train_center_lat,
+                "center_lng": train_center_lng,
+            }
+            self.supervised_feature_profile = profile
+
+            X_train = self._build_supervised_features(df_train, train_center_lat, train_center_lng, defaults=profile)
+            X_test = self._build_supervised_features(df_test, train_center_lat, train_center_lng, defaults=profile)
+
+            numeric_features = [
+                "lat", "lng", "lat_x_lng", "distance_to_center",
+                "hour", "day_of_week", "month", "is_weekend",
+            ]
+            categorical_features = ["priority", "status", "lat_bin", "lng_bin"]
+            preprocessor = ColumnTransformer(
+                transformers=[
+                    ("num", StandardScaler(), numeric_features),
+                    ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features),
+                ]
+            )
+
+            baseline = DummyClassifier(strategy="most_frequent")
+            baseline.fit(X_train, y_train)
+            baseline_pred = baseline.predict(X_test)
+            baseline_accuracy = float(accuracy_score(y_test, baseline_pred))
+
+            candidates = [
+                (
+                    "RandomForest",
+                    RandomForestClassifier(random_state=42, class_weight="balanced"),
+                    {
+                        "clf__n_estimators": [100, 200, 300, 500],
+                        "clf__max_depth": [None, 6, 10, 14, 20],
+                        "clf__min_samples_split": [2, 4, 8, 12],
+                        "clf__min_samples_leaf": [1, 2, 4, 6],
+                    },
+                ),
+                (
+                    "ExtraTrees",
+                    ExtraTreesClassifier(random_state=42, class_weight="balanced"),
+                    {
+                        "clf__n_estimators": [100, 200, 300, 500],
+                        "clf__max_depth": [None, 6, 10, 14, 20],
+                        "clf__min_samples_split": [2, 4, 8, 12],
+                        "clf__min_samples_leaf": [1, 2, 4, 6],
+                    },
+                ),
+            ]
+
+            class_counts = pd.Series(y_train).value_counts()
+            min_class_size = int(class_counts.min()) if not class_counts.empty else 1
+            cv_splits = max(2, min(5, min_class_size))
+
+            best_search = None
+            best_name = None
+            best_score = float("-inf")
+
+            for model_name, estimator, param_dist in candidates:
+                candidate_pipeline = Pipeline(
+                    steps=[("preprocess", preprocessor), ("clf", estimator)]
+                )
+
+                if min_class_size >= 2:
+                    cv = StratifiedKFold(n_splits=cv_splits, shuffle=True, random_state=42)
+                    search = RandomizedSearchCV(
+                        estimator=candidate_pipeline,
+                        param_distributions=param_dist,
+                        n_iter=16,
+                        scoring="f1_weighted",
+                        n_jobs=-1,
+                        cv=cv,
+                        random_state=42,
+                    )
+                    search.fit(X_train, y_train)
+                    score = float(search.best_score_)
+                    if score > best_score:
+                        best_score = score
+                        best_search = search
+                        best_name = model_name
+                else:
+                    candidate_pipeline.fit(X_train, y_train)
+                    train_score = float(f1_score(y_train, candidate_pipeline.predict(X_train), average="weighted", zero_division=0))
+                    if train_score > best_score:
+                        best_score = train_score
+                        best_search = candidate_pipeline
+                        best_name = model_name
+
+            if isinstance(best_search, RandomizedSearchCV):
+                self.rf_model = best_search.best_estimator_
+                best_params = best_search.best_params_
+                cv_best_score = float(best_search.best_score_)
+            else:
+                self.rf_model = best_search
+                best_params = {}
+                cv_best_score = None
+
+            y_pred_train = self.rf_model.predict(X_train)
+            y_pred_test = self.rf_model.predict(X_test)
+
+            # Feature importance extraction for tree-based finalists
+            feature_importances = {}
+            try:
+                model = self.rf_model.named_steps["clf"]
+                preprocess = self.rf_model.named_steps["preprocess"]
+                names = preprocess.get_feature_names_out()
+                importances = model.feature_importances_
+                top_idx = np.argsort(importances)[::-1][:10]
+                feature_importances = {
+                    str(names[i]): round(float(importances[i]), 4) for i in top_idx
+                }
+            except Exception:
+                feature_importances = {}
+
+            rf_evaluation = {
+                "bestModel": best_name,
+                "baselineAccuracy": round(baseline_accuracy, 4),
+                "cvBestScoreWeightedF1": round(cv_best_score, 4) if cv_best_score is not None else None,
+                "bestParams": best_params,
+                "trainAccuracy": round(float(accuracy_score(y_train, y_pred_train)), 4),
+                "testAccuracy": round(float(accuracy_score(y_test, y_pred_test)), 4),
+                "testPrecisionWeighted": round(float(precision_score(y_test, y_pred_test, average="weighted", zero_division=0)), 4),
+                "testRecallWeighted": round(float(recall_score(y_test, y_pred_test, average="weighted", zero_division=0)), 4),
+                "testF1Weighted": round(float(f1_score(y_test, y_pred_test, average="weighted", zero_division=0)), 4),
+                "testF1Macro": round(float(f1_score(y_test, y_pred_test, average="macro", zero_division=0)), 4),
+                "classificationReport": classification_report(
+                    y_test,
+                    y_pred_test,
+                    labels=crime_types,
+                    output_dict=True,
+                    zero_division=0,
+                ),
+                "confusionSummary": self._build_confusion_summary(y_test, y_pred_test),
+                "featureImportances": feature_importances,
+            }
+
+        evaluation["randomForest"] = rf_evaluation
+
+        # ── Save models ─────────────────────────────────────────────────
         joblib.dump(self.kmeans_model, os.path.join(MODEL_DIR, "kmeans.joblib"))
         joblib.dump(self.scaler, os.path.join(MODEL_DIR, "scaler.joblib"))
         if self.rf_model:
+            joblib.dump(self.rf_model, os.path.join(MODEL_DIR, "classifier.joblib"))
             joblib.dump(self.rf_model, os.path.join(MODEL_DIR, "rf.joblib"))
+            joblib.dump(self.supervised_feature_profile, os.path.join(MODEL_DIR, "feature_profile.joblib"))
 
         self.last_trained = datetime.utcnow().isoformat()
         self.training_stats = {
             "casesUsed": len(df),
+            "trainSize": len(df_train),
+            "testSize": len(df_test),
+            "splitRatio": f"{int(TRAIN_RATIO*100)}/{int(TEST_RATIO*100)}",
             "kmeansNClusters": n_clusters,
-            "dbscanClusters": len(
-                set(df["dbscan_cluster"]) - {-1}
-            ),
-            "dbscanNoise": int((df["dbscan_cluster"] == -1).sum()),
+            "dbscanClusters": n_dbscan_clusters,
+            "dbscanNoise": n_noise,
             "crimeTypes": list(crime_types),
             "trainedAt": self.last_trained,
+            "evaluation": evaluation,
         }
 
-        # Write predictions back to MongoDB hotspots collection
         self._save_hotspots(df)
 
         return self.training_stats
@@ -310,19 +597,26 @@ class HotspotPipeline:
         if algorithm in ("rf", "all") and self.rf_model:
             grid_lat = np.linspace(df["lat"].min(), df["lat"].max(), 10)
             grid_lng = np.linspace(df["lng"].min(), df["lng"].max(), 10)
-            grid_points = np.array([[la, ln] for la in grid_lat for ln in grid_lng])
-            grid_scaled = self.scaler.transform(grid_points)
+            grid_df = pd.DataFrame(
+                [{"lat": float(la), "lng": float(ln)} for la in grid_lat for ln in grid_lng]
+            )
+            profile = self.supervised_feature_profile or {}
+            center_lat = float(profile.get("center_lat", df["lat"].mean()))
+            center_lng = float(profile.get("center_lng", df["lng"].mean()))
+            grid_features = self._build_supervised_features(
+                grid_df, center_lat, center_lng, defaults=profile
+            )
 
-            preds = self.rf_model.predict(grid_scaled)
-            probas = self.rf_model.predict_proba(grid_scaled)
+            preds = self.rf_model.predict(grid_features)
+            probas = self.rf_model.predict_proba(grid_features)
 
             risk_grid = []
-            for idx, (lat, lng) in enumerate(grid_points):
+            for idx, row in grid_df.iterrows():
                 risk_grid.append(
                     {
-                        "lat": round(float(lat), 6),
-                        "lng": round(float(lng), 6),
-                        "predictedCrime": self.rf_model.crime_map_.get(preds[idx], "unknown"),
+                        "lat": round(float(row["lat"]), 6),
+                        "lng": round(float(row["lng"]), 6),
+                        "predictedCrime": str(preds[idx]),
                         "confidence": round(float(probas[idx].max()), 3),
                     }
                 )
