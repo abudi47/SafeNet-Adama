@@ -124,6 +124,15 @@ def schedule_info():
     })
 
 
+@app.route("/api/ml/evaluation", methods=["GET"])
+def evaluation():
+    """Get the latest train/test evaluation metrics."""
+    stats = pipeline.training_stats
+    if not stats or "evaluation" not in stats:
+        return jsonify({"success": False, "message": "No evaluation available. Retrain first."}), 404
+    return jsonify({"success": True, "data": stats["evaluation"]})
+
+
 @app.route("/api/ml/crime-trends", methods=["GET"])
 def crime_trends():
     """Get crime trend analysis over time."""
