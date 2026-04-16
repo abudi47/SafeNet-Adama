@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, Fragment } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { motion } from "framer-motion"
 import {
@@ -179,6 +179,14 @@ export default function PatrolsPage() {
 
   const isOfficer = user?.role === "officer"
 
+  const watchIdRef = useRef<number | null>(null)
+  const lastSentRef = useRef<number>(0)
+  const trackedPatrolIdRef = useRef<string | null>(null)
+  const [tracking, setTracking] = useState<{ patrolId: string | null; error: string | null }>({
+    patrolId: null,
+    error: null,
+  })
+
   const fetchPatrols = useCallback(async () => {
     setLoading(true)
     try {
@@ -199,6 +207,71 @@ export default function PatrolsPage() {
   useEffect(() => {
     fetchPatrols()
   }, [fetchPatrols])
+
+  const stopTracking = useCallback(() => {
+    if (watchIdRef.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current)
+    }
+    watchIdRef.current = null
+    trackedPatrolIdRef.current = null
+    lastSentRef.current = 0
+    setTracking({ patrolId: null, error: null })
+  }, [])
+
+  useEffect(() => {
+    if (!isOfficer) return
+    const myActive = activePatrols.find((p) => {
+      const oid = typeof p.officerId === "object" ? (p.officerId as User)._id : p.officerId
+      return oid === user?._id
+    })
+
+    if (!myActive) {
+      if (watchIdRef.current !== null) stopTracking()
+      return
+    }
+
+    if (trackedPatrolIdRef.current === myActive._id) return
+
+    if (!("geolocation" in navigator)) {
+      setTracking({ patrolId: null, error: "Geolocation not supported by this browser" })
+      return
+    }
+
+    trackedPatrolIdRef.current = myActive._id
+    setTracking({ patrolId: myActive._id, error: null })
+
+    const MIN_INTERVAL_MS = 15000
+
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        const now = Date.now()
+        if (now - lastSentRef.current < MIN_INTERVAL_MS) return
+        lastSentRef.current = now
+        const patrolId = trackedPatrolIdRef.current
+        if (!patrolId) return
+        patrolsAPI
+          .updateLocation(patrolId, pos.coords.latitude, pos.coords.longitude)
+          .catch(() => { /* network blip — keep watching */ })
+      },
+      (err) => {
+        setTracking({ patrolId: myActive._id, error: err.message })
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    )
+    watchIdRef.current = id
+
+    return () => {
+      stopTracking()
+    }
+  }, [activePatrols, isOfficer, user?._id, stopTracking])
+
+  useEffect(() => {
+    return () => {
+      if (watchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current)
+      }
+    }
+  }, [])
 
   const handleStart = async () => {
     setSubmitting(true)
@@ -324,11 +397,22 @@ export default function PatrolsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("patrols.title")}</h1>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
               {activePatrols.length} Active Patrol{activePatrols.length !== 1 ? "s" : ""}
             </span>
+            {tracking.patrolId && !tracking.error && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-600">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                Live GPS sharing
+              </span>
+            )}
+            {tracking.error && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-600">
+                GPS: {tracking.error}
+              </span>
+            )}
           </div>
         </div>
         {isOfficer && (
