@@ -20,6 +20,7 @@ import {
   Layers,
   Eye,
   Crosshair,
+  RefreshCw,
 } from "lucide-react"
 import {
   LineChart,
@@ -511,6 +512,7 @@ export default function HotspotsPage() {
 
   const [predictOpen, setPredictOpen] = useState(false)
   const [predicting, setPredicting] = useState(false)
+  const [retraining, setRetraining] = useState(false)
   const [predictForm, setPredictForm] = useState({
     crimeType: "",
     algorithm: "all",
@@ -580,6 +582,21 @@ export default function HotspotsPage() {
     if (modelStatus?.online) fetchTrends()
   }, [modelStatus, fetchTrends])
 
+  async function handleRetrain() {
+    if (retraining) return
+    setRetraining(true)
+    try {
+      await hotspotsAPI.retrain()
+      toast({ title: "Model retraining started", variant: "success" })
+      await Promise.all([fetchHotspots(), fetchModelStatus(), fetchTrends()])
+    } catch (err: any) {
+      const msg = err.response?.data?.message || "Retrain failed. ML service may be offline."
+      toast({ title: msg, variant: "destructive" })
+    } finally {
+      setRetraining(false)
+    }
+  }
+
   async function handlePredict() {
     setPredicting(true)
     setPredictResults(null)
@@ -632,10 +649,27 @@ export default function HotspotsPage() {
             Model Status
           </Button>
           {["admin", "commander"].includes(user?.role || "") && (
-            <Button onClick={() => setPredictOpen(true)} className="gap-2">
-              <Play className="h-4 w-4" />
-              {t("hotspots.runPrediction")}
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleRetrain}
+                disabled={retraining}
+                className="gap-2"
+                title="Retrain the prediction model with the latest case data"
+              >
+                {retraining ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-4 w-4" />
+                )}
+                {retraining ? "Retraining…" : "Retrain Model"}
+              </Button>
+              <Button onClick={() => setPredictOpen(true)} className="gap-2">
+                <Play className="h-4 w-4" />
+                {t("hotspots.runPrediction")}
+              </Button>
+            </>
           )}
         </div>
       </motion.div>
