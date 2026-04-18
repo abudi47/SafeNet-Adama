@@ -1,0 +1,1901 @@
+crimeType,latitude,longitude,priority,status,createdAt,address
+drug_related,8.552395,39.250063,critical,closed,2025-10-23,School Zone
+assault,8.558428,39.279987,high,assigned,2026-03-27,Kebele 05 Residential
+theft,8.545991,39.25,medium,closed,2025-12-06,Commercial Street
+burglary,8.552776,39.32983,medium,pending,2026-03-20,Warehouse Zone
+drug_related,8.559599,39.262847,critical,assigned,2026-03-13,Industrial Zone
+theft,8.546376,39.273513,high,closed,2026-01-17,Bus Terminal
+vehicle_theft,8.509916,39.314271,critical,investigating,2025-11-22,Highway Junction
+drug_related,8.56683,39.26961,high,closed,2026-02-21,Checkpoint
+drug_related,8.56401,39.266904,medium,investigating,2026-03-24,Industrial Zone
+theft,8.555012,39.272241,low,pending,2025-10-06,Merkato Area
+robbery,8.537748,39.293895,high,under_review,2025-12-24,Industrial Edge
+assault,8.551617,39.310134,high,assigned,2026-03-19,Nightlife District
+vehicle_theft,8.507741,39.348718,critical,assigned,2025-10-09,Parking Lot A
+theft,8.555327,39.26769,medium,investigating,2025-10-09,Kebele 03 Market
+robbery,8.523665,39.290232,high,investigating,2025-12-05,Industrial Edge
+burglary,8.57199,39.327915,low,closed,2026-03-26,Shop Block
+robbery,8.530978,39.296996,high,investigating,2026-02-15,Industrial Edge
+assault,8.554963,39.309523,high,investigating,2025-12-01,Kebele 05 Residential
+drug_related,8.574965,39.269515,medium,assigned,2025-10-14,West Side
+robbery,8.537239,39.266737,high,assigned,2025-11-02,Taxi Stand
+burglary,8.579449,39.336127,medium,closed,2026-03-23,Construction Area
+drug_related,8.574808,39.25,critical,investigating,2025-10-18,Industrial Zone
+drug_related,8.550983,39.25913,high,under_review,2026-03-09,School Zone
+theft,8.550691,39.25801,low,pending,2026-01-16,Merkato Area
+robbery,8.52966,39.291547,critical,under_review,2026-03-10,Taxi Stand
+theft,8.552821,39.26681,high,closed,2025-10-24,Merkato Area
+vehicle_theft,8.52546,39.317112,high,pending,2026-02-13,Parking Lot A
+robbery,8.529355,39.294336,medium,pending,2026-03-27,Industrial Edge
+burglary,8.57493,39.340158,high,investigating,2025-10-28,Construction Area
+theft,8.535457,39.284131,medium,pending,2026-02-11,Bus Terminal
+drug_related,8.582834,39.269946,medium,assigned,2025-09-25,West Side
+burglary,8.573262,39.331487,medium,registered,2026-03-06,Warehouse Zone
+burglary,8.576451,39.323063,medium,pending,2026-01-14,Kebele 07 Residential
+vehicle_theft,8.521237,39.329946,medium,assigned,2026-02-01,Garage District
+robbery,8.527054,39.266374,medium,assigned,2026-02-25,Pharmacy Street
+burglary,8.57148,39.298533,high,pending,2025-09-07,Kebele 07 Residential
+theft,8.542683,39.273327,medium,closed,2025-12-07,Commercial Street
+robbery,8.532848,39.28948,medium,assigned,2025-11-23,Industrial Edge
+burglary,8.572547,39.326881,medium,investigating,2025-09-04,Warehouse Zone
+burglary,8.574158,39.329257,medium,closed,2026-02-24,Kebele 07 Residential
+assault,8.576397,39.306089,high,assigned,2026-01-01,University Gate
+theft,8.555704,39.260305,medium,closed,2025-11-22,Bus Terminal
+burglary,8.582908,39.334483,medium,pending,2026-01-10,Shop Block
+vehicle_theft,8.504583,39.299789,high,pending,2025-12-03,Parking Lot A
+assault,8.557893,39.277875,medium,investigating,2025-12-19,Kebele 05 Residential
+burglary,8.591768,39.316514,medium,closed,2026-02-09,Warehouse Zone
+drug_related,8.5686,39.26476,medium,under_review,2025-11-02,West Side
+theft,8.554221,39.259286,high,assigned,2026-01-17,Bus Terminal
+vehicle_theft,8.518627,39.323145,high,investigating,2026-01-28,Highway Junction
+assault,8.55302,39.29214,medium,investigating,2025-12-18,Nightlife District
+drug_related,8.567582,39.25,high,under_review,2025-12-03,West Side
+drug_related,8.56047,39.250505,high,investigating,2025-10-16,Industrial Zone
+robbery,8.532306,39.291985,medium,assigned,2025-11-12,Taxi Stand
+burglary,8.59098,39.335588,medium,registered,2026-03-20,Warehouse Zone
+drug_related,8.572165,39.25,high,closed,2025-09-04,School Zone
+assault,8.552281,39.320744,critical,under_review,2026-01-16,Main Road
+burglary,8.564856,39.301004,medium,registered,2025-09-06,Construction Area
+assault,8.554604,39.317947,critical,closed,2026-03-09,Nightlife District
+robbery,8.516922,39.293407,medium,pending,2026-02-15,Kebele 01 Junction
+assault,8.565852,39.291022,high,closed,2025-12-31,Nightlife District
+vehicle_theft,8.521994,39.300752,medium,closed,2026-01-14,Garage District
+drug_related,8.562913,39.268079,critical,under_review,2026-01-25,Industrial Zone
+drug_related,8.575911,39.25516,high,investigating,2026-02-12,Industrial Zone
+theft,8.55241,39.273746,medium,pending,2026-03-08,Kebele 03 Market
+vehicle_theft,8.511346,39.316614,medium,investigating,2026-01-20,Garage District
+vehicle_theft,8.510171,39.330258,critical,investigating,2025-09-01,Garage District
+robbery,8.530864,39.287679,high,pending,2026-04-05,Pharmacy Street
+theft,8.540478,39.261382,high,investigating,2026-03-09,Merkato Area
+drug_related,8.570838,39.25,high,assigned,2026-01-02,Industrial Zone
+assault,8.560732,39.304845,critical,under_review,2026-02-27,Kebele 05 Residential
+drug_related,8.565235,39.270345,medium,investigating,2026-03-05,West Side
+burglary,8.584517,39.332164,low,investigating,2026-03-14,Construction Area
+drug_related,8.564045,39.25,medium,under_review,2026-02-16,Industrial Zone
+theft,8.54012,39.263534,low,investigating,2025-10-15,Bus Terminal
+robbery,8.532609,39.277245,high,investigating,2026-02-21,Industrial Edge
+vehicle_theft,8.518567,39.323863,high,investigating,2025-10-02,Parking Lot A
+assault,8.557561,39.318592,high,assigned,2026-04-07,University Gate
+assault,8.555501,39.321297,medium,investigating,2025-11-03,University Gate
+burglary,8.573259,39.329394,medium,investigating,2025-10-13,Kebele 07 Residential
+assault,8.557659,39.305943,high,investigating,2026-01-27,Kebele 05 Residential
+drug_related,8.588314,39.25,high,assigned,2025-12-22,Industrial Zone
+robbery,8.538619,39.286559,medium,pending,2025-11-26,Industrial Edge
+drug_related,8.566539,39.271585,medium,under_review,2025-10-06,West Side
+robbery,8.537,39.298934,medium,assigned,2025-10-24,Kebele 01 Junction
+robbery,8.535168,39.285796,critical,investigating,2025-10-28,Industrial Edge
+burglary,8.560878,39.345686,medium,pending,2025-10-05,Construction Area
+robbery,8.522231,39.292037,critical,investigating,2025-11-13,Pharmacy Street
+robbery,8.539187,39.268095,high,pending,2026-01-30,Pharmacy Street
+assault,8.567356,39.302856,high,closed,2026-02-09,Kebele 05 Residential
+burglary,8.585183,39.340436,medium,registered,2026-03-31,Shop Block
+vehicle_theft,8.503463,39.325662,critical,pending,2025-10-19,Garage District
+robbery,8.535029,39.314643,critical,pending,2025-10-12,Kebele 01 Junction
+theft,8.562386,39.283297,medium,pending,2025-11-07,Kebele 03 Market
+vehicle_theft,8.516016,39.324383,high,assigned,2025-12-23,Garage District
+assault,8.545216,39.306621,high,closed,2026-01-27,University Gate
+vehicle_theft,8.50308,39.332862,high,pending,2025-10-18,Bus Depot
+vehicle_theft,8.513755,39.302992,high,closed,2026-02-25,Bus Depot
+theft,8.557827,39.261326,medium,investigating,2025-10-31,Bus Terminal
+assault,8.559984,39.303303,critical,assigned,2026-03-07,Kebele 05 Residential
+drug_related,8.55242,39.25,medium,under_review,2026-03-10,Checkpoint
+burglary,8.565008,39.338923,medium,registered,2026-02-09,Construction Area
+burglary,8.561098,39.336444,low,registered,2026-02-23,Construction Area
+burglary,8.576131,39.306096,high,closed,2025-12-07,Shop Block
+drug_related,8.561372,39.261118,high,investigating,2025-09-23,School Zone
+burglary,8.570352,39.306691,medium,closed,2025-09-04,Shop Block
+theft,8.539899,39.270519,low,closed,2025-09-25,Merkato Area
+burglary,8.57985,39.317939,medium,pending,2026-03-01,Warehouse Zone
+vehicle_theft,8.510698,39.344075,medium,investigating,2025-10-06,Parking Lot A
+burglary,8.567476,39.327649,low,pending,2025-09-07,Construction Area
+robbery,8.533273,39.28563,critical,pending,2025-10-17,Pharmacy Street
+burglary,8.570868,39.344975,high,pending,2026-03-26,Kebele 07 Residential
+robbery,8.527442,39.287336,medium,pending,2025-10-23,Taxi Stand
+theft,8.552053,39.253258,low,assigned,2026-01-22,Commercial Street
+vehicle_theft,8.511384,39.324766,high,investigating,2026-01-01,Highway Junction
+robbery,8.527804,39.278573,medium,investigating,2026-02-23,Kebele 01 Junction
+assault,8.566794,39.312546,high,assigned,2026-04-06,Main Road
+assault,8.549754,39.305845,high,assigned,2025-12-30,Main Road
+theft,8.542959,39.256314,medium,assigned,2025-12-27,Bus Terminal
+drug_related,8.555266,39.268106,high,investigating,2025-09-12,Industrial Zone
+burglary,8.571389,39.334864,high,closed,2026-03-03,Kebele 07 Residential
+assault,8.566956,39.308563,high,closed,2026-01-16,University Gate
+burglary,8.566029,39.35,high,pending,2026-03-30,Warehouse Zone
+robbery,8.514509,39.274199,critical,pending,2025-12-23,Kebele 01 Junction
+burglary,8.583873,39.314896,medium,investigating,2026-01-01,Warehouse Zone
+vehicle_theft,8.502733,39.320905,medium,assigned,2025-11-20,Highway Junction
+assault,8.543183,39.301092,critical,investigating,2025-12-15,Main Road
+robbery,8.529492,39.280684,medium,pending,2026-04-04,Pharmacy Street
+burglary,8.572565,39.329084,medium,registered,2025-10-13,Construction Area
+vehicle_theft,8.519816,39.320993,medium,investigating,2025-09-30,Garage District
+assault,8.542377,39.281314,critical,under_review,2026-01-07,University Gate
+robbery,8.535361,39.280454,high,under_review,2025-12-12,Industrial Edge
+vehicle_theft,8.519872,39.31787,high,assigned,2025-09-02,Garage District
+burglary,8.584774,39.341735,medium,investigating,2025-11-28,Construction Area
+vehicle_theft,8.522884,39.339706,high,pending,2025-10-13,Garage District
+vehicle_theft,8.521978,39.321689,high,investigating,2026-02-22,Highway Junction
+assault,8.562629,39.306056,high,under_review,2026-02-02,Main Road
+vehicle_theft,8.527826,39.310192,high,pending,2025-11-18,Highway Junction
+burglary,8.582032,39.316032,low,closed,2025-12-26,Kebele 07 Residential
+burglary,8.575262,39.32058,low,pending,2025-09-13,Warehouse Zone
+theft,8.542868,39.271775,medium,assigned,2026-03-05,Bus Terminal
+drug_related,8.568801,39.25,medium,closed,2026-01-30,School Zone
+vehicle_theft,8.519147,39.304236,high,investigating,2025-09-05,Highway Junction
+drug_related,8.5763,39.270289,high,assigned,2026-01-27,West Side
+burglary,8.573328,39.342142,low,registered,2025-09-28,Shop Block
+drug_related,8.571975,39.251258,medium,under_review,2026-01-28,Checkpoint
+assault,8.549484,39.283059,high,under_review,2025-11-15,University Gate
+robbery,8.545403,39.266487,high,assigned,2026-03-25,Taxi Stand
+vehicle_theft,8.512346,39.322217,high,pending,2025-09-20,Highway Junction
+burglary,8.566492,39.336396,high,investigating,2025-12-29,Construction Area
+vehicle_theft,8.524196,39.311602,critical,assigned,2025-10-13,Bus Depot
+assault,8.555869,39.298021,medium,under_review,2026-02-13,University Gate
+assault,8.5544,39.292091,high,under_review,2025-11-09,Kebele 05 Residential
+robbery,8.538823,39.28444,medium,pending,2025-12-28,Industrial Edge
+theft,8.548259,39.270768,high,closed,2025-12-08,Merkato Area
+theft,8.541757,39.275118,high,assigned,2025-10-08,Kebele 03 Market
+assault,8.567522,39.268428,critical,assigned,2025-10-23,University Gate
+burglary,8.572462,39.316406,high,investigating,2026-01-19,Warehouse Zone
+robbery,8.518628,39.299548,critical,assigned,2026-02-14,Pharmacy Street
+burglary,8.570335,39.321793,medium,pending,2025-12-29,Kebele 07 Residential
+theft,8.534247,39.264157,low,closed,2026-03-04,Merkato Area
+drug_related,8.554199,39.277251,high,assigned,2025-12-24,Industrial Zone
+robbery,8.528582,39.276381,high,pending,2025-11-15,Industrial Edge
+theft,8.538177,39.25,medium,closed,2025-09-24,Kebele 03 Market
+theft,8.541983,39.258091,low,investigating,2025-11-25,Kebele 03 Market
+theft,8.548451,39.271944,medium,closed,2025-11-18,Bus Terminal
+assault,8.559722,39.292706,critical,investigating,2025-10-15,University Gate
+drug_related,8.562709,39.250967,critical,investigating,2026-02-24,West Side
+drug_related,8.562833,39.255166,high,under_review,2026-01-30,Checkpoint
+robbery,8.535907,39.284937,medium,investigating,2025-11-03,Kebele 01 Junction
+drug_related,8.563113,39.25432,high,investigating,2026-01-30,School Zone
+drug_related,8.554277,39.267238,high,closed,2026-01-29,School Zone
+burglary,8.587601,39.339864,low,registered,2025-11-30,Kebele 07 Residential
+assault,8.558248,39.301975,critical,investigating,2026-02-25,Main Road
+drug_related,8.566587,39.25,medium,closed,2025-10-02,Industrial Zone
+vehicle_theft,8.519126,39.327544,medium,pending,2026-01-19,Parking Lot A
+vehicle_theft,8.516703,39.325704,critical,closed,2026-03-06,Garage District
+robbery,8.529753,39.31257,critical,assigned,2026-01-09,Taxi Stand
+vehicle_theft,8.519472,39.324022,high,closed,2025-11-09,Highway Junction
+vehicle_theft,8.515246,39.307669,high,investigating,2025-09-18,Garage District
+drug_related,8.554884,39.279326,high,investigating,2025-12-22,Industrial Zone
+assault,8.559274,39.304663,medium,investigating,2025-10-14,Nightlife District
+drug_related,8.568813,39.258176,high,closed,2025-12-30,West Side
+vehicle_theft,8.515442,39.304998,high,investigating,2026-03-05,Highway Junction
+assault,8.537185,39.307465,high,assigned,2025-11-03,Main Road
+assault,8.554052,39.312914,critical,investigating,2026-03-24,Nightlife District
+vehicle_theft,8.521895,39.315449,high,pending,2025-11-16,Parking Lot A
+burglary,8.577357,39.345072,high,registered,2025-12-21,Kebele 07 Residential
+burglary,8.568892,39.31745,high,pending,2025-11-06,Construction Area
+vehicle_theft,8.519983,39.322227,critical,pending,2025-09-11,Highway Junction
+theft,8.538202,39.282907,low,assigned,2026-01-19,Kebele 03 Market
+drug_related,8.56543,39.264997,high,closed,2026-01-28,West Side
+robbery,8.529178,39.272885,critical,assigned,2025-11-20,Industrial Edge
+vehicle_theft,8.518183,39.325556,high,closed,2025-12-02,Bus Depot
+robbery,8.541716,39.285612,medium,investigating,2026-02-28,Industrial Edge
+drug_related,8.562263,39.25,high,closed,2026-01-12,School Zone
+theft,8.548452,39.253566,medium,assigned,2025-11-03,Bus Terminal
+burglary,8.557752,39.323019,medium,registered,2025-12-02,Warehouse Zone
+burglary,8.565771,39.335901,low,investigating,2026-01-11,Construction Area
+robbery,8.533238,39.280384,high,under_review,2025-12-13,Kebele 01 Junction
+theft,8.549561,39.276553,high,investigating,2025-09-07,Merkato Area
+burglary,8.575757,39.343416,medium,closed,2025-10-08,Kebele 07 Residential
+vehicle_theft,8.501535,39.339522,high,pending,2025-09-13,Garage District
+vehicle_theft,8.510289,39.330262,medium,assigned,2025-09-07,Garage District
+drug_related,8.576207,39.25,critical,investigating,2026-02-10,School Zone
+burglary,8.578124,39.339956,medium,investigating,2026-02-13,Kebele 07 Residential
+burglary,8.578915,39.330889,medium,pending,2025-12-11,Construction Area
+theft,8.549721,39.27827,medium,assigned,2025-10-06,Bus Terminal
+assault,8.551527,39.305812,high,assigned,2026-02-21,Main Road
+burglary,8.592652,39.327715,low,investigating,2025-09-11,Kebele 07 Residential
+assault,8.558784,39.333054,critical,investigating,2026-01-05,Kebele 05 Residential
+robbery,8.52761,39.281782,high,under_review,2026-01-08,Pharmacy Street
+assault,8.560553,39.320109,medium,assigned,2026-01-19,University Gate
+robbery,8.555632,39.290731,high,pending,2025-11-09,Pharmacy Street
+drug_related,8.557459,39.269239,medium,under_review,2025-10-28,School Zone
+theft,8.547492,39.277778,medium,investigating,2025-12-06,Kebele 03 Market
+vehicle_theft,8.517794,39.328212,high,pending,2025-11-15,Highway Junction
+drug_related,8.57042,39.25,high,investigating,2025-09-27,School Zone
+vehicle_theft,8.526409,39.328601,medium,closed,2026-01-14,Garage District
+assault,8.580501,39.284489,medium,under_review,2026-03-25,Kebele 05 Residential
+theft,8.541193,39.256069,medium,closed,2025-11-05,Bus Terminal
+assault,8.56068,39.30562,medium,assigned,2025-12-05,Main Road
+theft,8.552824,39.264519,low,pending,2025-12-26,Bus Terminal
+burglary,8.5601,39.321971,high,closed,2026-01-08,Shop Block
+assault,8.557026,39.299379,critical,closed,2025-12-22,University Gate
+drug_related,8.570809,39.25,high,investigating,2026-03-11,Industrial Zone
+vehicle_theft,8.517384,39.298724,high,assigned,2025-12-13,Highway Junction
+vehicle_theft,8.514279,39.311239,critical,assigned,2025-10-29,Bus Depot
+vehicle_theft,8.516726,39.328257,high,pending,2026-03-09,Garage District
+vehicle_theft,8.512351,39.326252,critical,pending,2025-10-27,Parking Lot A
+robbery,8.540323,39.297755,high,under_review,2026-02-15,Kebele 01 Junction
+robbery,8.527069,39.286167,medium,assigned,2025-10-14,Industrial Edge
+robbery,8.528806,39.268173,critical,assigned,2025-10-16,Pharmacy Street
+robbery,8.534688,39.276471,critical,assigned,2026-03-26,Industrial Edge
+vehicle_theft,8.517207,39.327951,medium,investigating,2025-09-09,Garage District
+vehicle_theft,8.519881,39.308069,critical,closed,2026-01-21,Highway Junction
+robbery,8.526612,39.273473,critical,pending,2026-02-14,Industrial Edge
+vehicle_theft,8.50878,39.31734,high,investigating,2026-01-14,Garage District
+burglary,8.563851,39.345311,high,investigating,2025-10-07,Kebele 07 Residential
+burglary,8.562343,39.325065,low,closed,2026-01-31,Warehouse Zone
+burglary,8.566707,39.332986,high,pending,2026-03-30,Kebele 07 Residential
+burglary,8.58327,39.319811,medium,closed,2025-10-23,Shop Block
+burglary,8.583677,39.340611,medium,investigating,2026-01-02,Construction Area
+robbery,8.535106,39.28366,medium,under_review,2026-03-08,Kebele 01 Junction
+drug_related,8.569868,39.255429,high,closed,2025-10-03,Industrial Zone
+robbery,8.537331,39.272915,high,investigating,2026-01-29,Kebele 01 Junction
+theft,8.549015,39.25,low,investigating,2026-01-20,Kebele 03 Market
+assault,8.553628,39.28119,medium,closed,2025-11-02,Main Road
+vehicle_theft,8.52484,39.324324,high,assigned,2025-09-30,Highway Junction
+drug_related,8.57058,39.285329,high,assigned,2025-09-22,Checkpoint
+drug_related,8.568573,39.271698,medium,assigned,2026-01-22,Checkpoint
+drug_related,8.57432,39.269133,high,closed,2026-03-28,West Side
+vehicle_theft,8.511941,39.317327,high,closed,2026-01-13,Parking Lot A
+theft,8.525899,39.263784,high,assigned,2025-12-13,Bus Terminal
+vehicle_theft,8.531483,39.321161,high,closed,2025-10-25,Garage District
+burglary,8.581611,39.337351,low,registered,2025-11-28,Kebele 07 Residential
+robbery,8.537969,39.290396,high,under_review,2025-10-28,Kebele 01 Junction
+assault,8.575875,39.301755,high,assigned,2026-03-08,University Gate
+drug_related,8.574122,39.258141,high,closed,2025-12-04,Industrial Zone
+theft,8.530244,39.286639,low,closed,2025-09-08,Kebele 03 Market
+drug_related,8.557783,39.25,high,investigating,2025-12-09,School Zone
+assault,8.554068,39.306016,medium,investigating,2026-01-21,Kebele 05 Residential
+robbery,8.542396,39.296127,medium,under_review,2025-11-28,Pharmacy Street
+assault,8.541562,39.302737,critical,assigned,2025-12-11,Main Road
+drug_related,8.563589,39.25,critical,assigned,2025-10-14,School Zone
+drug_related,8.570212,39.265459,high,assigned,2025-11-26,West Side
+drug_related,8.555519,39.25,critical,assigned,2025-12-12,Checkpoint
+assault,8.567674,39.323856,high,under_review,2026-02-22,Main Road
+vehicle_theft,8.513182,39.326764,high,closed,2026-02-20,Highway Junction
+burglary,8.583955,39.329347,low,pending,2025-11-16,Warehouse Zone
+theft,8.539195,39.266139,high,assigned,2026-02-09,Merkato Area
+robbery,8.531162,39.256729,medium,investigating,2026-03-10,Taxi Stand
+theft,8.548341,39.26796,medium,pending,2025-09-11,Merkato Area
+assault,8.545737,39.298796,high,closed,2026-03-20,Main Road
+burglary,8.56213,39.342023,medium,registered,2025-10-12,Kebele 07 Residential
+vehicle_theft,8.500313,39.329472,high,investigating,2026-01-06,Parking Lot A
+assault,8.5509,39.291082,high,investigating,2026-02-12,Nightlife District
+robbery,8.528846,39.293064,high,pending,2026-01-05,Pharmacy Street
+robbery,8.536249,39.277629,critical,under_review,2026-01-30,Pharmacy Street
+robbery,8.527072,39.26623,critical,investigating,2026-03-30,Kebele 01 Junction
+assault,8.539022,39.298571,high,assigned,2026-03-11,Nightlife District
+burglary,8.561378,39.316704,high,closed,2025-11-27,Construction Area
+burglary,8.56904,39.326415,high,investigating,2025-11-23,Kebele 07 Residential
+drug_related,8.55011,39.254631,critical,investigating,2026-03-04,Industrial Zone
+assault,8.558807,39.318605,medium,investigating,2025-12-09,University Gate
+vehicle_theft,8.515865,39.342865,high,closed,2026-02-22,Parking Lot A
+burglary,8.566853,39.33523,medium,closed,2025-10-20,Construction Area
+robbery,8.526135,39.289317,high,investigating,2026-03-04,Taxi Stand
+theft,8.548561,39.275854,high,assigned,2026-03-03,Commercial Street
+theft,8.554555,39.300244,low,pending,2026-01-01,Kebele 03 Market
+assault,8.564152,39.314829,high,under_review,2026-01-31,University Gate
+theft,8.552329,39.259069,low,pending,2026-02-08,Commercial Street
+robbery,8.541968,39.278745,critical,under_review,2026-02-28,Taxi Stand
+drug_related,8.554925,39.25,medium,investigating,2025-10-26,School Zone
+theft,8.542378,39.259711,low,investigating,2025-09-04,Kebele 03 Market
+drug_related,8.570296,39.258194,high,investigating,2025-11-27,West Side
+vehicle_theft,8.518622,39.32801,medium,closed,2025-11-22,Garage District
+theft,8.531747,39.271541,medium,closed,2025-10-19,Commercial Street
+vehicle_theft,8.530532,39.310425,medium,investigating,2025-12-10,Garage District
+vehicle_theft,8.515198,39.319628,high,pending,2025-09-28,Bus Depot
+theft,8.559022,39.268973,medium,pending,2025-09-01,Merkato Area
+theft,8.554128,39.259856,low,closed,2025-11-24,Commercial Street
+vehicle_theft,8.515023,39.294689,high,pending,2025-10-17,Highway Junction
+theft,8.552425,39.271987,medium,investigating,2025-12-14,Bus Terminal
+vehicle_theft,8.525742,39.332033,medium,investigating,2026-02-13,Bus Depot
+robbery,8.541242,39.282314,critical,pending,2025-11-24,Taxi Stand
+burglary,8.57673,39.343659,low,registered,2026-02-07,Warehouse Zone
+vehicle_theft,8.516088,39.338232,critical,pending,2026-01-04,Bus Depot
+theft,8.546278,39.290388,medium,assigned,2025-10-01,Kebele 03 Market
+robbery,8.53229,39.264394,high,pending,2025-11-04,Taxi Stand
+burglary,8.57444,39.329543,low,closed,2026-02-06,Kebele 07 Residential
+assault,8.567186,39.311506,medium,closed,2025-11-16,Kebele 05 Residential
+theft,8.5466,39.281548,high,closed,2025-12-31,Merkato Area
+vehicle_theft,8.520916,39.328575,medium,assigned,2025-12-04,Garage District
+burglary,8.572436,39.34345,medium,investigating,2025-12-05,Construction Area
+burglary,8.572505,39.35,low,closed,2025-12-17,Warehouse Zone
+burglary,8.561567,39.332701,high,closed,2026-02-21,Construction Area
+vehicle_theft,8.519112,39.31644,high,investigating,2025-12-10,Highway Junction
+drug_related,8.57648,39.275881,medium,closed,2025-11-05,West Side
+robbery,8.544625,39.306189,high,assigned,2025-12-13,Industrial Edge
+vehicle_theft,8.517611,39.326274,critical,pending,2026-02-19,Highway Junction
+burglary,8.593184,39.341679,medium,investigating,2025-09-14,Kebele 07 Residential
+theft,8.547414,39.273575,high,pending,2026-02-06,Bus Terminal
+drug_related,8.57513,39.274468,high,investigating,2025-10-24,School Zone
+robbery,8.533304,39.290078,critical,pending,2026-02-16,Industrial Edge
+assault,8.558662,39.321922,high,closed,2025-11-27,Kebele 05 Residential
+theft,8.541334,39.294904,medium,pending,2025-09-01,Bus Terminal
+theft,8.535135,39.259128,high,assigned,2025-10-15,Merkato Area
+theft,8.53269,39.281459,medium,assigned,2025-10-10,Kebele 03 Market
+robbery,8.533297,39.288456,high,assigned,2025-12-06,Taxi Stand
+drug_related,8.557057,39.255642,high,assigned,2025-10-11,School Zone
+vehicle_theft,8.502656,39.330885,critical,assigned,2026-01-19,Highway Junction
+theft,8.533146,39.260852,medium,pending,2025-10-25,Commercial Street
+burglary,8.56883,39.35,medium,pending,2025-09-27,Kebele 07 Residential
+robbery,8.546299,39.288538,high,investigating,2026-02-05,Pharmacy Street
+vehicle_theft,8.526825,39.338594,high,assigned,2026-01-05,Bus Depot
+theft,8.548721,39.257165,medium,investigating,2025-10-03,Bus Terminal
+robbery,8.543122,39.300489,high,assigned,2025-10-21,Taxi Stand
+drug_related,8.570314,39.250978,high,assigned,2026-03-27,Checkpoint
+drug_related,8.557245,39.25,high,under_review,2025-09-06,Industrial Zone
+burglary,8.588123,39.327836,medium,investigating,2025-12-21,Shop Block
+robbery,8.525541,39.263226,high,investigating,2026-03-04,Industrial Edge
+drug_related,8.564834,39.250969,medium,investigating,2026-03-31,School Zone
+robbery,8.53256,39.291398,critical,pending,2025-12-26,Kebele 01 Junction
+assault,8.555221,39.287854,high,closed,2026-02-08,Kebele 05 Residential
+burglary,8.571804,39.330743,low,closed,2025-11-07,Warehouse Zone
+theft,8.553529,39.286232,medium,closed,2026-01-13,Bus Terminal
+assault,8.556083,39.309386,high,assigned,2026-01-25,Main Road
+drug_related,8.550813,39.263448,high,assigned,2025-09-21,School Zone
+vehicle_theft,8.523965,39.312719,high,investigating,2025-10-11,Parking Lot A
+vehicle_theft,8.501948,39.318123,medium,closed,2026-01-26,Parking Lot A
+theft,8.537764,39.256616,medium,closed,2025-09-07,Merkato Area
+burglary,8.586193,39.345452,medium,investigating,2025-11-29,Shop Block
+assault,8.561146,39.294656,high,under_review,2026-01-21,Nightlife District
+burglary,8.581683,39.348234,medium,investigating,2026-01-08,Kebele 07 Residential
+theft,8.551202,39.25,medium,investigating,2025-09-17,Kebele 03 Market
+vehicle_theft,8.515595,39.329478,high,investigating,2025-10-27,Garage District
+theft,8.546869,39.269811,medium,pending,2025-12-24,Bus Terminal
+vehicle_theft,8.524315,39.307968,medium,investigating,2025-12-10,Bus Depot
+drug_related,8.551123,39.260156,high,under_review,2025-10-19,Checkpoint
+burglary,8.567762,39.331965,high,investigating,2026-02-04,Construction Area
+burglary,8.565643,39.318377,low,closed,2026-02-04,Construction Area
+robbery,8.533795,39.281167,critical,assigned,2025-10-25,Pharmacy Street
+burglary,8.594666,39.35,medium,investigating,2026-02-13,Warehouse Zone
+theft,8.541348,39.25,medium,closed,2025-11-25,Bus Terminal
+robbery,8.542368,39.280362,critical,investigating,2026-01-21,Taxi Stand
+assault,8.549584,39.309698,critical,assigned,2025-11-16,Nightlife District
+drug_related,8.565911,39.270948,high,investigating,2025-12-14,Industrial Zone
+robbery,8.536652,39.295002,high,assigned,2025-10-30,Taxi Stand
+robbery,8.521064,39.279598,high,investigating,2026-03-18,Kebele 01 Junction
+assault,8.552448,39.283144,medium,investigating,2025-11-24,Nightlife District
+robbery,8.540159,39.297613,high,under_review,2026-03-14,Pharmacy Street
+assault,8.55669,39.299869,high,under_review,2025-12-13,University Gate
+theft,8.54429,39.274586,low,closed,2025-12-26,Bus Terminal
+burglary,8.569711,39.340013,low,closed,2026-02-14,Warehouse Zone
+burglary,8.575756,39.33413,low,investigating,2026-01-08,Kebele 07 Residential
+drug_related,8.561404,39.275755,high,assigned,2025-10-31,West Side
+vehicle_theft,8.51187,39.334204,high,investigating,2025-10-22,Bus Depot
+vehicle_theft,8.520483,39.31791,high,investigating,2025-09-02,Highway Junction
+assault,8.555923,39.316638,medium,closed,2026-01-13,University Gate
+assault,8.551156,39.306304,high,closed,2026-02-05,Main Road
+vehicle_theft,8.518227,39.304487,high,closed,2026-02-17,Parking Lot A
+assault,8.554636,39.298594,high,under_review,2025-11-01,Nightlife District
+robbery,8.5223,39.295358,medium,pending,2025-11-02,Kebele 01 Junction
+theft,8.535674,39.272587,medium,investigating,2025-11-29,Merkato Area
+robbery,8.534073,39.284605,medium,under_review,2025-12-21,Industrial Edge
+theft,8.534685,39.298927,medium,closed,2025-12-18,Kebele 03 Market
+vehicle_theft,8.523764,39.309052,high,assigned,2025-11-14,Highway Junction
+assault,8.562435,39.307768,high,assigned,2025-11-02,Kebele 05 Residential
+burglary,8.573657,39.347153,medium,investigating,2025-12-16,Warehouse Zone
+drug_related,8.559683,39.25,critical,closed,2025-11-29,School Zone
+robbery,8.54029,39.297712,critical,pending,2026-01-12,Taxi Stand
+robbery,8.544948,39.288921,medium,pending,2026-03-08,Pharmacy Street
+burglary,8.574512,39.335514,medium,pending,2026-02-19,Shop Block
+theft,8.536251,39.276594,low,investigating,2025-12-24,Commercial Street
+assault,8.549311,39.289911,high,under_review,2026-01-04,Nightlife District
+drug_related,8.565517,39.264867,high,closed,2026-03-20,Industrial Zone
+assault,8.549411,39.282259,high,under_review,2026-02-20,Nightlife District
+vehicle_theft,8.505422,39.314554,high,closed,2025-09-30,Parking Lot A
+assault,8.560445,39.315726,high,under_review,2026-02-07,Kebele 05 Residential
+robbery,8.533985,39.289642,high,investigating,2025-10-14,Industrial Edge
+assault,8.554822,39.301011,medium,investigating,2025-11-13,University Gate
+assault,8.557248,39.297042,medium,under_review,2026-02-11,Kebele 05 Residential
+robbery,8.541831,39.286943,medium,under_review,2026-03-24,Pharmacy Street
+vehicle_theft,8.511516,39.304122,high,closed,2025-11-04,Parking Lot A
+vehicle_theft,8.512729,39.321494,high,pending,2025-10-19,Garage District
+assault,8.548407,39.311527,high,under_review,2026-03-28,Main Road
+burglary,8.574991,39.30718,high,closed,2025-10-18,Kebele 07 Residential
+drug_related,8.577607,39.279971,medium,assigned,2026-02-11,School Zone
+drug_related,8.559224,39.260691,medium,under_review,2025-12-19,Checkpoint
+burglary,8.56959,39.344783,medium,closed,2026-01-11,Shop Block
+theft,8.537197,39.26526,medium,pending,2026-02-12,Kebele 03 Market
+drug_related,8.574425,39.270677,critical,assigned,2026-03-07,Checkpoint
+assault,8.543864,39.32206,medium,assigned,2026-01-03,Kebele 05 Residential
+burglary,8.588141,39.349182,high,closed,2026-01-23,Construction Area
+assault,8.556943,39.307726,high,assigned,2025-11-26,Main Road
+vehicle_theft,8.521808,39.335031,high,investigating,2025-12-10,Parking Lot A
+drug_related,8.562643,39.25,high,assigned,2026-01-07,Industrial Zone
+assault,8.56225,39.306366,high,assigned,2025-10-31,University Gate
+robbery,8.523847,39.285671,high,pending,2026-03-12,Industrial Edge
+drug_related,8.565227,39.25,medium,under_review,2025-11-23,West Side
+theft,8.564251,39.26861,medium,investigating,2025-09-25,Kebele 03 Market
+robbery,8.533754,39.278992,critical,assigned,2026-01-22,Industrial Edge
+theft,8.541726,39.267499,medium,closed,2025-11-24,Merkato Area
+drug_related,8.564282,39.276543,medium,closed,2026-02-21,Checkpoint
+burglary,8.564429,39.328635,medium,pending,2025-09-06,Warehouse Zone
+drug_related,8.566776,39.274605,medium,closed,2026-03-05,Industrial Zone
+theft,8.547528,39.297683,low,pending,2025-09-27,Bus Terminal
+vehicle_theft,8.50632,39.348972,high,investigating,2026-02-21,Highway Junction
+assault,8.567992,39.313252,medium,under_review,2025-12-07,Main Road
+robbery,8.531877,39.28045,high,investigating,2025-10-28,Pharmacy Street
+theft,8.545837,39.277876,medium,pending,2025-09-17,Kebele 03 Market
+vehicle_theft,8.512631,39.322424,critical,assigned,2025-10-18,Highway Junction
+assault,8.552952,39.317686,medium,closed,2026-03-27,Kebele 05 Residential
+burglary,8.570749,39.309463,medium,registered,2025-11-25,Construction Area
+burglary,8.578215,39.324854,medium,registered,2025-09-29,Kebele 07 Residential
+robbery,8.529642,39.294829,high,investigating,2026-01-30,Taxi Stand
+robbery,8.536184,39.284802,high,investigating,2025-10-20,Pharmacy Street
+burglary,8.577857,39.347099,medium,pending,2026-01-06,Construction Area
+vehicle_theft,8.515233,39.310982,high,assigned,2025-10-24,Bus Depot
+drug_related,8.564048,39.25,high,closed,2025-09-02,Checkpoint
+robbery,8.531012,39.291824,high,under_review,2026-03-06,Kebele 01 Junction
+vehicle_theft,8.527388,39.33295,high,assigned,2026-01-31,Parking Lot A
+burglary,8.574394,39.328586,high,investigating,2025-10-31,Construction Area
+burglary,8.571204,39.325938,medium,investigating,2025-09-28,Warehouse Zone
+burglary,8.576594,39.35,high,investigating,2025-10-31,Warehouse Zone
+vehicle_theft,8.516033,39.324078,high,assigned,2025-09-14,Parking Lot A
+robbery,8.527237,39.296309,high,pending,2026-01-02,Pharmacy Street
+burglary,8.581166,39.349211,high,registered,2025-09-08,Warehouse Zone
+robbery,8.520197,39.270894,medium,under_review,2025-12-10,Taxi Stand
+drug_related,8.55613,39.260754,medium,closed,2025-11-27,School Zone
+robbery,8.539915,39.272059,high,investigating,2026-02-28,Industrial Edge
+assault,8.565755,39.319858,medium,investigating,2026-03-29,Main Road
+assault,8.551727,39.326915,medium,closed,2025-11-21,Main Road
+robbery,8.528748,39.310159,high,assigned,2025-12-03,Industrial Edge
+drug_related,8.560822,39.267374,high,assigned,2025-12-15,Industrial Zone
+drug_related,8.565357,39.2671,medium,closed,2026-02-01,Industrial Zone
+burglary,8.568496,39.336821,medium,closed,2026-02-27,Warehouse Zone
+drug_related,8.571236,39.261447,high,assigned,2026-03-26,Industrial Zone
+robbery,8.532774,39.27611,medium,pending,2025-12-02,Pharmacy Street
+drug_related,8.566484,39.266252,high,assigned,2025-10-18,School Zone
+assault,8.562453,39.304488,medium,assigned,2026-01-20,Kebele 05 Residential
+burglary,8.577958,39.342021,medium,closed,2026-02-26,Kebele 07 Residential
+assault,8.553011,39.298682,medium,closed,2025-10-26,Nightlife District
+robbery,8.542525,39.292449,high,under_review,2026-01-31,Pharmacy Street
+drug_related,8.589254,39.25527,medium,closed,2026-01-27,Industrial Zone
+vehicle_theft,8.518979,39.331027,high,investigating,2025-09-15,Garage District
+robbery,8.535913,39.289246,critical,under_review,2025-12-01,Pharmacy Street
+burglary,8.573928,39.326701,low,pending,2025-12-12,Kebele 07 Residential
+vehicle_theft,8.513892,39.303516,medium,assigned,2025-10-16,Parking Lot A
+theft,8.552373,39.275658,low,pending,2025-09-03,Bus Terminal
+burglary,8.577724,39.323487,medium,investigating,2026-02-05,Construction Area
+drug_related,8.555493,39.270771,high,investigating,2026-02-21,Industrial Zone
+theft,8.548315,39.278322,high,pending,2025-10-24,Merkato Area
+robbery,8.535417,39.293525,critical,assigned,2026-01-11,Taxi Stand
+theft,8.536016,39.260455,high,investigating,2025-10-23,Commercial Street
+theft,8.537056,39.257227,low,investigating,2025-10-08,Kebele 03 Market
+theft,8.537104,39.251935,medium,investigating,2025-09-03,Kebele 03 Market
+vehicle_theft,8.506555,39.31961,high,closed,2026-03-05,Garage District
+vehicle_theft,8.514348,39.333297,critical,assigned,2025-10-30,Bus Depot
+drug_related,8.574308,39.254326,critical,under_review,2026-01-01,Industrial Zone
+burglary,8.572257,39.339756,low,pending,2026-03-29,Kebele 07 Residential
+theft,8.543613,39.269494,low,pending,2025-09-20,Commercial Street
+theft,8.539799,39.281204,medium,investigating,2025-09-26,Bus Terminal
+theft,8.557666,39.295809,medium,pending,2025-12-27,Bus Terminal
+drug_related,8.565683,39.25,critical,closed,2025-09-03,Industrial Zone
+theft,8.543264,39.258025,low,investigating,2025-09-26,Bus Terminal
+theft,8.537616,39.276387,high,assigned,2026-02-13,Kebele 03 Market
+burglary,8.587079,39.321097,low,pending,2025-10-16,Construction Area
+theft,8.552366,39.282168,high,investigating,2026-02-01,Bus Terminal
+robbery,8.524787,39.299364,medium,investigating,2026-01-06,Taxi Stand
+drug_related,8.567066,39.263821,high,closed,2026-02-22,Checkpoint
+assault,8.547201,39.315468,critical,closed,2025-11-05,University Gate
+burglary,8.574642,39.317138,medium,pending,2025-09-21,Construction Area
+theft,8.550736,39.26123,medium,investigating,2025-12-01,Bus Terminal
+drug_related,8.562301,39.259289,high,closed,2025-10-12,Industrial Zone
+vehicle_theft,8.528895,39.315114,critical,pending,2026-02-19,Parking Lot A
+robbery,8.533689,39.282243,medium,under_review,2025-11-14,Industrial Edge
+vehicle_theft,8.51339,39.31887,critical,closed,2025-09-27,Parking Lot A
+burglary,8.565944,39.345533,low,pending,2025-12-25,Kebele 07 Residential
+theft,8.544802,39.289923,medium,closed,2025-10-27,Commercial Street
+theft,8.558436,39.260114,medium,investigating,2025-10-04,Commercial Street
+assault,8.566586,39.300126,high,under_review,2026-03-15,Main Road
+theft,8.550219,39.263063,medium,pending,2025-11-02,Merkato Area
+robbery,8.538963,39.291307,medium,pending,2026-01-14,Pharmacy Street
+assault,8.559212,39.311603,high,under_review,2026-02-18,University Gate
+theft,8.555808,39.306062,high,investigating,2025-10-27,Merkato Area
+assault,8.563632,39.292892,high,closed,2026-02-07,Main Road
+vehicle_theft,8.521181,39.31891,high,closed,2026-02-26,Parking Lot A
+theft,8.554905,39.267059,medium,pending,2025-11-15,Commercial Street
+robbery,8.540191,39.266725,high,investigating,2026-03-15,Pharmacy Street
+theft,8.554231,39.279921,medium,investigating,2025-11-30,Commercial Street
+theft,8.548513,39.260914,high,investigating,2025-12-04,Commercial Street
+vehicle_theft,8.515723,39.298373,high,closed,2025-11-10,Bus Depot
+robbery,8.531749,39.283038,medium,pending,2026-04-08,Kebele 01 Junction
+theft,8.534976,39.264822,low,closed,2025-12-27,Kebele 03 Market
+assault,8.564257,39.287381,critical,assigned,2025-10-22,Main Road
+vehicle_theft,8.517421,39.327472,high,assigned,2025-09-21,Parking Lot A
+theft,8.551363,39.278908,high,closed,2026-02-13,Commercial Street
+burglary,8.553369,39.326542,high,pending,2025-10-10,Shop Block
+burglary,8.576325,39.333329,medium,investigating,2026-04-06,Shop Block
+drug_related,8.557573,39.263828,high,closed,2025-11-09,Industrial Zone
+vehicle_theft,8.513735,39.324637,high,assigned,2025-09-20,Garage District
+vehicle_theft,8.50371,39.303274,high,closed,2025-10-20,Bus Depot
+burglary,8.570134,39.341503,low,investigating,2026-01-19,Construction Area
+vehicle_theft,8.513775,39.32371,high,investigating,2025-10-27,Garage District
+assault,8.552649,39.304118,high,assigned,2025-11-26,University Gate
+burglary,8.570995,39.315409,medium,registered,2026-02-08,Kebele 07 Residential
+assault,8.544187,39.295452,high,under_review,2026-01-05,University Gate
+vehicle_theft,8.520809,39.310153,critical,assigned,2026-01-29,Highway Junction
+robbery,8.530045,39.290788,high,pending,2026-03-05,Pharmacy Street
+drug_related,8.573415,39.25,high,closed,2025-11-02,Checkpoint
+drug_related,8.578369,39.263921,high,assigned,2025-12-30,Industrial Zone
+robbery,8.533677,39.259658,critical,assigned,2025-12-02,Pharmacy Street
+burglary,8.572135,39.32073,low,investigating,2025-11-21,Construction Area
+theft,8.555555,39.270639,medium,assigned,2025-11-04,Commercial Street
+theft,8.547077,39.281772,low,pending,2025-11-13,Commercial Street
+drug_related,8.568002,39.26257,high,investigating,2026-02-11,Industrial Zone
+vehicle_theft,8.52234,39.301739,high,investigating,2025-12-08,Garage District
+assault,8.558857,39.289649,critical,closed,2025-12-30,Nightlife District
+vehicle_theft,8.516801,39.317591,critical,assigned,2025-09-14,Garage District
+drug_related,8.565372,39.258768,medium,closed,2026-03-05,Industrial Zone
+theft,8.545369,39.263944,low,assigned,2026-01-08,Bus Terminal
+drug_related,8.564698,39.25,medium,under_review,2025-12-16,School Zone
+assault,8.56377,39.322542,high,under_review,2026-01-31,Main Road
+assault,8.550455,39.302267,medium,under_review,2026-03-06,Main Road
+burglary,8.563699,39.31822,medium,investigating,2025-12-28,Kebele 07 Residential
+drug_related,8.581511,39.274349,high,under_review,2025-12-02,West Side
+assault,8.565491,39.286456,critical,investigating,2026-01-01,Main Road
+burglary,8.579403,39.318291,medium,investigating,2025-11-01,Construction Area
+robbery,8.532217,39.299655,critical,assigned,2026-01-11,Pharmacy Street
+robbery,8.541115,39.297697,high,pending,2025-10-24,Industrial Edge
+drug_related,8.573651,39.266795,critical,under_review,2026-02-20,Industrial Zone
+robbery,8.532102,39.271452,high,under_review,2025-11-12,Kebele 01 Junction
+drug_related,8.566932,39.27529,high,investigating,2025-11-02,Industrial Zone
+theft,8.556635,39.266223,medium,closed,2026-01-17,Merkato Area
+robbery,8.544577,39.29363,high,under_review,2026-01-31,Industrial Edge
+drug_related,8.578185,39.255825,high,investigating,2026-04-07,Industrial Zone
+burglary,8.566707,39.340128,medium,registered,2025-12-08,Warehouse Zone
+vehicle_theft,8.524606,39.325281,medium,investigating,2025-10-20,Highway Junction
+robbery,8.533519,39.286151,high,under_review,2026-02-10,Taxi Stand
+robbery,8.534323,39.282253,high,investigating,2025-12-29,Taxi Stand
+assault,8.570546,39.309617,medium,assigned,2026-01-29,University Gate
+assault,8.557103,39.323734,high,under_review,2026-01-12,Main Road
+vehicle_theft,8.518815,39.326655,high,pending,2025-11-23,Garage District
+assault,8.555321,39.315357,high,investigating,2026-01-10,Kebele 05 Residential
+assault,8.560816,39.303152,high,investigating,2025-12-22,Main Road
+theft,8.542808,39.288266,medium,assigned,2026-02-21,Merkato Area
+vehicle_theft,8.520548,39.312088,critical,pending,2025-12-08,Parking Lot A
+theft,8.534367,39.280122,high,closed,2025-12-17,Commercial Street
+burglary,8.578278,39.340974,medium,investigating,2026-01-20,Warehouse Zone
+assault,8.558907,39.289927,medium,investigating,2025-12-28,University Gate
+robbery,8.547413,39.294608,medium,under_review,2025-11-29,Taxi Stand
+burglary,8.581807,39.342708,medium,closed,2026-03-20,Warehouse Zone
+theft,8.547421,39.2617,low,pending,2025-12-05,Kebele 03 Market
+theft,8.549488,39.275691,high,investigating,2026-02-21,Kebele 03 Market
+robbery,8.550436,39.286941,high,under_review,2025-11-25,Kebele 01 Junction
+robbery,8.550259,39.273716,critical,assigned,2025-10-30,Kebele 01 Junction
+burglary,8.570624,39.333405,medium,registered,2025-09-09,Kebele 07 Residential
+theft,8.551585,39.264481,medium,pending,2026-02-23,Commercial Street
+vehicle_theft,8.511431,39.299701,medium,investigating,2025-09-01,Parking Lot A
+vehicle_theft,8.535342,39.304326,medium,assigned,2026-01-23,Bus Depot
+robbery,8.540449,39.266227,high,assigned,2025-12-13,Taxi Stand
+drug_related,8.564689,39.265741,high,investigating,2026-02-21,Industrial Zone
+drug_related,8.561292,39.25,medium,investigating,2026-01-09,Checkpoint
+burglary,8.569389,39.338178,high,investigating,2026-04-06,Kebele 07 Residential
+drug_related,8.559979,39.25,high,assigned,2025-10-24,West Side
+assault,8.574177,39.305556,critical,closed,2025-11-13,Kebele 05 Residential
+theft,8.553046,39.277722,high,assigned,2026-02-18,Merkato Area
+assault,8.556982,39.302943,high,under_review,2026-01-24,Kebele 05 Residential
+robbery,8.544691,39.288848,high,under_review,2025-11-06,Industrial Edge
+theft,8.561318,39.267916,low,closed,2025-12-25,Merkato Area
+vehicle_theft,8.504182,39.338077,high,closed,2025-10-11,Parking Lot A
+assault,8.558413,39.322154,critical,closed,2026-02-19,Kebele 05 Residential
+vehicle_theft,8.521753,39.328479,high,investigating,2026-01-29,Garage District
+drug_related,8.580323,39.25,high,under_review,2026-02-25,Industrial Zone
+robbery,8.53722,39.280846,high,under_review,2026-03-14,Taxi Stand
+assault,8.545344,39.305115,high,under_review,2026-02-21,University Gate
+assault,8.559095,39.310855,high,investigating,2025-12-17,Kebele 05 Residential
+vehicle_theft,8.500539,39.304668,medium,pending,2025-10-15,Parking Lot A
+robbery,8.538887,39.277757,medium,under_review,2025-12-06,Pharmacy Street
+theft,8.552492,39.270641,medium,closed,2025-10-13,Merkato Area
+drug_related,8.567142,39.25,critical,investigating,2025-11-21,West Side
+vehicle_theft,8.526801,39.32962,high,closed,2025-11-07,Garage District
+drug_related,8.554422,39.273394,critical,investigating,2025-09-24,West Side
+drug_related,8.563675,39.25,medium,under_review,2025-12-02,West Side
+burglary,8.567868,39.325108,low,pending,2025-12-26,Warehouse Zone
+drug_related,8.563143,39.255857,high,under_review,2026-01-30,Checkpoint
+assault,8.555774,39.310645,high,under_review,2025-11-01,University Gate
+drug_related,8.565645,39.25,high,under_review,2025-09-04,Industrial Zone
+assault,8.56156,39.310464,medium,assigned,2026-01-10,Main Road
+drug_related,8.570571,39.269221,high,closed,2026-02-21,Checkpoint
+vehicle_theft,8.527096,39.323742,medium,assigned,2026-02-07,Highway Junction
+burglary,8.576976,39.325171,medium,pending,2025-11-08,Shop Block
+burglary,8.572002,39.334852,medium,pending,2026-02-24,Shop Block
+robbery,8.546356,39.277924,medium,pending,2026-01-19,Kebele 01 Junction
+theft,8.541939,39.25,medium,closed,2025-09-25,Bus Terminal
+theft,8.545067,39.25,medium,investigating,2025-11-20,Bus Terminal
+robbery,8.544395,39.282616,high,under_review,2025-10-25,Industrial Edge
+theft,8.554062,39.266271,medium,closed,2025-11-22,Commercial Street
+assault,8.556841,39.289738,high,under_review,2025-10-23,Main Road
+burglary,8.571447,39.343113,low,investigating,2025-12-23,Kebele 07 Residential
+burglary,8.57448,39.348037,medium,registered,2026-03-26,Warehouse Zone
+drug_related,8.57242,39.267005,critical,investigating,2025-11-23,School Zone
+vehicle_theft,8.519363,39.327553,high,investigating,2025-09-04,Highway Junction
+vehicle_theft,8.508749,39.326519,high,investigating,2025-10-12,Highway Junction
+drug_related,8.568001,39.25,high,closed,2025-10-07,School Zone
+assault,8.572599,39.290412,medium,under_review,2025-11-09,University Gate
+drug_related,8.57925,39.252086,medium,closed,2025-10-16,Industrial Zone
+theft,8.545002,39.277666,medium,assigned,2025-11-07,Bus Terminal
+theft,8.552961,39.25,high,pending,2025-10-25,Merkato Area
+assault,8.557601,39.301171,critical,closed,2026-03-09,Main Road
+vehicle_theft,8.518409,39.332795,critical,closed,2025-12-01,Bus Depot
+burglary,8.576273,39.332814,medium,investigating,2026-02-11,Warehouse Zone
+drug_related,8.562561,39.251678,medium,under_review,2025-12-04,Checkpoint
+burglary,8.571609,39.325216,medium,registered,2025-09-24,Construction Area
+drug_related,8.577483,39.254396,high,under_review,2025-12-26,Industrial Zone
+robbery,8.53349,39.283471,high,investigating,2026-03-06,Kebele 01 Junction
+robbery,8.540834,39.288772,critical,under_review,2025-12-22,Kebele 01 Junction
+robbery,8.52626,39.311721,medium,pending,2026-01-07,Industrial Edge
+assault,8.569449,39.308382,medium,under_review,2025-10-22,Kebele 05 Residential
+vehicle_theft,8.513451,39.318965,medium,closed,2025-09-19,Bus Depot
+assault,8.560368,39.327206,high,investigating,2025-11-22,University Gate
+vehicle_theft,8.515248,39.35,high,closed,2025-11-25,Parking Lot A
+theft,8.552729,39.260096,low,investigating,2025-11-08,Commercial Street
+drug_related,8.565732,39.25,medium,assigned,2026-03-02,School Zone
+assault,8.554735,39.309738,critical,assigned,2026-03-16,Kebele 05 Residential
+drug_related,8.55553,39.277713,critical,under_review,2026-01-17,Checkpoint
+vehicle_theft,8.519339,39.340971,high,investigating,2025-10-09,Highway Junction
+drug_related,8.56514,39.25,high,closed,2025-11-14,Industrial Zone
+drug_related,8.55477,39.262821,high,under_review,2026-03-25,Industrial Zone
+robbery,8.523585,39.289557,medium,under_review,2025-10-23,Pharmacy Street
+vehicle_theft,8.51859,39.335829,medium,closed,2026-01-15,Parking Lot A
+drug_related,8.557151,39.253037,medium,investigating,2026-01-22,School Zone
+robbery,8.524276,39.269038,high,investigating,2026-01-26,Kebele 01 Junction
+burglary,8.58002,39.314818,low,pending,2025-10-19,Construction Area
+assault,8.552908,39.308853,critical,under_review,2026-01-03,Nightlife District
+drug_related,8.552821,39.255227,high,assigned,2026-03-04,School Zone
+theft,8.535241,39.256426,medium,closed,2026-02-08,Commercial Street
+burglary,8.585821,39.35,medium,registered,2025-10-29,Shop Block
+drug_related,8.547105,39.255071,medium,investigating,2026-01-03,School Zone
+robbery,8.535771,39.290742,critical,investigating,2025-11-23,Industrial Edge
+vehicle_theft,8.507187,39.32899,medium,assigned,2025-12-14,Highway Junction
+burglary,8.581321,39.316939,medium,closed,2026-02-26,Warehouse Zone
+assault,8.54955,39.314063,medium,under_review,2026-04-05,Kebele 05 Residential
+robbery,8.537172,39.288504,high,assigned,2025-11-25,Kebele 01 Junction
+robbery,8.534545,39.303765,high,under_review,2026-02-04,Pharmacy Street
+robbery,8.527297,39.294436,critical,under_review,2025-11-18,Industrial Edge
+burglary,8.585463,39.31036,medium,investigating,2025-12-27,Construction Area
+vehicle_theft,8.510184,39.349606,medium,assigned,2026-01-11,Highway Junction
+burglary,8.575208,39.309966,low,registered,2026-01-24,Construction Area
+burglary,8.569968,39.324053,high,investigating,2025-10-10,Construction Area
+burglary,8.579136,39.328539,medium,pending,2025-11-09,Kebele 07 Residential
+robbery,8.526042,39.273467,high,under_review,2025-12-26,Taxi Stand
+drug_related,8.55249,39.260633,high,assigned,2025-12-08,Industrial Zone
+vehicle_theft,8.510653,39.324553,critical,closed,2026-01-19,Highway Junction
+robbery,8.539955,39.295303,critical,investigating,2025-12-22,Taxi Stand
+burglary,8.57214,39.317587,medium,pending,2026-02-27,Warehouse Zone
+robbery,8.525008,39.291279,high,pending,2026-03-27,Pharmacy Street
+theft,8.550268,39.256591,medium,investigating,2025-09-21,Commercial Street
+burglary,8.579815,39.325855,high,registered,2025-09-05,Warehouse Zone
+robbery,8.528803,39.27096,high,investigating,2026-02-22,Taxi Stand
+theft,8.550187,39.295866,medium,investigating,2025-10-09,Commercial Street
+vehicle_theft,8.513456,39.326636,high,pending,2025-12-07,Bus Depot
+assault,8.560893,39.308078,high,closed,2026-01-03,Main Road
+drug_related,8.566368,39.256644,high,investigating,2025-09-12,Industrial Zone
+robbery,8.531432,39.286062,high,pending,2026-01-30,Industrial Edge
+robbery,8.523147,39.26749,high,under_review,2025-12-07,Kebele 01 Junction
+theft,8.542849,39.276617,medium,closed,2025-12-09,Merkato Area
+robbery,8.524206,39.28046,high,investigating,2025-12-22,Pharmacy Street
+burglary,8.569203,39.33594,medium,investigating,2026-02-25,Shop Block
+assault,8.552455,39.302915,high,investigating,2026-02-28,Main Road
+theft,8.547749,39.251679,low,assigned,2025-11-05,Commercial Street
+drug_related,8.563678,39.251206,critical,closed,2025-10-08,School Zone
+drug_related,8.572115,39.256809,high,under_review,2025-09-12,School Zone
+vehicle_theft,8.520577,39.325509,critical,closed,2025-09-19,Parking Lot A
+drug_related,8.571927,39.266562,high,assigned,2025-12-18,Checkpoint
+assault,8.55996,39.317762,medium,under_review,2025-10-20,University Gate
+assault,8.559451,39.309983,medium,under_review,2025-11-21,Kebele 05 Residential
+drug_related,8.564248,39.25,high,assigned,2025-11-09,School Zone
+assault,8.556718,39.321991,high,closed,2026-04-07,Kebele 05 Residential
+drug_related,8.544102,39.252229,high,assigned,2025-10-15,West Side
+burglary,8.583861,39.344327,high,closed,2025-09-29,Shop Block
+assault,8.56621,39.304763,critical,closed,2026-02-10,Main Road
+drug_related,8.561469,39.267056,high,assigned,2025-11-16,School Zone
+vehicle_theft,8.509877,39.30678,medium,investigating,2026-02-21,Parking Lot A
+vehicle_theft,8.520403,39.330813,critical,closed,2025-11-18,Highway Junction
+assault,8.56252,39.307051,high,under_review,2026-04-07,Nightlife District
+burglary,8.572187,39.343309,low,closed,2026-03-16,Warehouse Zone
+vehicle_theft,8.52775,39.321358,critical,investigating,2025-09-18,Parking Lot A
+burglary,8.569858,39.340565,low,closed,2026-01-28,Shop Block
+drug_related,8.574016,39.269696,high,assigned,2025-10-23,Checkpoint
+vehicle_theft,8.510835,39.329792,medium,investigating,2025-09-17,Garage District
+burglary,8.580975,39.332941,high,investigating,2025-10-27,Kebele 07 Residential
+vehicle_theft,8.514289,39.309273,medium,assigned,2025-12-04,Bus Depot
+theft,8.550798,39.268144,low,closed,2026-02-16,Merkato Area
+assault,8.569063,39.30742,medium,under_review,2026-02-12,Nightlife District
+vehicle_theft,8.514831,39.35,medium,assigned,2025-12-16,Bus Depot
+burglary,8.58636,39.311908,medium,registered,2026-01-18,Shop Block
+robbery,8.53307,39.2652,critical,pending,2026-01-14,Taxi Stand
+theft,8.551009,39.258934,low,investigating,2026-03-05,Kebele 03 Market
+vehicle_theft,8.51889,39.337058,medium,assigned,2025-09-30,Parking Lot A
+burglary,8.564347,39.318065,low,closed,2026-03-05,Kebele 07 Residential
+assault,8.556195,39.30865,critical,under_review,2026-01-23,Kebele 05 Residential
+drug_related,8.564247,39.264044,high,investigating,2026-03-24,West Side
+assault,8.558589,39.296046,critical,under_review,2026-01-18,Kebele 05 Residential
+burglary,8.578279,39.338039,low,closed,2025-09-21,Construction Area
+vehicle_theft,8.525636,39.321951,high,closed,2026-02-18,Highway Junction
+burglary,8.574768,39.338612,high,closed,2025-09-29,Warehouse Zone
+burglary,8.569179,39.35,medium,closed,2026-03-18,Shop Block
+drug_related,8.56961,39.25,medium,closed,2025-10-14,Checkpoint
+assault,8.560266,39.285327,critical,investigating,2026-01-12,Main Road
+burglary,8.568527,39.31013,high,registered,2026-04-08,Shop Block
+assault,8.569116,39.301912,critical,investigating,2025-11-13,Nightlife District
+robbery,8.542977,39.281878,critical,investigating,2025-12-20,Pharmacy Street
+burglary,8.579431,39.332403,high,closed,2025-09-06,Construction Area
+theft,8.559039,39.283514,low,assigned,2025-10-24,Merkato Area
+theft,8.544908,39.288476,high,assigned,2025-09-04,Commercial Street
+theft,8.53846,39.260728,medium,assigned,2025-09-08,Commercial Street
+theft,8.563601,39.26098,low,pending,2025-11-01,Merkato Area
+drug_related,8.570637,39.25,medium,closed,2026-03-27,Industrial Zone
+assault,8.562797,39.307452,critical,closed,2025-10-15,Nightlife District
+drug_related,8.570126,39.258374,high,under_review,2026-02-23,School Zone
+vehicle_theft,8.509212,39.308417,critical,pending,2026-01-08,Garage District
+drug_related,8.564784,39.260584,critical,investigating,2026-04-07,West Side
+robbery,8.545725,39.282787,medium,assigned,2026-01-19,Taxi Stand
+drug_related,8.550308,39.25,critical,assigned,2025-12-18,Industrial Zone
+assault,8.566941,39.323134,high,closed,2026-02-13,Main Road
+burglary,8.583953,39.328399,high,registered,2026-03-24,Kebele 07 Residential
+drug_related,8.561179,39.25,high,under_review,2026-02-19,Industrial Zone
+assault,8.556527,39.289745,medium,closed,2026-03-18,Main Road
+burglary,8.589753,39.338725,low,investigating,2025-10-17,Construction Area
+assault,8.556084,39.300461,medium,assigned,2025-11-20,Nightlife District
+vehicle_theft,8.5,39.330574,high,assigned,2025-10-12,Highway Junction
+theft,8.561539,39.26043,low,closed,2025-12-07,Kebele 03 Market
+assault,8.561311,39.299698,critical,investigating,2025-11-01,University Gate
+robbery,8.544251,39.286897,high,pending,2026-01-17,Taxi Stand
+assault,8.552724,39.325131,critical,under_review,2026-03-12,Nightlife District
+theft,8.556769,39.260332,medium,closed,2025-12-23,Merkato Area
+assault,8.558002,39.308115,high,assigned,2026-01-04,University Gate
+vehicle_theft,8.5,39.324916,medium,assigned,2026-01-01,Highway Junction
+drug_related,8.567964,39.260951,critical,investigating,2026-03-27,School Zone
+theft,8.552904,39.262495,medium,closed,2026-01-07,Commercial Street
+assault,8.552273,39.306202,medium,under_review,2025-11-23,Nightlife District
+burglary,8.567534,39.32869,low,closed,2026-01-04,Kebele 07 Residential
+vehicle_theft,8.520547,39.299746,high,assigned,2026-01-31,Bus Depot
+burglary,8.587228,39.346259,high,registered,2025-09-02,Kebele 07 Residential
+assault,8.559213,39.299349,high,investigating,2025-12-12,Kebele 05 Residential
+vehicle_theft,8.5,39.334461,high,assigned,2026-01-07,Highway Junction
+vehicle_theft,8.511517,39.325302,high,investigating,2025-12-03,Garage District
+burglary,8.578257,39.340229,medium,registered,2026-01-04,Shop Block
+vehicle_theft,8.516711,39.303426,high,pending,2025-10-15,Parking Lot A
+theft,8.554752,39.264649,high,investigating,2026-01-12,Bus Terminal
+robbery,8.53682,39.290068,high,assigned,2025-11-17,Taxi Stand
+theft,8.530509,39.280625,medium,pending,2025-11-08,Merkato Area
+burglary,8.573902,39.342834,medium,closed,2026-03-23,Kebele 07 Residential
+vehicle_theft,8.50691,39.342258,critical,assigned,2025-09-22,Garage District
+burglary,8.56289,39.332412,medium,closed,2025-12-03,Construction Area
+theft,8.563558,39.27275,low,investigating,2026-01-14,Merkato Area
+assault,8.563778,39.300435,medium,closed,2025-11-12,Main Road
+theft,8.534968,39.288164,high,pending,2026-02-12,Bus Terminal
+robbery,8.525397,39.274922,high,investigating,2025-10-13,Industrial Edge
+burglary,8.575528,39.328427,medium,closed,2025-09-20,Shop Block
+robbery,8.533612,39.280413,high,under_review,2026-03-01,Kebele 01 Junction
+drug_related,8.564341,39.273241,medium,closed,2026-03-09,Checkpoint
+robbery,8.533556,39.265629,critical,assigned,2026-02-28,Taxi Stand
+robbery,8.539971,39.276976,high,assigned,2025-11-21,Industrial Edge
+vehicle_theft,8.525888,39.324737,medium,closed,2026-03-06,Garage District
+burglary,8.584251,39.343184,medium,pending,2026-03-23,Shop Block
+burglary,8.566969,39.34273,high,investigating,2026-04-01,Construction Area
+burglary,8.57349,39.316071,medium,investigating,2026-01-19,Shop Block
+theft,8.552231,39.273536,low,pending,2025-09-22,Bus Terminal
+vehicle_theft,8.512617,39.330817,medium,assigned,2026-02-22,Highway Junction
+vehicle_theft,8.518665,39.295101,high,investigating,2025-09-28,Highway Junction
+robbery,8.53481,39.273067,critical,pending,2025-11-02,Pharmacy Street
+robbery,8.545203,39.286081,medium,investigating,2025-11-22,Pharmacy Street
+burglary,8.564246,39.338874,medium,registered,2026-03-09,Shop Block
+drug_related,8.560025,39.254786,critical,closed,2026-01-21,West Side
+robbery,8.537054,39.28536,medium,investigating,2025-10-28,Taxi Stand
+theft,8.555889,39.275462,medium,pending,2025-12-30,Merkato Area
+assault,8.577413,39.295196,medium,closed,2026-03-08,Nightlife District
+vehicle_theft,8.530285,39.331642,high,assigned,2025-10-29,Parking Lot A
+robbery,8.536062,39.279801,critical,assigned,2026-02-10,Industrial Edge
+assault,8.559726,39.304497,high,assigned,2026-02-09,Kebele 05 Residential
+drug_related,8.565473,39.250308,high,closed,2025-09-16,Industrial Zone
+theft,8.551421,39.265157,medium,pending,2026-03-04,Merkato Area
+robbery,8.528118,39.274362,high,investigating,2026-03-16,Kebele 01 Junction
+assault,8.554172,39.279172,high,assigned,2025-12-31,Main Road
+assault,8.546096,39.318027,high,closed,2025-12-15,Nightlife District
+drug_related,8.559392,39.277219,medium,investigating,2026-02-05,Industrial Zone
+assault,8.550663,39.312266,high,under_review,2025-10-24,University Gate
+assault,8.568178,39.296016,medium,under_review,2026-01-23,Main Road
+burglary,8.581473,39.332085,low,closed,2025-11-02,Construction Area
+vehicle_theft,8.50755,39.32482,medium,investigating,2025-12-06,Highway Junction
+drug_related,8.573314,39.25,high,assigned,2025-11-20,Industrial Zone
+assault,8.552367,39.322178,high,investigating,2026-02-14,Main Road
+robbery,8.548354,39.268013,medium,investigating,2025-11-10,Taxi Stand
+theft,8.540684,39.272609,medium,closed,2025-09-04,Merkato Area
+theft,8.556463,39.272268,high,assigned,2026-01-10,Bus Terminal
+drug_related,8.569518,39.258254,critical,assigned,2025-10-15,School Zone
+theft,8.557943,39.27064,medium,pending,2026-01-05,Kebele 03 Market
+vehicle_theft,8.51058,39.312739,critical,closed,2026-03-08,Garage District
+vehicle_theft,8.528989,39.325317,high,investigating,2025-11-17,Highway Junction
+burglary,8.564944,39.34173,medium,registered,2026-01-20,Kebele 07 Residential
+vehicle_theft,8.51418,39.327014,medium,assigned,2026-03-08,Parking Lot A
+drug_related,8.566431,39.265706,medium,closed,2025-09-09,West Side
+burglary,8.578567,39.332769,medium,registered,2026-02-05,Shop Block
+assault,8.547244,39.308736,critical,assigned,2026-02-27,University Gate
+drug_related,8.567901,39.25,critical,assigned,2025-12-02,School Zone
+burglary,8.581088,39.329763,high,registered,2025-12-03,Shop Block
+assault,8.568305,39.301457,high,closed,2025-12-25,Kebele 05 Residential
+drug_related,8.577013,39.25,critical,closed,2025-12-15,Industrial Zone
+assault,8.564788,39.323551,medium,under_review,2025-11-26,University Gate
+theft,8.554057,39.279424,low,investigating,2025-11-23,Merkato Area
+robbery,8.543444,39.308686,critical,pending,2025-12-29,Pharmacy Street
+burglary,8.574567,39.340689,high,pending,2025-09-13,Shop Block
+assault,8.549537,39.320565,high,closed,2026-02-22,University Gate
+drug_related,8.565781,39.281892,critical,closed,2026-02-04,Industrial Zone
+vehicle_theft,8.511593,39.340907,high,assigned,2025-10-01,Parking Lot A
+assault,8.57985,39.312091,critical,investigating,2026-03-19,Nightlife District
+assault,8.55854,39.315154,medium,investigating,2025-12-12,Nightlife District
+drug_related,8.560682,39.267445,critical,under_review,2025-12-10,School Zone
+theft,8.533921,39.250218,medium,assigned,2025-12-09,Kebele 03 Market
+drug_related,8.567506,39.25,medium,under_review,2026-03-22,Industrial Zone
+vehicle_theft,8.512225,39.313735,high,assigned,2026-02-02,Garage District
+assault,8.565047,39.304772,medium,closed,2025-12-22,Main Road
+assault,8.55753,39.295819,critical,under_review,2026-01-05,University Gate
+burglary,8.567443,39.345903,high,investigating,2025-12-28,Shop Block
+drug_related,8.566164,39.256994,high,under_review,2025-09-10,Industrial Zone
+theft,8.543032,39.257661,low,investigating,2026-02-28,Kebele 03 Market
+burglary,8.579536,39.325664,medium,investigating,2026-02-13,Construction Area
+vehicle_theft,8.526435,39.330543,high,closed,2026-02-23,Garage District
+theft,8.527514,39.263646,medium,investigating,2025-10-01,Bus Terminal
+drug_related,8.567204,39.273851,medium,assigned,2026-02-27,Industrial Zone
+assault,8.550483,39.291855,medium,under_review,2025-11-21,Kebele 05 Residential
+theft,8.543014,39.261543,high,investigating,2025-12-16,Kebele 03 Market
+burglary,8.564735,39.315995,medium,pending,2025-11-09,Kebele 07 Residential
+theft,8.556857,39.272517,medium,pending,2026-01-17,Commercial Street
+burglary,8.574032,39.338332,high,investigating,2025-10-16,Kebele 07 Residential
+theft,8.556633,39.269096,low,assigned,2025-09-06,Commercial Street
+vehicle_theft,8.501499,39.32422,critical,pending,2026-02-19,Bus Depot
+theft,8.551377,39.264817,medium,assigned,2025-11-11,Kebele 03 Market
+robbery,8.537412,39.279269,high,investigating,2026-04-04,Pharmacy Street
+vehicle_theft,8.511332,39.340637,high,investigating,2025-09-19,Highway Junction
+drug_related,8.567299,39.259858,critical,closed,2026-01-27,School Zone
+vehicle_theft,8.515593,39.316721,medium,assigned,2026-02-04,Highway Junction
+assault,8.555428,39.292308,high,under_review,2026-02-12,Nightlife District
+drug_related,8.563751,39.254499,high,under_review,2025-09-27,School Zone
+assault,8.554893,39.304956,high,closed,2025-12-16,Nightlife District
+assault,8.564506,39.304427,critical,under_review,2025-11-03,Nightlife District
+robbery,8.533162,39.28506,high,pending,2026-01-18,Kebele 01 Junction
+assault,8.564026,39.290237,critical,under_review,2026-03-28,University Gate
+assault,8.564931,39.308004,medium,assigned,2025-12-21,University Gate
+assault,8.57228,39.297694,medium,under_review,2026-01-14,Main Road
+vehicle_theft,8.508104,39.314444,critical,pending,2025-10-26,Highway Junction
+assault,8.560409,39.324276,high,closed,2026-03-19,Main Road
+drug_related,8.557086,39.270717,high,closed,2025-11-18,School Zone
+theft,8.5496,39.25,medium,assigned,2025-09-21,Bus Terminal
+assault,8.556104,39.31358,high,investigating,2026-01-04,University Gate
+assault,8.557428,39.305379,medium,under_review,2025-10-21,Kebele 05 Residential
+vehicle_theft,8.509198,39.324758,high,closed,2026-01-14,Garage District
+theft,8.537448,39.269143,medium,closed,2025-09-28,Kebele 03 Market
+assault,8.544195,39.267674,high,investigating,2025-11-24,University Gate
+burglary,8.58413,39.323431,medium,pending,2025-09-09,Construction Area
+vehicle_theft,8.519609,39.31563,critical,investigating,2025-11-10,Highway Junction
+assault,8.56127,39.311512,high,under_review,2026-04-07,Kebele 05 Residential
+vehicle_theft,8.512305,39.305059,high,assigned,2026-01-04,Highway Junction
+theft,8.543452,39.26821,medium,assigned,2025-10-31,Commercial Street
+burglary,8.574861,39.333523,medium,investigating,2026-01-24,Warehouse Zone
+robbery,8.549047,39.284233,high,assigned,2026-02-28,Taxi Stand
+robbery,8.530232,39.277932,high,assigned,2025-12-21,Industrial Edge
+vehicle_theft,8.522065,39.313195,critical,pending,2026-02-25,Garage District
+drug_related,8.575271,39.25,high,investigating,2026-02-24,Checkpoint
+burglary,8.5663,39.324261,low,closed,2026-01-15,Warehouse Zone
+assault,8.541882,39.292784,critical,under_review,2025-12-27,Main Road
+robbery,8.5355,39.273967,medium,assigned,2025-11-20,Taxi Stand
+burglary,8.574654,39.344418,low,pending,2025-10-17,Kebele 07 Residential
+assault,8.5521,39.305295,medium,closed,2026-01-23,Nightlife District
+drug_related,8.581297,39.25,high,investigating,2025-10-08,Industrial Zone
+robbery,8.522273,39.278275,high,pending,2025-10-21,Industrial Edge
+theft,8.535232,39.276143,high,assigned,2025-09-21,Kebele 03 Market
+robbery,8.527037,39.287038,high,assigned,2025-11-24,Taxi Stand
+burglary,8.592228,39.335148,medium,registered,2025-10-15,Construction Area
+drug_related,8.554186,39.25,high,investigating,2025-10-29,School Zone
+robbery,8.541496,39.292941,medium,assigned,2026-03-25,Pharmacy Street
+theft,8.543669,39.272264,low,closed,2025-11-04,Kebele 03 Market
+assault,8.561531,39.300815,medium,under_review,2026-03-28,Main Road
+robbery,8.532625,39.300152,critical,assigned,2026-03-11,Pharmacy Street
+assault,8.549183,39.294997,medium,investigating,2025-10-24,University Gate
+robbery,8.538917,39.301062,critical,under_review,2026-03-14,Kebele 01 Junction
+vehicle_theft,8.5,39.321847,high,pending,2025-12-23,Bus Depot
+robbery,8.55085,39.300887,critical,pending,2025-12-08,Kebele 01 Junction
+assault,8.553896,39.303862,high,closed,2026-02-19,Kebele 05 Residential
+theft,8.550855,39.25594,low,pending,2025-09-13,Kebele 03 Market
+assault,8.544167,39.304384,critical,closed,2025-12-16,Kebele 05 Residential
+robbery,8.5313,39.295935,medium,assigned,2025-11-03,Kebele 01 Junction
+burglary,8.563679,39.347471,low,closed,2025-12-02,Construction Area
+burglary,8.586966,39.346679,low,closed,2026-04-01,Kebele 07 Residential
+vehicle_theft,8.529851,39.327436,critical,assigned,2025-12-02,Highway Junction
+theft,8.550054,39.25,medium,closed,2025-09-11,Kebele 03 Market
+assault,8.560965,39.298741,medium,assigned,2026-01-19,Nightlife District
+assault,8.55671,39.327673,critical,investigating,2025-11-17,University Gate
+burglary,8.574798,39.34413,medium,registered,2025-11-25,Kebele 07 Residential
+vehicle_theft,8.51538,39.299137,high,assigned,2025-10-14,Parking Lot A
+burglary,8.575641,39.3085,medium,closed,2025-11-27,Shop Block
+assault,8.552693,39.312519,medium,assigned,2026-03-11,Nightlife District
+theft,8.542803,39.27051,high,assigned,2026-02-10,Bus Terminal
+robbery,8.531339,39.290075,high,investigating,2026-02-22,Industrial Edge
+burglary,8.582913,39.301134,medium,pending,2026-03-03,Shop Block
+assault,8.559185,39.31174,high,closed,2025-10-13,Kebele 05 Residential
+robbery,8.538693,39.28835,critical,under_review,2025-11-21,Pharmacy Street
+vehicle_theft,8.50449,39.326034,high,closed,2026-01-20,Highway Junction
+drug_related,8.561043,39.267927,high,investigating,2026-01-05,Checkpoint
+burglary,8.570489,39.325872,medium,pending,2026-02-13,Construction Area
+drug_related,8.562254,39.267368,high,investigating,2025-10-10,Checkpoint
+drug_related,8.562936,39.254406,high,investigating,2026-02-01,Checkpoint
+drug_related,8.566877,39.25,high,under_review,2026-02-23,School Zone
+vehicle_theft,8.509478,39.324624,high,closed,2026-01-27,Parking Lot A
+theft,8.536708,39.289093,low,closed,2026-01-04,Kebele 03 Market
+robbery,8.526528,39.279875,medium,assigned,2025-11-22,Pharmacy Street
+theft,8.541786,39.282122,medium,investigating,2025-09-08,Bus Terminal
+assault,8.55459,39.27351,critical,under_review,2025-12-08,Kebele 05 Residential
+assault,8.564598,39.282364,high,closed,2026-02-26,University Gate
+theft,8.558016,39.268367,low,investigating,2026-01-02,Bus Terminal
+robbery,8.539704,39.276746,critical,under_review,2026-01-13,Industrial Edge
+assault,8.558044,39.295108,critical,under_review,2026-01-06,Main Road
+burglary,8.557983,39.35,high,pending,2025-11-07,Warehouse Zone
+robbery,8.525606,39.285964,high,assigned,2026-03-18,Industrial Edge
+assault,8.559186,39.318142,medium,investigating,2026-03-29,Nightlife District
+theft,8.547857,39.265727,low,investigating,2025-12-24,Commercial Street
+drug_related,8.565275,39.25,high,investigating,2025-12-31,School Zone
+theft,8.546254,39.265457,high,investigating,2025-09-24,Merkato Area
+robbery,8.541127,39.277876,critical,assigned,2025-12-06,Taxi Stand
+theft,8.547609,39.291965,medium,closed,2025-10-02,Bus Terminal
+drug_related,8.565312,39.262985,high,closed,2025-10-30,Industrial Zone
+robbery,8.528516,39.274191,medium,pending,2026-02-12,Taxi Stand
+vehicle_theft,8.514233,39.329523,medium,investigating,2025-12-31,Parking Lot A
+burglary,8.569128,39.316765,low,pending,2026-02-11,Construction Area
+drug_related,8.568838,39.25,critical,under_review,2026-02-15,Industrial Zone
+burglary,8.572978,39.346908,low,registered,2026-01-12,Warehouse Zone
+burglary,8.566823,39.323467,high,registered,2025-11-15,Kebele 07 Residential
+vehicle_theft,8.514916,39.321439,high,pending,2026-01-30,Parking Lot A
+theft,8.544961,39.265879,low,pending,2025-09-18,Bus Terminal
+assault,8.55612,39.305127,high,under_review,2025-12-08,Nightlife District
+assault,8.562684,39.31464,medium,assigned,2025-12-21,Nightlife District
+vehicle_theft,8.521232,39.323055,high,closed,2026-03-04,Highway Junction
+theft,8.547337,39.262875,medium,closed,2026-02-11,Kebele 03 Market
+theft,8.558985,39.272161,high,investigating,2026-01-11,Bus Terminal
+burglary,8.575095,39.334157,medium,closed,2025-09-09,Shop Block
+burglary,8.572414,39.338962,medium,closed,2025-11-17,Shop Block
+vehicle_theft,8.519751,39.318815,critical,closed,2025-11-02,Highway Junction
+theft,8.556632,39.25,low,pending,2025-10-19,Merkato Area
+vehicle_theft,8.509915,39.321026,high,assigned,2025-09-27,Garage District
+drug_related,8.564333,39.25856,critical,closed,2026-03-07,Checkpoint
+theft,8.540995,39.261233,medium,assigned,2026-02-24,Merkato Area
+vehicle_theft,8.5,39.320361,high,closed,2025-11-02,Parking Lot A
+theft,8.549414,39.258138,low,assigned,2026-01-27,Bus Terminal
+assault,8.549204,39.317196,high,under_review,2026-01-09,Kebele 05 Residential
+vehicle_theft,8.515264,39.315816,critical,pending,2025-11-14,Garage District
+burglary,8.57349,39.35,low,investigating,2026-01-20,Shop Block
+robbery,8.528672,39.277971,critical,investigating,2025-10-24,Taxi Stand
+burglary,8.59897,39.321073,high,closed,2025-11-19,Kebele 07 Residential
+drug_related,8.564987,39.259322,high,assigned,2025-11-23,Industrial Zone
+theft,8.552091,39.272931,medium,pending,2025-09-26,Bus Terminal
+theft,8.555496,39.269856,medium,assigned,2026-01-24,Merkato Area
+robbery,8.532243,39.289028,medium,under_review,2025-12-13,Pharmacy Street
+vehicle_theft,8.506494,39.301186,high,assigned,2025-10-19,Garage District
+vehicle_theft,8.507996,39.316273,critical,pending,2025-10-20,Highway Junction
+robbery,8.539922,39.279407,high,pending,2025-11-30,Industrial Edge
+vehicle_theft,8.510288,39.311607,high,assigned,2025-10-15,Garage District
+burglary,8.579812,39.345108,high,investigating,2026-02-03,Shop Block
+drug_related,8.568136,39.270129,high,investigating,2026-02-13,West Side
+vehicle_theft,8.513798,39.325406,high,closed,2025-11-18,Garage District
+burglary,8.562308,39.327501,medium,investigating,2025-11-05,Kebele 07 Residential
+vehicle_theft,8.514091,39.310409,high,closed,2025-10-25,Parking Lot A
+robbery,8.532515,39.296186,high,investigating,2026-03-03,Kebele 01 Junction
+vehicle_theft,8.522578,39.333659,high,assigned,2025-11-13,Parking Lot A
+burglary,8.573156,39.346654,medium,pending,2025-12-17,Shop Block
+assault,8.557224,39.322116,high,investigating,2026-01-12,Nightlife District
+assault,8.564282,39.289932,critical,closed,2026-01-24,Kebele 05 Residential
+drug_related,8.5531,39.26087,medium,assigned,2026-03-29,School Zone
+vehicle_theft,8.519977,39.327379,medium,investigating,2025-10-08,Bus Depot
+burglary,8.562943,39.30996,medium,pending,2025-12-06,Kebele 07 Residential
+robbery,8.54098,39.2993,high,pending,2026-01-30,Pharmacy Street
+vehicle_theft,8.510711,39.298849,medium,assigned,2025-09-19,Highway Junction
+theft,8.544479,39.292704,low,closed,2026-01-18,Bus Terminal
+vehicle_theft,8.508042,39.331899,medium,closed,2025-10-01,Highway Junction
+vehicle_theft,8.508441,39.311813,high,assigned,2025-09-21,Bus Depot
+burglary,8.578842,39.323231,medium,registered,2025-11-05,Warehouse Zone
+robbery,8.534819,39.303542,high,under_review,2025-10-18,Industrial Edge
+drug_related,8.569957,39.262768,medium,closed,2025-09-07,West Side
+robbery,8.541906,39.300299,high,investigating,2025-12-03,Kebele 01 Junction
+robbery,8.535077,39.282266,high,pending,2025-10-13,Pharmacy Street
+theft,8.54014,39.256596,low,pending,2025-10-21,Merkato Area
+burglary,8.574789,39.34687,low,pending,2026-02-15,Construction Area
+vehicle_theft,8.500548,39.324041,critical,investigating,2025-09-01,Garage District
+theft,8.542761,39.258914,medium,pending,2025-11-16,Kebele 03 Market
+robbery,8.550181,39.276229,critical,under_review,2025-10-18,Industrial Edge
+burglary,8.578101,39.338788,high,registered,2026-01-14,Warehouse Zone
+drug_related,8.57382,39.25,medium,under_review,2025-09-30,School Zone
+assault,8.56052,39.318577,high,investigating,2026-02-23,Kebele 05 Residential
+drug_related,8.56597,39.25,medium,investigating,2025-12-11,Checkpoint
+robbery,8.524508,39.303208,medium,under_review,2026-02-04,Pharmacy Street
+burglary,8.570482,39.337554,low,investigating,2025-09-13,Shop Block
+burglary,8.573404,39.333942,medium,registered,2026-01-23,Kebele 07 Residential
+robbery,8.533539,39.280849,high,under_review,2026-03-28,Industrial Edge
+theft,8.549101,39.292084,low,closed,2026-02-03,Bus Terminal
+burglary,8.590958,39.3274,high,registered,2026-03-21,Construction Area
+vehicle_theft,8.530255,39.330002,high,investigating,2025-11-07,Parking Lot A
+assault,8.553008,39.305909,high,under_review,2026-01-18,Nightlife District
+theft,8.545467,39.265991,medium,assigned,2025-11-28,Merkato Area
+robbery,8.528663,39.277977,critical,investigating,2025-11-08,Kebele 01 Junction
+vehicle_theft,8.525168,39.305978,high,assigned,2026-01-18,Parking Lot A
+drug_related,8.56286,39.277253,medium,assigned,2025-12-16,Industrial Zone
+drug_related,8.559887,39.25,medium,under_review,2025-11-02,Industrial Zone
+robbery,8.5375,39.300108,high,assigned,2026-03-13,Kebele 01 Junction
+burglary,8.572503,39.342778,medium,registered,2025-12-14,Construction Area
+assault,8.55989,39.318869,critical,assigned,2025-12-17,University Gate
+vehicle_theft,8.507318,39.327066,medium,investigating,2026-01-20,Bus Depot
+assault,8.55372,39.316127,high,investigating,2025-12-28,Kebele 05 Residential
+burglary,8.579899,39.345502,high,closed,2026-02-04,Kebele 07 Residential
+robbery,8.541544,39.271606,medium,investigating,2026-04-03,Pharmacy Street
+drug_related,8.570724,39.25048,critical,investigating,2025-11-02,Checkpoint
+vehicle_theft,8.524051,39.348449,medium,assigned,2025-10-26,Parking Lot A
+theft,8.539308,39.281226,low,closed,2025-10-22,Commercial Street
+theft,8.543286,39.268086,low,pending,2026-02-13,Kebele 03 Market
+vehicle_theft,8.515954,39.305041,medium,closed,2026-02-02,Highway Junction
+theft,8.557294,39.260507,low,pending,2025-09-01,Merkato Area
+drug_related,8.575368,39.259931,critical,assigned,2026-02-06,Industrial Zone
+robbery,8.548062,39.273645,critical,investigating,2026-03-31,Pharmacy Street
+assault,8.543152,39.320295,high,assigned,2025-10-23,University Gate
+burglary,8.579465,39.332067,medium,closed,2026-01-13,Shop Block
+robbery,8.526198,39.291834,critical,investigating,2025-11-23,Pharmacy Street
+assault,8.560974,39.316095,high,assigned,2026-01-09,Kebele 05 Residential
+theft,8.551789,39.264362,high,pending,2025-11-25,Kebele 03 Market
+drug_related,8.557947,39.265625,high,assigned,2025-12-14,School Zone
+robbery,8.539365,39.279607,critical,pending,2025-12-31,Pharmacy Street
+theft,8.55446,39.27855,low,assigned,2026-02-13,Commercial Street
+burglary,8.567113,39.325335,low,investigating,2026-04-04,Shop Block
+robbery,8.532341,39.279465,critical,pending,2025-11-09,Pharmacy Street
+drug_related,8.560194,39.26508,critical,under_review,2026-01-14,Industrial Zone
+assault,8.554056,39.278296,medium,closed,2026-02-18,Nightlife District
+theft,8.548593,39.257655,medium,investigating,2025-11-19,Kebele 03 Market
+assault,8.559369,39.310109,high,under_review,2025-11-12,Kebele 05 Residential
+theft,8.535671,39.261561,medium,assigned,2025-09-10,Bus Terminal
+assault,8.5586,39.322106,medium,under_review,2025-11-30,Main Road
+vehicle_theft,8.521427,39.328684,high,assigned,2025-10-06,Garage District
+vehicle_theft,8.514717,39.304081,high,assigned,2026-01-30,Highway Junction
+burglary,8.573179,39.333551,low,pending,2025-12-25,Warehouse Zone
+drug_related,8.564652,39.259997,high,investigating,2026-04-07,Checkpoint
+robbery,8.526846,39.259481,high,assigned,2026-02-12,Kebele 01 Junction
+burglary,8.576061,39.338452,high,investigating,2026-01-17,Warehouse Zone
+robbery,8.533479,39.306043,critical,under_review,2026-04-06,Industrial Edge
+robbery,8.5367,39.273939,high,under_review,2026-01-13,Kebele 01 Junction
+drug_related,8.569484,39.250406,medium,closed,2026-03-03,West Side
+drug_related,8.56697,39.263925,critical,under_review,2025-09-24,Checkpoint
+vehicle_theft,8.528998,39.35,high,assigned,2025-12-13,Garage District
+drug_related,8.558814,39.264109,critical,under_review,2026-01-25,School Zone
+vehicle_theft,8.515005,39.323351,medium,investigating,2026-02-06,Highway Junction
+theft,8.535489,39.276454,high,closed,2026-02-01,Commercial Street
+assault,8.561242,39.299306,critical,closed,2026-01-16,Main Road
+robbery,8.5371,39.291884,medium,investigating,2026-02-03,Industrial Edge
+vehicle_theft,8.511584,39.322895,medium,pending,2025-09-25,Parking Lot A
+drug_related,8.563501,39.25,medium,closed,2025-11-07,West Side
+theft,8.555477,39.273718,medium,investigating,2026-01-25,Bus Terminal
+drug_related,8.563494,39.25,high,closed,2025-10-04,West Side
+vehicle_theft,8.529519,39.337106,medium,closed,2026-01-21,Bus Depot
+assault,8.557296,39.289867,critical,investigating,2025-10-22,Main Road
+assault,8.559836,39.310634,critical,under_review,2026-03-15,Nightlife District
+theft,8.542535,39.28641,low,pending,2025-09-01,Merkato Area
+vehicle_theft,8.515142,39.319767,medium,pending,2025-10-14,Garage District
+assault,8.57828,39.307277,medium,under_review,2025-11-15,University Gate
+drug_related,8.561121,39.272746,medium,under_review,2025-12-04,West Side
+assault,8.565801,39.28368,high,under_review,2025-12-11,University Gate
+drug_related,8.549033,39.276233,high,closed,2026-03-27,Checkpoint
+theft,8.547931,39.25,high,assigned,2026-02-02,Commercial Street
+theft,8.550911,39.276018,low,closed,2025-11-01,Commercial Street
+drug_related,8.570535,39.278997,high,closed,2025-11-19,West Side
+vehicle_theft,8.503881,39.310848,high,investigating,2025-10-05,Bus Depot
+vehicle_theft,8.519147,39.303837,high,closed,2026-02-02,Highway Junction
+robbery,8.529615,39.28393,high,investigating,2026-02-24,Taxi Stand
+theft,8.548059,39.271025,high,closed,2026-02-18,Merkato Area
+drug_related,8.562885,39.261434,high,closed,2025-12-24,Checkpoint
+drug_related,8.567541,39.255766,critical,investigating,2026-01-29,Checkpoint
+drug_related,8.560558,39.262634,high,investigating,2026-03-13,West Side
+vehicle_theft,8.513375,39.314903,critical,assigned,2026-02-02,Bus Depot
+robbery,8.535852,39.296196,critical,pending,2026-01-07,Taxi Stand
+theft,8.544962,39.258499,medium,investigating,2025-11-03,Merkato Area
+assault,8.570261,39.321453,high,assigned,2026-01-05,Nightlife District
+drug_related,8.57949,39.253779,high,assigned,2025-12-14,West Side
+vehicle_theft,8.521271,39.347413,critical,pending,2025-11-14,Bus Depot
+drug_related,8.560106,39.25,high,closed,2026-01-15,Checkpoint
+burglary,8.579791,39.334244,medium,closed,2026-03-14,Kebele 07 Residential
+burglary,8.583103,39.339169,medium,pending,2026-01-13,Construction Area
+robbery,8.540937,39.25,high,under_review,2026-02-14,Industrial Edge
+theft,8.535933,39.266104,high,assigned,2026-01-08,Bus Terminal
+vehicle_theft,8.524291,39.326669,medium,assigned,2025-11-21,Bus Depot
+vehicle_theft,8.516134,39.35,critical,assigned,2025-11-24,Parking Lot A
+vehicle_theft,8.502316,39.314479,critical,assigned,2025-10-25,Highway Junction
+vehicle_theft,8.5,39.321388,high,investigating,2025-11-10,Parking Lot A
+robbery,8.531311,39.263698,critical,pending,2026-01-28,Taxi Stand
+vehicle_theft,8.501746,39.334614,medium,pending,2025-09-15,Parking Lot A
+robbery,8.538668,39.293844,critical,investigating,2025-10-14,Taxi Stand
+drug_related,8.55045,39.25,critical,investigating,2025-12-18,School Zone
+assault,8.561105,39.308896,high,closed,2025-12-19,Nightlife District
+vehicle_theft,8.509021,39.323863,high,assigned,2025-09-23,Garage District
+vehicle_theft,8.518574,39.280095,medium,investigating,2025-12-10,Garage District
+assault,8.553234,39.328128,high,under_review,2025-12-30,Nightlife District
+vehicle_theft,8.512103,39.340824,medium,pending,2026-01-12,Garage District
+burglary,8.58463,39.341022,high,closed,2026-01-01,Warehouse Zone
+theft,8.568308,39.272809,high,closed,2026-01-15,Bus Terminal
+assault,8.568483,39.29781,high,closed,2026-01-31,Kebele 05 Residential
+robbery,8.524529,39.279786,high,assigned,2026-03-03,Taxi Stand
+drug_related,8.569288,39.25,high,investigating,2025-10-01,School Zone
+assault,8.567013,39.305338,critical,investigating,2026-01-09,Nightlife District
+drug_related,8.557053,39.262704,critical,assigned,2025-09-26,School Zone
+vehicle_theft,8.517643,39.311693,high,assigned,2025-09-19,Highway Junction
+theft,8.536847,39.277412,medium,closed,2025-12-30,Commercial Street
+burglary,8.571982,39.322461,low,registered,2026-02-23,Kebele 07 Residential
+theft,8.539912,39.291706,low,assigned,2025-10-02,Commercial Street
+theft,8.555067,39.278252,medium,assigned,2026-02-20,Kebele 03 Market
+theft,8.545848,39.274262,medium,pending,2025-12-10,Kebele 03 Market
+assault,8.547366,39.306755,high,investigating,2025-12-25,Nightlife District
+burglary,8.579061,39.345584,medium,pending,2026-04-05,Warehouse Zone
+drug_related,8.56069,39.25,critical,assigned,2025-09-17,West Side
+vehicle_theft,8.50951,39.318901,high,pending,2025-10-27,Garage District
+burglary,8.568835,39.333584,medium,registered,2025-10-10,Kebele 07 Residential
+assault,8.555763,39.304865,medium,investigating,2026-03-10,Main Road
+vehicle_theft,8.521862,39.332546,high,assigned,2025-10-18,Highway Junction
+drug_related,8.564706,39.270109,medium,closed,2026-01-04,Industrial Zone
+robbery,8.522363,39.275902,medium,pending,2026-02-04,Industrial Edge
+burglary,8.574829,39.347642,high,closed,2026-04-04,Construction Area
+drug_related,8.574644,39.25,critical,under_review,2025-09-14,School Zone
+robbery,8.537861,39.27871,critical,investigating,2026-01-26,Kebele 01 Junction
+robbery,8.544598,39.291529,critical,investigating,2026-01-30,Industrial Edge
+theft,8.567582,39.27113,high,pending,2025-11-13,Commercial Street
+vehicle_theft,8.524885,39.314974,medium,pending,2025-12-12,Garage District
+vehicle_theft,8.525266,39.334585,critical,assigned,2025-12-07,Garage District
+assault,8.557521,39.31439,medium,investigating,2026-02-19,Kebele 05 Residential
+theft,8.563799,39.279766,low,pending,2026-01-28,Kebele 03 Market
+assault,8.571648,39.328979,high,closed,2025-12-26,Kebele 05 Residential
+theft,8.546266,39.275913,high,closed,2025-11-09,Kebele 03 Market
+robbery,8.537636,39.286617,high,under_review,2026-03-08,Industrial Edge
+vehicle_theft,8.511573,39.319054,high,closed,2026-02-04,Highway Junction
+burglary,8.573082,39.334631,low,investigating,2026-01-04,Kebele 07 Residential
+robbery,8.544933,39.305494,critical,pending,2025-11-07,Taxi Stand
+drug_related,8.563772,39.264336,medium,under_review,2025-11-20,West Side
+theft,8.549102,39.274423,high,investigating,2025-09-21,Kebele 03 Market
+assault,8.571659,39.337527,high,assigned,2026-03-26,University Gate
+theft,8.540343,39.267761,low,investigating,2026-01-29,Merkato Area
+burglary,8.576376,39.340347,low,pending,2025-09-17,Construction Area
+robbery,8.533839,39.266989,critical,under_review,2025-11-02,Taxi Stand
+assault,8.564113,39.307944,critical,investigating,2025-10-30,Main Road
+burglary,8.563131,39.341959,low,investigating,2026-01-24,Kebele 07 Residential
+theft,8.533413,39.27912,low,closed,2025-09-21,Kebele 03 Market
+robbery,8.559665,39.258722,medium,investigating,2025-10-20,Industrial Edge
+vehicle_theft,8.511073,39.326121,high,investigating,2026-01-16,Bus Depot
+drug_related,8.557707,39.267366,medium,assigned,2025-11-24,West Side
+theft,8.544726,39.252168,high,pending,2025-10-22,Merkato Area
+vehicle_theft,8.531261,39.335656,medium,assigned,2025-09-01,Parking Lot A
+robbery,8.534968,39.304316,high,assigned,2026-01-11,Kebele 01 Junction
+robbery,8.532401,39.285393,high,assigned,2025-10-24,Industrial Edge
+robbery,8.53084,39.279226,medium,investigating,2026-01-02,Pharmacy Street
+assault,8.551997,39.322981,high,under_review,2025-11-11,Nightlife District
+robbery,8.539635,39.256255,medium,investigating,2026-04-03,Kebele 01 Junction
+vehicle_theft,8.512148,39.323172,critical,pending,2025-11-03,Highway Junction
+burglary,8.582378,39.336916,low,closed,2026-03-04,Warehouse Zone
+vehicle_theft,8.504241,39.323687,high,closed,2025-10-01,Parking Lot A
+assault,8.546938,39.307701,high,assigned,2026-01-02,Kebele 05 Residential
+theft,8.552854,39.25,medium,assigned,2026-01-18,Merkato Area
+theft,8.536626,39.266738,medium,assigned,2025-10-25,Bus Terminal
+drug_related,8.570637,39.26716,medium,investigating,2025-10-17,School Zone
+burglary,8.567165,39.346311,medium,closed,2025-11-06,Kebele 07 Residential
+robbery,8.532678,39.28485,critical,assigned,2025-11-15,Pharmacy Street
+vehicle_theft,8.505572,39.328363,high,assigned,2026-01-18,Garage District
+vehicle_theft,8.516712,39.313275,high,closed,2025-11-15,Highway Junction
+assault,8.560773,39.324433,critical,closed,2025-11-20,University Gate
+theft,8.545587,39.26137,medium,investigating,2026-03-08,Merkato Area
+assault,8.551542,39.314089,high,investigating,2026-01-30,Main Road
+drug_related,8.554245,39.25,high,under_review,2025-09-29,West Side
+robbery,8.541015,39.279596,medium,under_review,2025-11-18,Taxi Stand
+burglary,8.56914,39.329188,medium,closed,2025-09-24,Kebele 07 Residential
+burglary,8.574229,39.341734,medium,registered,2026-04-01,Warehouse Zone
+drug_related,8.563129,39.271214,high,closed,2026-03-05,School Zone
+robbery,8.535244,39.291988,high,under_review,2025-11-06,Taxi Stand
+robbery,8.539152,39.294631,medium,pending,2025-11-29,Taxi Stand
+burglary,8.566329,39.318014,medium,registered,2025-12-28,Shop Block
+vehicle_theft,8.516636,39.289887,medium,closed,2025-09-09,Highway Junction
+drug_related,8.581415,39.25,high,investigating,2025-10-05,West Side
+assault,8.560897,39.291785,high,assigned,2026-04-01,University Gate
+theft,8.554219,39.277538,low,pending,2025-09-19,Merkato Area
+vehicle_theft,8.517751,39.305528,critical,pending,2025-12-04,Parking Lot A
+robbery,8.537716,39.298204,high,pending,2025-11-10,Industrial Edge
+burglary,8.582988,39.333471,medium,pending,2026-01-17,Construction Area
+theft,8.543521,39.289908,low,investigating,2025-10-05,Merkato Area
+drug_related,8.562902,39.287352,critical,closed,2026-01-06,Industrial Zone
+robbery,8.531811,39.283429,medium,assigned,2026-02-16,Taxi Stand
+robbery,8.537511,39.303425,critical,investigating,2025-12-31,Taxi Stand
+theft,8.544135,39.263758,high,assigned,2025-09-30,Bus Terminal
+drug_related,8.572555,39.254828,medium,under_review,2025-09-15,School Zone
+theft,8.554254,39.274893,medium,pending,2025-11-14,Commercial Street
+robbery,8.532313,39.284299,medium,under_review,2025-12-26,Kebele 01 Junction
+vehicle_theft,8.504238,39.329833,medium,closed,2025-11-27,Bus Depot
+robbery,8.517323,39.284362,high,assigned,2025-11-17,Pharmacy Street
+assault,8.560843,39.328544,critical,under_review,2026-03-22,Nightlife District
+vehicle_theft,8.51239,39.314825,high,closed,2025-09-22,Highway Junction
+theft,8.558297,39.2613,high,investigating,2025-11-22,Commercial Street
+theft,8.546365,39.290162,low,pending,2026-02-08,Bus Terminal
+theft,8.545164,39.256588,medium,pending,2025-09-07,Merkato Area
+robbery,8.528907,39.286871,medium,investigating,2026-03-19,Pharmacy Street
+robbery,8.538376,39.294038,critical,under_review,2025-12-13,Taxi Stand
+vehicle_theft,8.532666,39.336914,high,assigned,2025-10-16,Bus Depot
+drug_related,8.555388,39.278533,medium,investigating,2025-11-22,Industrial Zone
+vehicle_theft,8.518722,39.311786,medium,pending,2025-09-14,Bus Depot
+theft,8.53932,39.269437,medium,investigating,2025-11-28,Bus Terminal
+theft,8.544951,39.281116,medium,closed,2025-12-16,Merkato Area
+drug_related,8.565528,39.278573,critical,investigating,2026-04-08,Industrial Zone
+assault,8.56484,39.289084,high,under_review,2026-03-17,University Gate
+robbery,8.532233,39.280531,critical,investigating,2026-02-21,Industrial Edge
+burglary,8.579433,39.325016,medium,pending,2025-11-26,Shop Block
+drug_related,8.558349,39.259742,high,closed,2026-03-03,Checkpoint
+drug_related,8.551955,39.274929,medium,assigned,2025-12-05,Industrial Zone
+assault,8.553029,39.297494,medium,assigned,2025-11-22,Kebele 05 Residential
+theft,8.549669,39.278134,medium,investigating,2025-11-01,Bus Terminal
+theft,8.542707,39.279849,high,closed,2026-01-06,Commercial Street
+assault,8.555473,39.305246,critical,under_review,2025-11-04,Nightlife District
+burglary,8.572617,39.33364,medium,closed,2025-10-12,Construction Area
+drug_related,8.56399,39.258123,medium,closed,2025-11-26,Industrial Zone
+theft,8.562466,39.267122,low,investigating,2025-10-08,Merkato Area
+theft,8.537467,39.256559,low,assigned,2025-11-28,Kebele 03 Market
+robbery,8.533735,39.280184,medium,investigating,2025-12-06,Taxi Stand
+burglary,8.585043,39.323763,high,registered,2025-09-26,Shop Block
+robbery,8.535929,39.282788,medium,assigned,2025-11-03,Kebele 01 Junction
+assault,8.553428,39.307633,critical,investigating,2026-01-06,University Gate
+burglary,8.575099,39.320627,low,pending,2025-11-10,Kebele 07 Residential
+assault,8.561817,39.301136,high,assigned,2026-01-30,Nightlife District
+robbery,8.524824,39.291146,medium,investigating,2026-03-24,Kebele 01 Junction
+drug_related,8.563379,39.262481,medium,investigating,2026-03-24,School Zone
+theft,8.572815,39.267528,high,pending,2025-12-22,Commercial Street
+drug_related,8.578163,39.2697,high,assigned,2026-03-11,Industrial Zone
+drug_related,8.585575,39.265469,critical,closed,2026-02-01,School Zone
+assault,8.547755,39.319794,medium,investigating,2025-10-14,Main Road
+drug_related,8.558138,39.251443,critical,closed,2025-11-20,Industrial Zone
+robbery,8.529526,39.272257,high,assigned,2025-12-29,Kebele 01 Junction
+theft,8.548896,39.280763,medium,assigned,2025-09-19,Kebele 03 Market
+assault,8.55226,39.302144,high,investigating,2025-11-08,Main Road
+theft,8.56478,39.25,high,assigned,2025-11-17,Bus Terminal
+theft,8.536424,39.2758,medium,closed,2025-09-12,Kebele 03 Market
+drug_related,8.567371,39.264603,medium,investigating,2025-09-02,School Zone
+burglary,8.574504,39.327611,medium,closed,2025-12-02,Construction Area
+assault,8.547026,39.301969,high,closed,2026-03-02,University Gate
+burglary,8.577239,39.35,high,registered,2025-09-04,Kebele 07 Residential
+vehicle_theft,8.524123,39.323875,critical,pending,2026-01-03,Garage District
+robbery,8.532013,39.264595,medium,investigating,2025-10-27,Kebele 01 Junction
+vehicle_theft,8.519035,39.304653,critical,pending,2025-10-15,Bus Depot
+theft,8.546047,39.258874,high,assigned,2025-12-11,Merkato Area
+assault,8.550117,39.31926,medium,closed,2025-11-25,Kebele 05 Residential
+robbery,8.539131,39.286107,medium,investigating,2025-10-12,Taxi Stand
+vehicle_theft,8.532563,39.314045,high,closed,2025-09-03,Parking Lot A
+drug_related,8.571457,39.266811,high,investigating,2025-11-14,School Zone
+burglary,8.583605,39.35,low,registered,2026-03-18,Warehouse Zone
+theft,8.543812,39.264843,medium,investigating,2025-09-03,Merkato Area
+robbery,8.526463,39.305331,critical,assigned,2025-12-05,Taxi Stand
+vehicle_theft,8.512396,39.322515,medium,closed,2025-11-28,Bus Depot
+theft,8.533807,39.277219,high,closed,2025-10-22,Commercial Street
+assault,8.554877,39.294263,high,investigating,2026-02-08,Main Road
+theft,8.552095,39.293893,medium,investigating,2025-09-09,Kebele 03 Market
+drug_related,8.560706,39.263057,critical,under_review,2025-09-19,Industrial Zone
+burglary,8.578083,39.33388,medium,investigating,2025-12-06,Warehouse Zone
+burglary,8.584344,39.318795,medium,investigating,2025-09-29,Construction Area
+robbery,8.54267,39.274511,high,under_review,2026-01-26,Pharmacy Street
+burglary,8.57355,39.344043,high,pending,2026-01-15,Shop Block
+vehicle_theft,8.506962,39.31322,critical,investigating,2026-02-18,Bus Depot
+robbery,8.534583,39.273972,high,investigating,2025-11-15,Industrial Edge
+burglary,8.566887,39.35,medium,pending,2025-11-17,Warehouse Zone
+drug_related,8.564237,39.257568,high,under_review,2025-11-15,West Side
+robbery,8.53564,39.285412,high,assigned,2026-03-13,Pharmacy Street
+robbery,8.52493,39.300906,high,under_review,2025-12-23,Kebele 01 Junction
+robbery,8.535577,39.283567,medium,under_review,2025-12-22,Taxi Stand
+assault,8.559645,39.315808,high,investigating,2026-04-08,Nightlife District
+vehicle_theft,8.527356,39.328304,high,pending,2025-12-25,Parking Lot A
+robbery,8.533273,39.286399,critical,investigating,2026-01-08,Taxi Stand
+assault,8.557935,39.299557,critical,investigating,2025-11-12,Kebele 05 Residential
+theft,8.550525,39.265138,low,investigating,2026-02-26,Bus Terminal
+vehicle_theft,8.510685,39.322549,medium,investigating,2025-10-18,Garage District
+assault,8.565231,39.320466,high,assigned,2026-04-07,Main Road
+vehicle_theft,8.522047,39.321936,critical,assigned,2026-01-04,Bus Depot
+vehicle_theft,8.517169,39.35,high,closed,2025-10-13,Bus Depot
+burglary,8.576993,39.335965,medium,investigating,2025-11-11,Construction Area
+vehicle_theft,8.50902,39.320427,medium,investigating,2025-12-22,Parking Lot A
+robbery,8.532019,39.283415,medium,investigating,2025-10-13,Kebele 01 Junction
+assault,8.571791,39.312946,high,under_review,2026-02-21,Main Road
+drug_related,8.564773,39.25,high,closed,2025-11-04,West Side
+vehicle_theft,8.512642,39.307864,high,assigned,2025-12-13,Garage District
+burglary,8.559218,39.333511,low,investigating,2025-11-11,Shop Block
+burglary,8.592838,39.349013,medium,closed,2026-02-21,Construction Area
+vehicle_theft,8.522065,39.322957,high,pending,2025-09-03,Highway Junction
+vehicle_theft,8.516861,39.313227,critical,closed,2025-12-31,Garage District
+theft,8.542505,39.273962,low,pending,2026-01-02,Merkato Area
+robbery,8.522356,39.272233,critical,pending,2026-01-07,Kebele 01 Junction
+drug_related,8.566752,39.270783,critical,investigating,2025-09-06,Industrial Zone
+vehicle_theft,8.520867,39.323516,high,closed,2025-12-21,Garage District
+assault,8.561009,39.320253,high,assigned,2025-12-16,Nightlife District
+burglary,8.572554,39.347832,high,registered,2025-12-19,Shop Block
+vehicle_theft,8.527289,39.306943,high,closed,2025-12-01,Highway Junction
+theft,8.545454,39.250299,low,investigating,2025-11-23,Kebele 03 Market
+assault,8.566432,39.299799,medium,investigating,2025-11-07,Main Road
+assault,8.571504,39.270989,high,assigned,2025-10-17,Kebele 05 Residential
+drug_related,8.556315,39.2549,high,under_review,2025-12-25,Industrial Zone
+burglary,8.575516,39.341538,medium,pending,2025-11-26,Kebele 07 Residential
+vehicle_theft,8.514674,39.320911,medium,investigating,2025-10-31,Bus Depot
+vehicle_theft,8.512392,39.336138,high,investigating,2026-01-05,Garage District
+burglary,8.566912,39.329543,low,closed,2025-12-11,Shop Block
+vehicle_theft,8.526017,39.33885,high,investigating,2025-10-12,Highway Junction
+burglary,8.57439,39.341027,low,registered,2025-11-07,Warehouse Zone
+theft,8.551917,39.25,medium,pending,2025-11-09,Commercial Street
+theft,8.551325,39.267299,low,closed,2025-10-06,Merkato Area
+theft,8.550282,39.261236,medium,investigating,2025-12-01,Merkato Area
+assault,8.571746,39.314436,high,assigned,2025-12-01,Main Road
+theft,8.543807,39.266175,high,assigned,2025-12-22,Commercial Street
+burglary,8.585127,39.3446,medium,registered,2025-09-06,Kebele 07 Residential
+assault,8.559783,39.313638,high,closed,2025-10-18,Kebele 05 Residential
+burglary,8.574536,39.341484,high,pending,2025-09-12,Shop Block
+burglary,8.566346,39.333267,medium,pending,2025-10-15,Kebele 07 Residential
+burglary,8.579662,39.334978,high,pending,2026-01-06,Shop Block
+assault,8.553279,39.303317,high,investigating,2025-10-28,Kebele 05 Residential
+drug_related,8.584282,39.26271,high,assigned,2025-11-16,Checkpoint
+assault,8.562077,39.301991,high,closed,2025-11-05,Nightlife District
+burglary,8.577712,39.329703,high,registered,2025-09-26,Shop Block
+burglary,8.575621,39.331825,medium,registered,2025-11-05,Construction Area
+burglary,8.580984,39.342419,high,closed,2026-02-15,Construction Area
+robbery,8.529464,39.273473,medium,investigating,2026-02-24,Taxi Stand
+burglary,8.56871,39.335153,high,investigating,2026-02-07,Warehouse Zone
+assault,8.564555,39.299307,medium,closed,2025-11-02,Kebele 05 Residential
+assault,8.561384,39.321499,high,assigned,2025-12-07,Main Road
+theft,8.556573,39.25,low,pending,2026-01-18,Commercial Street
+drug_related,8.543349,39.25683,high,closed,2026-02-13,West Side
+vehicle_theft,8.512653,39.330741,high,investigating,2025-10-22,Bus Depot
+robbery,8.532623,39.292177,high,assigned,2025-12-12,Industrial Edge
+vehicle_theft,8.531942,39.313291,critical,closed,2025-09-19,Parking Lot A
+vehicle_theft,8.512818,39.327577,medium,pending,2025-12-24,Garage District
+theft,8.535853,39.252391,high,investigating,2025-11-05,Bus Terminal
+robbery,8.520224,39.295832,medium,investigating,2025-12-09,Kebele 01 Junction
+theft,8.562565,39.266021,low,assigned,2025-12-23,Merkato Area
+robbery,8.538989,39.280022,medium,pending,2025-12-16,Kebele 01 Junction
+theft,8.544274,39.265098,medium,closed,2025-10-24,Commercial Street
+theft,8.56188,39.253099,medium,pending,2025-12-09,Bus Terminal
+robbery,8.533992,39.280118,medium,under_review,2025-11-05,Kebele 01 Junction
+theft,8.559999,39.283286,medium,assigned,2026-01-16,Commercial Street
+theft,8.541743,39.257101,medium,closed,2025-12-01,Merkato Area
+theft,8.549997,39.25,medium,investigating,2026-02-16,Commercial Street
+robbery,8.542975,39.278978,critical,under_review,2025-11-29,Taxi Stand
+burglary,8.556461,39.347322,low,investigating,2025-10-19,Warehouse Zone
+theft,8.534184,39.280018,medium,assigned,2026-02-12,Commercial Street
+burglary,8.564041,39.341149,high,investigating,2026-02-05,Construction Area
+robbery,8.542064,39.278873,critical,assigned,2025-11-28,Kebele 01 Junction
+vehicle_theft,8.527786,39.311662,critical,pending,2025-11-22,Bus Depot
+drug_related,8.563995,39.264301,high,under_review,2025-09-16,Checkpoint
+vehicle_theft,8.521285,39.320814,high,investigating,2025-09-18,Garage District
+drug_related,8.563848,39.25,high,under_review,2026-01-08,School Zone
+theft,8.551911,39.263554,medium,pending,2025-11-04,Merkato Area
+vehicle_theft,8.528373,39.331605,medium,pending,2026-01-12,Bus Depot
+vehicle_theft,8.527059,39.316754,critical,closed,2026-01-09,Bus Depot
+drug_related,8.564619,39.279221,medium,closed,2026-01-21,Industrial Zone
+robbery,8.550569,39.286357,critical,under_review,2026-01-10,Industrial Edge
+theft,8.556659,39.259758,medium,assigned,2026-02-09,Merkato Area
+burglary,8.587455,39.347859,high,closed,2026-04-05,Shop Block
+vehicle_theft,8.528287,39.316609,critical,closed,2025-11-21,Bus Depot
+theft,8.542832,39.251544,medium,investigating,2025-09-27,Kebele 03 Market
+vehicle_theft,8.512997,39.325268,critical,closed,2026-01-27,Bus Depot
+assault,8.553989,39.328051,high,closed,2025-11-20,Main Road
+burglary,8.562476,39.35,medium,closed,2026-02-10,Construction Area
+robbery,8.533015,39.293339,critical,under_review,2025-12-02,Taxi Stand
+theft,8.556735,39.259892,high,pending,2026-01-22,Merkato Area
+vehicle_theft,8.518796,39.315456,high,closed,2025-12-18,Bus Depot
+robbery,8.53598,39.28653,critical,assigned,2025-11-14,Taxi Stand
+burglary,8.576072,39.326604,low,registered,2026-03-25,Shop Block
+drug_related,8.583766,39.270709,critical,assigned,2026-02-18,Industrial Zone
+burglary,8.559166,39.303308,medium,pending,2026-03-15,Construction Area
+drug_related,8.563107,39.260468,high,assigned,2025-12-23,Industrial Zone
+drug_related,8.568197,39.258173,critical,assigned,2026-03-03,Checkpoint
+theft,8.559065,39.267758,low,investigating,2025-12-12,Commercial Street
+burglary,8.580943,39.333284,low,investigating,2026-02-12,Warehouse Zone
+assault,8.555607,39.273056,medium,under_review,2026-01-13,Kebele 05 Residential
+theft,8.557842,39.291648,medium,pending,2026-02-01,Bus Terminal
+drug_related,8.561643,39.258137,high,assigned,2026-01-25,School Zone
+drug_related,8.582916,39.263739,medium,assigned,2025-10-29,Checkpoint
+burglary,8.587371,39.334916,low,pending,2025-10-10,Construction Area
+vehicle_theft,8.511314,39.322763,critical,investigating,2025-09-22,Garage District
+theft,8.547165,39.282906,high,investigating,2026-03-06,Commercial Street
+vehicle_theft,8.506301,39.330117,high,assigned,2025-12-02,Highway Junction
+burglary,8.575008,39.335455,medium,registered,2026-04-06,Construction Area
+drug_related,8.571362,39.25346,medium,investigating,2026-03-15,School Zone
+burglary,8.573992,39.321634,low,registered,2026-03-10,Kebele 07 Residential
+vehicle_theft,8.507591,39.316506,high,pending,2025-09-24,Highway Junction
+drug_related,8.564261,39.25,high,assigned,2025-09-04,Industrial Zone
+burglary,8.565371,39.321598,high,closed,2025-11-27,Warehouse Zone
+vehicle_theft,8.526859,39.312203,high,closed,2025-11-25,Garage District
+robbery,8.540076,39.273687,high,under_review,2025-11-25,Pharmacy Street
+theft,8.566622,39.276565,high,pending,2026-01-17,Kebele 03 Market
+drug_related,8.582105,39.25,high,assigned,2026-04-04,West Side
+burglary,8.571663,39.330007,medium,investigating,2025-12-19,Kebele 07 Residential
+drug_related,8.553619,39.255597,high,closed,2025-11-02,Industrial Zone
+theft,8.540165,39.252816,medium,assigned,2026-02-01,Bus Terminal
+robbery,8.535642,39.269183,medium,investigating,2025-12-14,Kebele 01 Junction
+burglary,8.576519,39.35,low,investigating,2025-12-06,Shop Block
+assault,8.553618,39.30269,high,under_review,2025-10-22,University Gate
+assault,8.541815,39.298269,high,closed,2025-12-29,University Gate
+assault,8.567596,39.328466,medium,investigating,2026-02-03,University Gate
+drug_related,8.571134,39.278519,critical,closed,2026-04-03,West Side
+burglary,8.580651,39.331537,medium,closed,2025-12-05,Warehouse Zone
+vehicle_theft,8.52097,39.312356,high,assigned,2026-03-07,Parking Lot A
+theft,8.561785,39.266354,low,closed,2025-12-02,Bus Terminal
+robbery,8.536402,39.303332,critical,under_review,2025-12-10,Industrial Edge
+theft,8.556697,39.27151,medium,investigating,2025-12-16,Commercial Street
+robbery,8.531691,39.303331,critical,investigating,2025-12-05,Industrial Edge
+theft,8.552257,39.292631,medium,investigating,2026-02-07,Merkato Area
+assault,8.553524,39.299636,critical,closed,2026-03-15,Main Road
+vehicle_theft,8.519228,39.307652,high,investigating,2025-11-06,Garage District
+theft,8.538296,39.262666,medium,investigating,2025-09-12,Commercial Street
+robbery,8.534274,39.294354,medium,investigating,2026-01-02,Pharmacy Street
+burglary,8.566646,39.334913,high,registered,2025-10-12,Warehouse Zone
+drug_related,8.557875,39.25,critical,investigating,2026-03-14,Industrial Zone
+burglary,8.580656,39.314738,medium,pending,2026-03-04,Warehouse Zone
+assault,8.556595,39.287544,high,assigned,2025-10-17,Nightlife District
+assault,8.554854,39.306823,high,under_review,2026-01-20,Main Road
+robbery,8.537906,39.276315,high,assigned,2025-10-22,Taxi Stand
+burglary,8.584718,39.326795,medium,pending,2025-11-28,Kebele 07 Residential
+vehicle_theft,8.516335,39.338899,high,closed,2025-11-06,Bus Depot
+drug_related,8.562902,39.264079,high,closed,2026-04-08,School Zone
+assault,8.558628,39.300132,high,closed,2025-12-13,Main Road
+drug_related,8.569452,39.25,high,closed,2026-04-04,Checkpoint
+burglary,8.576018,39.347803,high,registered,2026-03-17,Warehouse Zone
+theft,8.544598,39.270693,low,closed,2025-11-23,Commercial Street
+theft,8.550191,39.280969,low,assigned,2026-01-13,Kebele 03 Market
+robbery,8.538179,39.309576,high,under_review,2026-02-28,Taxi Stand
+vehicle_theft,8.536889,39.314108,high,closed,2026-01-01,Highway Junction
+assault,8.566489,39.296738,high,closed,2026-01-14,Main Road
+robbery,8.546632,39.291264,high,investigating,2025-10-29,Kebele 01 Junction
+theft,8.547315,39.273927,high,assigned,2026-01-12,Merkato Area
+assault,8.555073,39.305585,high,assigned,2026-04-04,Kebele 05 Residential
+drug_related,8.569715,39.253993,high,investigating,2025-11-18,Industrial Zone
+burglary,8.58482,39.34647,medium,closed,2025-11-26,Construction Area
+assault,8.564945,39.303952,critical,closed,2026-01-07,Main Road
+assault,8.564703,39.304494,medium,assigned,2025-11-07,Kebele 05 Residential
+robbery,8.540655,39.279439,high,pending,2026-02-10,Taxi Stand
+assault,8.547529,39.304458,medium,investigating,2026-03-21,University Gate
+robbery,8.543913,39.270047,critical,investigating,2025-12-14,Pharmacy Street
+robbery,8.532509,39.284351,medium,investigating,2025-10-20,Industrial Edge
+theft,8.552659,39.275735,high,investigating,2025-10-04,Commercial Street
+burglary,8.584334,39.336233,low,pending,2026-03-10,Construction Area
+drug_related,8.566555,39.25,medium,assigned,2026-02-23,Checkpoint
+theft,8.552858,39.270991,low,pending,2025-09-07,Bus Terminal
+theft,8.547548,39.275197,medium,investigating,2026-01-21,Commercial Street
+burglary,8.568833,39.327542,medium,closed,2026-02-24,Warehouse Zone
+burglary,8.573474,39.32892,medium,pending,2025-10-08,Kebele 07 Residential
+theft,8.541834,39.262304,medium,assigned,2026-01-16,Merkato Area
+vehicle_theft,8.50496,39.331112,high,investigating,2025-09-05,Parking Lot A
+drug_related,8.563312,39.252722,medium,closed,2026-02-08,Checkpoint
+assault,8.565784,39.310219,high,investigating,2026-01-16,University Gate
+assault,8.567674,39.306617,high,assigned,2026-02-02,University Gate
+drug_related,8.566696,39.261018,high,under_review,2025-11-02,Checkpoint
+robbery,8.533279,39.288654,high,investigating,2026-04-03,Pharmacy Street
+robbery,8.53417,39.295284,high,pending,2026-01-08,Kebele 01 Junction
+theft,8.537062,39.290489,medium,closed,2026-01-17,Bus Terminal
+robbery,8.53126,39.280139,medium,assigned,2025-12-07,Industrial Edge
+theft,8.551555,39.26771,medium,assigned,2026-01-11,Commercial Street
+robbery,8.532478,39.290057,medium,assigned,2025-11-28,Kebele 01 Junction
+robbery,8.535634,39.293235,high,pending,2026-02-18,Taxi Stand
+burglary,8.56775,39.327129,low,registered,2025-10-03,Construction Area
+theft,8.556125,39.257371,high,assigned,2026-02-20,Commercial Street
+theft,8.543435,39.266742,high,pending,2025-09-14,Kebele 03 Market
+burglary,8.581774,39.342867,medium,investigating,2026-03-30,Kebele 07 Residential
+drug_related,8.560805,39.25,high,assigned,2026-01-14,School Zone
+theft,8.542454,39.269478,high,investigating,2025-10-14,Kebele 03 Market
+drug_related,8.566421,39.253014,medium,under_review,2025-12-19,School Zone
+drug_related,8.55249,39.253543,high,investigating,2025-10-21,Industrial Zone
+theft,8.553206,39.268213,medium,pending,2026-01-02,Bus Terminal
+assault,8.551703,39.306369,high,investigating,2026-02-22,Kebele 05 Residential
+theft,8.540503,39.280019,medium,assigned,2026-01-21,Merkato Area
+drug_related,8.556019,39.25,high,assigned,2025-11-05,Checkpoint
+burglary,8.588333,39.334496,medium,investigating,2025-11-22,Kebele 07 Residential
+drug_related,8.57379,39.25,medium,under_review,2025-10-17,Industrial Zone
+robbery,8.525027,39.2916,high,assigned,2026-02-13,Industrial Edge
+drug_related,8.572252,39.251984,medium,closed,2025-12-28,West Side
+theft,8.540274,39.267785,medium,assigned,2025-12-19,Kebele 03 Market
+drug_related,8.578395,39.25,high,under_review,2025-12-03,School Zone
+robbery,8.534582,39.300197,high,under_review,2025-12-25,Pharmacy Street
+robbery,8.538441,39.291054,medium,under_review,2026-02-20,Pharmacy Street
+drug_related,8.560176,39.265391,high,assigned,2025-11-21,School Zone
+theft,8.552531,39.277066,medium,closed,2025-12-31,Merkato Area
+burglary,8.566866,39.326921,high,closed,2025-11-02,Warehouse Zone
+burglary,8.569079,39.347831,high,investigating,2025-11-18,Warehouse Zone
+assault,8.567992,39.305513,critical,under_review,2026-01-25,Nightlife District
+vehicle_theft,8.512828,39.339478,medium,pending,2025-09-02,Parking Lot A
+assault,8.572206,39.294789,critical,assigned,2026-04-06,University Gate
+theft,8.541141,39.272244,medium,investigating,2025-11-24,Bus Terminal
+vehicle_theft,8.516392,39.321855,high,investigating,2025-11-09,Garage District
+burglary,8.570559,39.332577,medium,closed,2025-11-23,Warehouse Zone
+robbery,8.536592,39.264223,medium,pending,2026-01-03,Industrial Edge
+robbery,8.528156,39.282641,high,assigned,2025-11-28,Pharmacy Street
+vehicle_theft,8.516151,39.323121,high,pending,2026-02-24,Parking Lot A
+vehicle_theft,8.506278,39.318962,critical,pending,2025-09-15,Highway Junction
+assault,8.537521,39.291464,high,under_review,2026-04-06,Kebele 05 Residential
+assault,8.568552,39.321653,high,under_review,2026-02-22,Main Road
+vehicle_theft,8.507702,39.334761,medium,closed,2025-10-29,Bus Depot
+vehicle_theft,8.513079,39.344675,high,assigned,2025-09-10,Parking Lot A
+burglary,8.588574,39.321725,low,closed,2026-03-14,Warehouse Zone
+robbery,8.52416,39.294005,medium,assigned,2025-12-02,Industrial Edge
+robbery,8.53845,39.263711,high,under_review,2026-02-16,Taxi Stand
+assault,8.562259,39.312449,high,under_review,2025-11-18,Kebele 05 Residential
+drug_related,8.548011,39.258686,high,under_review,2026-01-14,Industrial Zone
+assault,8.55918,39.300668,critical,assigned,2026-01-02,Kebele 05 Residential
+assault,8.55349,39.300123,high,assigned,2026-01-04,Nightlife District
+vehicle_theft,8.515673,39.321949,medium,assigned,2025-10-24,Bus Depot
+vehicle_theft,8.526795,39.328774,high,closed,2026-01-06,Garage District
+assault,8.546958,39.294487,high,assigned,2025-10-15,Kebele 05 Residential
+theft,8.539484,39.25,high,pending,2026-02-15,Bus Terminal
+assault,8.557445,39.295483,high,under_review,2025-10-26,Main Road
+drug_related,8.573725,39.25606,critical,under_review,2025-09-30,West Side
+vehicle_theft,8.504783,39.319912,medium,closed,2025-12-25,Garage District
+drug_related,8.559039,39.262584,critical,closed,2025-12-27,Industrial Zone
+drug_related,8.545472,39.264869,high,closed,2025-10-02,West Side
+vehicle_theft,8.516142,39.32321,critical,assigned,2025-11-17,Garage District
+theft,8.540711,39.302654,medium,closed,2026-01-19,Merkato Area
+assault,8.55334,39.271774,critical,closed,2026-03-26,Kebele 05 Residential
+vehicle_theft,8.508707,39.315351,high,pending,2026-01-05,Bus Depot
+vehicle_theft,8.505427,39.318263,high,pending,2025-09-07,Bus Depot
+drug_related,8.55489,39.260572,critical,under_review,2025-12-05,School Zone
+burglary,8.576603,39.33648,medium,pending,2025-11-27,Shop Block
+assault,8.555353,39.303001,high,closed,2025-10-28,Kebele 05 Residential
+burglary,8.585809,39.35,medium,closed,2025-11-14,Construction Area
+robbery,8.51651,39.298946,high,assigned,2026-01-17,Taxi Stand
+vehicle_theft,8.525388,39.310661,high,assigned,2026-03-07,Garage District
+robbery,8.525091,39.284686,medium,assigned,2026-04-01,Pharmacy Street
+assault,8.567979,39.318603,critical,under_review,2026-03-28,Nightlife District
+drug_related,8.556154,39.26716,high,investigating,2026-02-01,Industrial Zone
+drug_related,8.567708,39.275635,medium,assigned,2025-09-20,Checkpoint
+assault,8.55758,39.309211,high,assigned,2026-02-20,University Gate
+vehicle_theft,8.509607,39.322442,high,pending,2026-03-05,Bus Depot
+robbery,8.540718,39.287788,medium,investigating,2026-04-04,Industrial Edge
+vehicle_theft,8.519011,39.313411,high,closed,2026-03-08,Highway Junction
+vehicle_theft,8.521084,39.308724,high,pending,2025-10-02,Parking Lot A
+robbery,8.529408,39.297532,high,pending,2026-01-28,Pharmacy Street
+theft,8.523869,39.264293,medium,assigned,2025-12-31,Merkato Area
+robbery,8.541699,39.283477,high,pending,2026-01-28,Kebele 01 Junction
+vehicle_theft,8.514364,39.305861,high,pending,2025-12-16,Garage District
+theft,8.560069,39.265753,medium,assigned,2026-01-04,Kebele 03 Market
+drug_related,8.550676,39.269233,critical,assigned,2026-01-31,Industrial Zone
+assault,8.557563,39.307766,high,closed,2025-12-23,Nightlife District
+robbery,8.527591,39.277015,medium,assigned,2025-12-20,Industrial Edge
+burglary,8.565291,39.337612,low,pending,2025-10-17,Shop Block
+robbery,8.532935,39.295494,critical,under_review,2026-04-07,Pharmacy Street
+assault,8.545976,39.273341,medium,assigned,2025-11-15,Main Road
+theft,8.551804,39.262701,medium,investigating,2025-09-02,Kebele 03 Market
+robbery,8.537367,39.293136,high,investigating,2025-11-18,Industrial Edge
+assault,8.552774,39.287022,critical,under_review,2026-02-23,Kebele 05 Residential
+drug_related,8.568624,39.2954,medium,closed,2025-10-27,Industrial Zone
+robbery,8.532433,39.274303,medium,pending,2026-03-22,Taxi Stand
+theft,8.543304,39.252281,medium,closed,2026-01-27,Kebele 03 Market
+drug_related,8.563196,39.267092,critical,under_review,2025-09-16,Industrial Zone
+assault,8.56348,39.306607,medium,closed,2025-11-25,University Gate
+theft,8.549302,39.266355,high,closed,2025-12-22,Commercial Street
+theft,8.551131,39.273967,medium,closed,2025-09-01,Merkato Area
+burglary,8.572169,39.328093,medium,investigating,2025-12-07,Construction Area
+theft,8.55013,39.284191,medium,closed,2026-02-23,Kebele 03 Market
+vehicle_theft,8.52113,39.314302,high,assigned,2025-10-26,Garage District
+assault,8.556458,39.303773,high,assigned,2026-02-22,Nightlife District
+vehicle_theft,8.515843,39.334026,critical,closed,2026-02-07,Bus Depot
+theft,8.533707,39.2824,low,closed,2025-11-23,Merkato Area
+vehicle_theft,8.50822,39.306779,critical,pending,2025-10-29,Garage District
+drug_related,8.574169,39.259421,medium,under_review,2026-01-24,Industrial Zone
+assault,8.547591,39.304835,high,closed,2025-12-24,Kebele 05 Residential
+drug_related,8.572402,39.26105,high,closed,2025-12-09,School Zone
+burglary,8.574943,39.327494,high,closed,2025-11-19,Kebele 07 Residential
+drug_related,8.555675,39.280174,high,closed,2026-03-09,West Side
+theft,8.544759,39.28316,medium,closed,2025-09-09,Merkato Area
+burglary,8.569571,39.349921,medium,investigating,2026-03-13,Shop Block
+robbery,8.544986,39.294975,high,under_review,2026-01-12,Taxi Stand
+assault,8.560635,39.295017,medium,under_review,2026-03-02,University Gate
+assault,8.544504,39.302728,high,assigned,2026-03-05,Main Road
+drug_related,8.550244,39.253422,critical,assigned,2025-11-20,Checkpoint
+robbery,8.533652,39.307553,high,assigned,2026-03-27,Taxi Stand
+theft,8.549917,39.264751,high,closed,2026-02-23,Kebele 03 Market
+assault,8.55141,39.310468,critical,assigned,2025-11-08,Main Road
+assault,8.568996,39.303318,high,assigned,2025-12-10,Main Road
+burglary,8.562765,39.333764,high,registered,2025-11-14,Kebele 07 Residential
+drug_related,8.560604,39.25,medium,under_review,2026-02-05,Industrial Zone
+assault,8.559846,39.29553,high,investigating,2025-11-01,Main Road
+vehicle_theft,8.509042,39.314491,critical,closed,2025-10-19,Highway Junction
+burglary,8.569444,39.345113,medium,registered,2025-09-09,Warehouse Zone
+drug_related,8.574871,39.270433,critical,closed,2026-02-11,School Zone
+burglary,8.56474,39.331541,low,closed,2026-02-01,Warehouse Zone
+drug_related,8.559001,39.254555,high,closed,2026-03-05,School Zone
+theft,8.533085,39.260047,medium,assigned,2026-03-09,Kebele 03 Market
+theft,8.552027,39.272079,medium,closed,2025-09-07,Merkato Area
+robbery,8.530239,39.272341,high,assigned,2025-11-02,Pharmacy Street
+assault,8.565591,39.2977,medium,assigned,2025-10-26,Nightlife District
+assault,8.563228,39.298869,high,assigned,2025-11-27,Kebele 05 Residential
+robbery,8.531585,39.287093,medium,under_review,2025-12-26,Pharmacy Street
+vehicle_theft,8.5067,39.314237,critical,closed,2025-11-28,Highway Junction
+robbery,8.542251,39.303736,high,pending,2025-12-14,Pharmacy Street
+assault,8.548743,39.320675,critical,closed,2026-01-09,Kebele 05 Residential
+vehicle_theft,8.504831,39.30532,critical,investigating,2025-09-04,Parking Lot A
+assault,8.541471,39.301144,high,closed,2026-02-13,Kebele 05 Residential
+assault,8.569917,39.312789,critical,assigned,2026-02-17,University Gate
+robbery,8.53297,39.27457,critical,under_review,2026-01-21,Pharmacy Street
+assault,8.550181,39.317941,critical,under_review,2025-10-24,University Gate
+assault,8.562495,39.297817,medium,investigating,2025-11-19,Main Road
+drug_related,8.568518,39.25,medium,under_review,2026-02-20,Industrial Zone
+theft,8.552978,39.253419,low,pending,2025-09-27,Commercial Street
+assault,8.55949,39.280617,medium,investigating,2026-04-04,University Gate
+drug_related,8.562736,39.264304,critical,investigating,2026-02-10,West Side
+theft,8.53251,39.270601,medium,pending,2026-03-04,Kebele 03 Market
+theft,8.551833,39.286008,high,investigating,2025-12-24,Bus Terminal
+assault,8.546444,39.307946,medium,assigned,2025-12-25,University Gate
+drug_related,8.560676,39.2551,high,under_review,2025-11-01,West Side
+burglary,8.566129,39.35,high,registered,2026-01-28,Warehouse Zone
+assault,8.560774,39.308211,high,under_review,2025-12-19,Nightlife District
+vehicle_theft,8.514121,39.307609,high,assigned,2025-10-18,Garage District
+robbery,8.538775,39.281984,high,investigating,2025-12-24,Industrial Edge
+theft,8.535601,39.267073,high,assigned,2025-11-26,Kebele 03 Market
+burglary,8.565426,39.327074,medium,registered,2026-02-27,Construction Area
+burglary,8.567812,39.35,high,registered,2025-10-11,Construction Area
+burglary,8.582761,39.332247,low,registered,2025-12-25,Kebele 07 Residential
+theft,8.554878,39.253873,low,pending,2025-10-08,Merkato Area
+vehicle_theft,8.519017,39.326659,high,investigating,2026-02-28,Bus Depot
+drug_related,8.570719,39.250448,high,under_review,2025-11-30,Checkpoint
+drug_related,8.55671,39.263606,critical,under_review,2025-11-08,Industrial Zone
+theft,8.555966,39.270846,low,pending,2025-10-13,Commercial Street
+theft,8.547934,39.277078,medium,closed,2025-10-27,Bus Terminal
+vehicle_theft,8.512544,39.345832,high,closed,2025-10-23,Highway Junction
+theft,8.552421,39.2833,medium,assigned,2026-01-15,Commercial Street
+vehicle_theft,8.526051,39.324288,critical,closed,2025-09-04,Highway Junction
+vehicle_theft,8.5,39.318713,medium,investigating,2025-11-26,Highway Junction
+vehicle_theft,8.52396,39.32792,medium,investigating,2026-02-26,Highway Junction
+vehicle_theft,8.520725,39.328553,high,closed,2025-12-23,Parking Lot A
+vehicle_theft,8.50246,39.316338,critical,pending,2026-01-08,Bus Depot
+robbery,8.534107,39.283191,high,under_review,2026-03-22,Pharmacy Street
+assault,8.549671,39.292709,critical,assigned,2026-02-26,University Gate
+robbery,8.533611,39.284014,critical,investigating,2026-03-20,Taxi Stand
+assault,8.557524,39.317752,high,assigned,2025-11-13,Nightlife District
+theft,8.543498,39.268915,low,investigating,2025-09-07,Merkato Area
+drug_related,8.569147,39.25,high,investigating,2025-09-07,Industrial Zone
+robbery,8.540813,39.286732,high,under_review,2026-03-03,Taxi Stand
+robbery,8.522191,39.278605,high,assigned,2026-01-12,Pharmacy Street
+vehicle_theft,8.520972,39.32095,medium,assigned,2025-10-30,Garage District
+drug_related,8.560222,39.277804,critical,under_review,2026-03-16,School Zone
+robbery,8.540368,39.283411,high,under_review,2025-11-05,Industrial Edge
+vehicle_theft,8.522768,39.333986,medium,closed,2025-11-23,Bus Depot
+burglary,8.580931,39.340899,medium,investigating,2025-11-16,Warehouse Zone
+vehicle_theft,8.5,39.328145,critical,pending,2025-11-26,Parking Lot A
+robbery,8.520468,39.272823,high,pending,2026-02-25,Pharmacy Street
+burglary,8.575943,39.341002,medium,pending,2026-01-01,Shop Block
+vehicle_theft,8.524923,39.31104,medium,closed,2026-02-24,Highway Junction
+drug_related,8.552218,39.258176,high,closed,2025-10-23,Checkpoint
+assault,8.571888,39.298549,high,investigating,2026-03-27,University Gate
+drug_related,8.559171,39.271082,high,closed,2025-11-30,Industrial Zone
+drug_related,8.567759,39.265119,high,under_review,2026-03-24,West Side
+assault,8.562229,39.313948,high,investigating,2026-03-05,Nightlife District
+drug_related,8.553438,39.26519,critical,investigating,2025-12-06,Industrial Zone
+robbery,8.544222,39.268866,high,assigned,2025-12-11,Pharmacy Street
+drug_related,8.56754,39.253259,high,closed,2026-03-23,School Zone
+vehicle_theft,8.518678,39.329115,critical,assigned,2025-12-23,Garage District
+theft,8.535667,39.293624,medium,closed,2025-10-13,Kebele 03 Market
+burglary,8.567527,39.331811,low,investigating,2026-02-14,Shop Block
+robbery,8.546738,39.286909,medium,pending,2025-11-15,Pharmacy Street
+drug_related,8.57027,39.276946,high,under_review,2026-02-21,Industrial Zone
+vehicle_theft,8.511107,39.330169,high,investigating,2026-02-06,Bus Depot
+drug_related,8.56671,39.258088,medium,under_review,2025-10-13,Checkpoint
+burglary,8.57617,39.333129,high,closed,2026-02-12,Construction Area
+drug_related,8.562058,39.259678,high,under_review,2026-03-15,West Side
+drug_related,8.567533,39.25,high,investigating,2026-04-02,West Side
+burglary,8.591324,39.318158,high,investigating,2025-10-12,Construction Area
+drug_related,8.567669,39.272836,critical,investigating,2026-03-05,Industrial Zone
+robbery,8.535552,39.263631,medium,under_review,2026-03-29,Kebele 01 Junction
+robbery,8.532509,39.265776,critical,assigned,2026-02-14,Kebele 01 Junction
+robbery,8.535186,39.271282,high,assigned,2026-02-08,Kebele 01 Junction
+drug_related,8.569703,39.27179,critical,under_review,2025-09-30,School Zone
+assault,8.569992,39.287414,medium,investigating,2025-10-25,University Gate
+drug_related,8.557558,39.265374,critical,investigating,2026-02-21,Industrial Zone
+burglary,8.576719,39.335583,medium,closed,2025-09-24,Shop Block
+vehicle_theft,8.520331,39.323448,medium,investigating,2025-09-30,Parking Lot A
+drug_related,8.56395,39.25,medium,closed,2025-12-29,West Side
+robbery,8.530207,39.287527,medium,assigned,2025-10-12,Pharmacy Street
+assault,8.553823,39.309374,high,investigating,2026-02-23,Kebele 05 Residential
+theft,8.556807,39.281036,medium,investigating,2025-10-25,Kebele 03 Market
+assault,8.559721,39.311665,medium,under_review,2026-03-02,University Gate
+burglary,8.569941,39.349162,low,pending,2025-09-29,Shop Block
+drug_related,8.561735,39.25,medium,assigned,2026-02-13,Industrial Zone
+theft,8.550629,39.261396,low,assigned,2025-09-09,Commercial Street
+robbery,8.539072,39.302547,high,assigned,2026-01-23,Pharmacy Street
+theft,8.536944,39.271368,medium,investigating,2026-02-03,Merkato Area
+vehicle_theft,8.515527,39.337962,critical,closed,2026-01-15,Highway Junction
+assault,8.552137,39.293123,high,under_review,2026-03-13,University Gate
+assault,8.556426,39.304212,high,under_review,2025-10-22,Nightlife District
+robbery,8.537657,39.281171,medium,investigating,2026-02-02,Kebele 01 Junction
+robbery,8.542268,39.294165,medium,investigating,2026-02-20,Kebele 01 Junction
+burglary,8.564617,39.32635,low,closed,2026-02-11,Shop Block
+burglary,8.574871,39.35,medium,closed,2025-09-11,Shop Block
+assault,8.548334,39.321048,high,closed,2025-11-06,Kebele 05 Residential
+theft,8.553699,39.281308,low,closed,2026-02-06,Bus Terminal
+robbery,8.533116,39.294814,high,pending,2025-10-29,Taxi Stand
+robbery,8.539817,39.28038,high,pending,2025-11-10,Industrial Edge
+burglary,8.564181,39.343063,medium,closed,2025-09-21,Warehouse Zone
+drug_related,8.560739,39.25,high,investigating,2025-09-07,West Side
+vehicle_theft,8.526012,39.336846,medium,assigned,2026-01-22,Garage District
+theft,8.541468,39.266479,medium,assigned,2026-01-25,Kebele 03 Market
+robbery,8.539158,39.293792,critical,pending,2026-02-14,Industrial Edge
+drug_related,8.568634,39.276119,medium,investigating,2025-11-21,School Zone
+burglary,8.578817,39.345759,high,investigating,2025-10-17,Construction Area
+theft,8.547688,39.266075,medium,pending,2025-10-10,Kebele 03 Market
+robbery,8.537138,39.283877,medium,assigned,2025-10-13,Industrial Edge
+robbery,8.536798,39.273777,medium,investigating,2026-02-21,Pharmacy Street
+vehicle_theft,8.516283,39.318619,medium,assigned,2026-02-06,Garage District
+vehicle_theft,8.506751,39.329477,high,closed,2025-12-04,Garage District
+assault,8.557748,39.291391,medium,assigned,2026-03-15,Nightlife District
+assault,8.552504,39.296365,high,closed,2025-12-09,University Gate
+vehicle_theft,8.519882,39.306146,critical,investigating,2025-10-19,Garage District
+theft,8.546436,39.291037,medium,pending,2025-11-20,Commercial Street
+theft,8.551345,39.275548,low,investigating,2025-10-21,Bus Terminal
+vehicle_theft,8.530064,39.308161,high,assigned,2025-09-26,Bus Depot
+burglary,8.579806,39.35,high,pending,2025-09-18,Shop Block
+drug_related,8.573848,39.250427,medium,assigned,2025-12-02,West Side
+vehicle_theft,8.507734,39.321617,high,assigned,2026-02-13,Parking Lot A
+vehicle_theft,8.519978,39.311167,critical,closed,2026-01-07,Garage District
+burglary,8.566011,39.33491,low,investigating,2025-11-05,Shop Block
+robbery,8.534004,39.28418,critical,assigned,2026-03-31,Kebele 01 Junction
+burglary,8.564687,39.3389,low,closed,2025-11-05,Construction Area
+robbery,8.540694,39.292301,high,investigating,2025-11-12,Industrial Edge
+robbery,8.52677,39.307316,critical,pending,2026-01-13,Pharmacy Street
+theft,8.55261,39.252726,high,closed,2025-12-09,Commercial Street
+theft,8.551618,39.26783,low,investigating,2025-10-04,Commercial Street
+burglary,8.573691,39.330446,medium,registered,2026-03-08,Construction Area
+burglary,8.578287,39.33638,medium,investigating,2025-11-29,Kebele 07 Residential
+assault,8.561191,39.32266,high,closed,2025-10-12,Nightlife District
+theft,8.549795,39.255358,medium,closed,2025-09-25,Kebele 03 Market
+drug_related,8.559644,39.255998,medium,assigned,2026-04-01,School Zone
+burglary,8.573382,39.335864,medium,investigating,2025-11-09,Shop Block
+burglary,8.57655,39.337293,medium,registered,2025-09-08,Construction Area
+assault,8.557634,39.30656,high,investigating,2025-11-20,Main Road
+theft,8.558699,39.254846,medium,pending,2026-01-09,Merkato Area
+assault,8.561847,39.310513,high,assigned,2026-03-05,Nightlife District
+drug_related,8.574048,39.254315,critical,closed,2025-12-22,West Side
+assault,8.563696,39.309882,medium,closed,2025-10-29,Main Road
+assault,8.55501,39.302842,critical,closed,2025-12-17,Nightlife District
+vehicle_theft,8.50795,39.330148,high,assigned,2025-10-26,Garage District
+vehicle_theft,8.514464,39.339789,high,assigned,2026-02-18,Bus Depot
+burglary,8.579853,39.323512,low,registered,2025-09-03,Warehouse Zone
+burglary,8.570889,39.328723,low,closed,2026-03-22,Shop Block
+drug_related,8.569531,39.261775,high,assigned,2025-11-28,School Zone
+theft,8.536692,39.276537,high,investigating,2025-10-17,Commercial Street
+burglary,8.564646,39.335469,high,pending,2026-02-19,Shop Block
+theft,8.543143,39.274455,high,pending,2025-12-28,Kebele 03 Market
+vehicle_theft,8.532123,39.327343,critical,pending,2025-11-30,Highway Junction
+vehicle_theft,8.501157,39.329097,medium,investigating,2025-11-08,Bus Depot
+assault,8.55611,39.302374,high,assigned,2026-03-31,Nightlife District
+robbery,8.540915,39.271739,medium,assigned,2026-03-24,Taxi Stand
+vehicle_theft,8.529062,39.336306,medium,investigating,2026-02-02,Highway Junction
+theft,8.547231,39.250358,low,assigned,2025-09-14,Merkato Area
+drug_related,8.564749,39.25,high,closed,2026-03-06,Checkpoint
+assault,8.565561,39.28576,high,assigned,2026-03-25,Main Road
+assault,8.546586,39.30786,critical,closed,2025-11-25,Nightlife District
+assault,8.547859,39.295912,high,closed,2025-12-13,Kebele 05 Residential
+theft,8.530525,39.290578,medium,pending,2026-02-18,Kebele 03 Market
+assault,8.551409,39.301419,high,closed,2026-01-18,University Gate
+robbery,8.535901,39.285847,critical,assigned,2026-03-09,Industrial Edge
+robbery,8.536347,39.274277,high,investigating,2026-03-30,Pharmacy Street
+vehicle_theft,8.517019,39.337608,medium,investigating,2026-01-08,Parking Lot A
+burglary,8.560664,39.328356,high,registered,2025-12-10,Warehouse Zone
+burglary,8.55932,39.332845,medium,pending,2025-12-26,Kebele 07 Residential
+robbery,8.532297,39.289981,high,assigned,2026-01-25,Taxi Stand
+theft,8.551588,39.284933,high,investigating,2025-11-13,Merkato Area
+assault,8.556194,39.291091,high,investigating,2026-04-05,University Gate
+drug_related,8.559626,39.263984,high,investigating,2026-03-10,West Side
+robbery,8.530173,39.299909,critical,investigating,2026-01-02,Pharmacy Street
+drug_related,8.570055,39.260155,high,under_review,2026-01-22,Checkpoint
+burglary,8.561693,39.346106,high,closed,2026-02-02,Shop Block
+assault,8.563522,39.29572,high,closed,2026-02-24,Main Road
+assault,8.555574,39.316237,critical,under_review,2025-10-26,Main Road
+assault,8.561386,39.308456,high,under_review,2026-02-11,Kebele 05 Residential
+burglary,8.584543,39.333349,medium,registered,2025-10-27,Shop Block
+drug_related,8.565997,39.278681,medium,under_review,2025-11-23,Industrial Zone
+drug_related,8.566716,39.25,high,under_review,2026-01-21,School Zone
+burglary,8.581805,39.342991,medium,pending,2025-09-29,Kebele 07 Residential
+burglary,8.57429,39.322156,medium,pending,2025-10-16,Warehouse Zone
+drug_related,8.56711,39.266506,high,assigned,2025-12-01,West Side
+assault,8.563825,39.289068,critical,assigned,2026-03-15,Nightlife District
+robbery,8.529924,39.273644,medium,under_review,2025-11-07,Kebele 01 Junction
+drug_related,8.56764,39.266921,high,investigating,2025-11-10,West Side
+drug_related,8.568087,39.251599,medium,investigating,2026-03-07,Checkpoint
+burglary,8.572983,39.342579,high,pending,2025-11-04,Kebele 07 Residential
+robbery,8.524654,39.286189,high,pending,2026-01-28,Pharmacy Street
+theft,8.543903,39.272574,high,closed,2025-09-07,Commercial Street
+burglary,8.561935,39.336438,low,registered,2025-10-12,Construction Area
+robbery,8.534238,39.283284,medium,under_review,2025-12-30,Kebele 01 Junction
+theft,8.55712,39.270017,low,closed,2025-10-02,Bus Terminal
+robbery,8.531199,39.27797,medium,assigned,2025-11-14,Kebele 01 Junction
+vehicle_theft,8.532432,39.326499,medium,investigating,2025-10-12,Parking Lot A
+drug_related,8.563045,39.269816,high,assigned,2025-12-03,Industrial Zone
+burglary,8.581442,39.334422,medium,investigating,2025-11-15,Warehouse Zone
+burglary,8.563415,39.320478,low,registered,2026-01-11,Warehouse Zone
+burglary,8.563244,39.333552,medium,investigating,2025-11-25,Warehouse Zone
+burglary,8.572039,39.330149,low,closed,2025-11-21,Warehouse Zone
+theft,8.532777,39.25,high,investigating,2025-11-27,Merkato Area
+drug_related,8.568234,39.251532,high,assigned,2026-01-27,Industrial Zone
+theft,8.544467,39.287613,low,pending,2025-09-21,Commercial Street
+robbery,8.553803,39.283663,high,investigating,2026-01-25,Kebele 01 Junction
+drug_related,8.570851,39.261474,high,closed,2026-02-13,Checkpoint
+drug_related,8.560392,39.261906,medium,assigned,2025-11-28,Checkpoint
+drug_related,8.567431,39.26827,high,closed,2026-03-08,West Side
+robbery,8.541583,39.303846,high,pending,2025-10-11,Kebele 01 Junction
+assault,8.575451,39.306155,critical,closed,2026-03-04,Nightlife District
+robbery,8.535969,39.282334,high,investigating,2025-11-16,Taxi Stand
+robbery,8.52572,39.281771,critical,investigating,2026-03-24,Pharmacy Street
+vehicle_theft,8.512053,39.333115,high,closed,2026-02-07,Garage District
+vehicle_theft,8.517699,39.306498,critical,pending,2025-09-20,Garage District
+burglary,8.575251,39.322397,high,pending,2026-01-01,Warehouse Zone
+drug_related,8.56864,39.25,high,under_review,2025-12-21,School Zone
+robbery,8.537352,39.264367,critical,investigating,2025-12-03,Kebele 01 Junction
+drug_related,8.578387,39.25,high,under_review,2025-12-15,Checkpoint
+theft,8.538455,39.267638,medium,pending,2025-11-20,Merkato Area
+drug_related,8.559279,39.26646,high,investigating,2025-10-09,Checkpoint
+vehicle_theft,8.509409,39.32194,high,pending,2025-11-30,Highway Junction
+robbery,8.532602,39.286269,medium,under_review,2025-11-08,Taxi Stand
+assault,8.555725,39.309821,critical,investigating,2025-12-20,Kebele 05 Residential
+burglary,8.574525,39.347943,medium,registered,2025-10-28,Construction Area
+robbery,8.523287,39.281856,critical,pending,2025-12-12,Kebele 01 Junction
+theft,8.543973,39.26299,high,closed,2025-12-09,Merkato Area
+drug_related,8.562372,39.256405,high,closed,2025-09-13,Checkpoint
+assault,8.558142,39.317463,critical,under_review,2026-04-07,Kebele 05 Residential
+burglary,8.58153,39.320781,low,investigating,2025-12-20,Shop Block
+assault,8.548522,39.302773,medium,assigned,2026-01-17,Nightlife District
+theft,8.559972,39.260015,medium,closed,2025-12-17,Commercial Street
+assault,8.559803,39.3076,medium,closed,2025-10-14,Main Road
+theft,8.542087,39.279564,high,pending,2025-11-02,Commercial Street
+burglary,8.560318,39.339992,medium,pending,2026-02-16,Warehouse Zone
+theft,8.552449,39.263523,low,closed,2025-10-19,Kebele 03 Market
+burglary,8.586758,39.334361,medium,registered,2025-11-05,Warehouse Zone
+burglary,8.576114,39.320447,low,registered,2026-01-02,Shop Block
+vehicle_theft,8.521476,39.316582,medium,closed,2025-09-05,Highway Junction
+drug_related,8.569819,39.265257,high,under_review,2025-12-13,West Side
+assault,8.556076,39.311215,medium,closed,2025-12-01,University Gate
+drug_related,8.571006,39.258971,critical,under_review,2026-04-04,Checkpoint
+theft,8.547051,39.266623,high,pending,2025-10-23,Bus Terminal
+theft,8.545388,39.252761,low,assigned,2026-01-27,Merkato Area
+robbery,8.539567,39.30276,medium,assigned,2026-01-14,Industrial Edge
+vehicle_theft,8.51786,39.305277,medium,assigned,2025-10-12,Parking Lot A
+drug_related,8.569737,39.25,high,under_review,2026-01-02,School Zone
+assault,8.554415,39.314737,critical,assigned,2025-12-25,Kebele 05 Residential
+vehicle_theft,8.513352,39.33543,medium,closed,2026-01-14,Highway Junction
+vehicle_theft,8.50629,39.321111,medium,pending,2026-01-12,Bus Depot
+robbery,8.530186,39.283408,high,assigned,2026-02-22,Pharmacy Street
+drug_related,8.560733,39.25,medium,investigating,2026-03-27,Industrial Zone
+burglary,8.575727,39.325122,high,investigating,2026-01-25,Kebele 07 Residential
+robbery,8.54536,39.302843,high,under_review,2026-01-30,Kebele 01 Junction
+assault,8.576316,39.309647,high,investigating,2026-02-14,Nightlife District
+theft,8.553618,39.284731,high,assigned,2025-12-10,Kebele 03 Market
+theft,8.538513,39.276996,low,closed,2026-02-11,Kebele 03 Market
+burglary,8.577248,39.332244,low,closed,2025-10-01,Construction Area
+assault,8.564323,39.322876,high,assigned,2026-01-08,University Gate
+drug_related,8.568457,39.258097,medium,investigating,2025-12-06,Industrial Zone
+drug_related,8.558752,39.25,critical,under_review,2025-10-09,Checkpoint
+vehicle_theft,8.51576,39.294717,critical,pending,2026-01-25,Parking Lot A
+vehicle_theft,8.531764,39.312616,high,assigned,2026-03-06,Highway Junction
+drug_related,8.565442,39.272576,medium,assigned,2025-10-04,West Side
+burglary,8.586345,39.334547,high,closed,2026-02-17,Construction Area
+robbery,8.545253,39.289284,medium,investigating,2026-03-12,Taxi Stand
+assault,8.553956,39.30498,critical,closed,2025-11-14,Main Road
+burglary,8.573376,39.316042,high,registered,2026-03-08,Shop Block
+drug_related,8.569944,39.25,high,under_review,2026-04-03,School Zone
+robbery,8.533482,39.291261,high,under_review,2025-10-31,Taxi Stand
+drug_related,8.562411,39.263101,high,under_review,2026-02-21,West Side
+drug_related,8.554095,39.253803,high,assigned,2025-11-04,West Side
+robbery,8.542103,39.290207,medium,assigned,2025-11-05,Taxi Stand
+burglary,8.584691,39.347897,high,closed,2026-02-22,Shop Block
+vehicle_theft,8.522137,39.330793,medium,investigating,2026-01-03,Garage District
+theft,8.557067,39.288969,medium,pending,2025-09-12,Commercial Street
+assault,8.560807,39.310839,high,under_review,2025-10-27,University Gate
+assault,8.561377,39.311377,critical,closed,2025-11-27,Main Road
+vehicle_theft,8.515293,39.30596,critical,closed,2025-10-09,Parking Lot A
