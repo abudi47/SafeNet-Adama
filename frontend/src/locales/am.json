@@ -67,7 +67,14 @@
     "auditLogs": "የኦዲት ምዝግብ",
     "profile": "መገለጫ",
     "settings": "ቅንብሮች",
-    "logout": "ውጣ"
+    "logout": "ውጣ",
+    "sections": {
+      "overview": "አጠቃላይ እይታ",
+      "operations": "ስራዎች",
+      "records": "መዝገቦች",
+      "analytics": "ትንተና",
+      "administration": "አስተዳደር"
+    }
   },
   "auth": {
     "officerLogin": "የመኮንን መግቢያ",
@@ -82,9 +89,32 @@
     "testAccounts": "የሙከራ መለያዎች",
     "forgotTitle": "የይለፍ ቃል ረሱ",
     "forgotSubtitle": "ዳግም ማስጀመሪያ ማገናኛ ለማግኘት ኢሜልዎን ያስገቡ",
+    "forgotCheckEmailTitle": "ኢሜልዎን ይመልከቱ",
+    "forgotCheckEmailSubtitle": "ይህ ኢሜል በስርዓቱ ከተመዘገበ፣ የይለፍ ቃል ዳግም ማስጀመሪያ ማገናኛ በቅርቡ ይደርስዎታል። ማገናኛው በ30 ደቂቃ ውስጥ ይጠናቀቃል።",
     "email": "ኢሜል አድራሻ",
     "sendResetLink": "ማገናኛ ላክ",
-    "backToLogin": "ወደ መግቢያ ተመለስ"
+    "backToLogin": "ወደ መግቢያ ተመለስ",
+    "loginHero": {
+      "title1": "የከተማ ፖሊስ",
+      "title2": "የተቀናጀ መረጃ",
+      "title3": "ስርዓት",
+      "subtitle": "ለአዳማ ከተማ ፖሊስ ብልህ የወንጀል አስተዳደርን፣ የቅጽበት ቅንጅትን እና በመረጃ ላይ የተመሰረተ ውሳኔን ማብቃት።"
+    },
+    "resetTitle": "የይለፍ ቃል ዳግም አስጀምር",
+    "resetSubtitle": "ለሴፍኔት መለያዎ አዲስ የይለፍ ቃል ይምረጡ።",
+    "newPassword": "አዲስ የይለፍ ቃል",
+    "newPasswordPlaceholder": "አዲስ የይለፍ ቃል ያስገቡ",
+    "confirmPassword": "የይለፍ ቃል አረጋግጥ",
+    "confirmPasswordPlaceholder": "አዲሱን የይለፍ ቃል እንደገና ያስገቡ",
+    "resetSubmit": "የይለፍ ቃል ዳግም አስጀምር",
+    "resetSuccess": "የይለፍ ቃል ተቀየረ",
+    "resetSuccessTitle": "የይለፍ ቃል በተሳካ ሁኔታ ተቀየረ",
+    "resetSuccessSubtitle": "አሁን በአዲሱ የይለፍ ቃልዎ መግባት ይችላሉ።",
+    "resetAllFieldsRequired": "ሁሉም የይለፍ ቃል መስኮች ያስፈልጋሉ",
+    "resetPasswordsDoNotMatch": "አዲሶቹ የይለፍ ቃሎች አይዛመዱም",
+    "resetPasswordTooShort": "የይለፍ ቃል ቢያንስ 8 ቁምፊዎች መሆን አለበት",
+    "resetInvalidToken": "ልክ ያልሆነ ወይም የጎደለ ማስጀመሪያ ቶከን",
+    "resetFailed": "የይለፍ ቃልን ዳግም ማስጀመር አልተሳካም። ማገናኛው ጊዜው አልፎበት ሊሆን ይችላል።"
   },
   "landing": {
     "badge": "የአዳማ ከተማ ፖሊስ መምሪያ",
@@ -310,7 +340,24 @@
     "noWanted": "በዚህ ጊዜ ተፈላጊ ሰዎች የሉም።",
     "noMissing": "በዚህ ጊዜ የጠፉ ሰዎች የሉም።",
     "tipHotline": "የጥቆማ መስመር",
-    "callPolice": "ማንንም ከለዩ ይደውሉ"
+    "callPolice": "ማንንም ከለዩ ይደውሉ",
+    "safety": {
+      "statCasesResolved": "የተፈቱ ጉዳዮች",
+      "statActiveOfficers": "ንቁ መኮንኖች",
+      "statWantedPersons": "ተፈላጊ ሰዎች",
+      "statMissingPersons": "የጠፉ ሰዎች",
+      "mapTitle": "የደህንነት ካርታ",
+      "mapDesc": "የወንጀል ቦታ አካባቢዎችን የሚያሳይ መስተጋብራዊ ካርታ። ትላልቅ ክቦች ከፍተኛ አደጋን ያመለክታሉ።",
+      "hotspotsTitle": "የወንጀል ቦታ አካባቢዎች",
+      "hotspotsDesc": "በAI ስርዓታችን ከፍተኛ የወንጀል እንቅስቃሴ እንዳላቸው የተለዩ አካባቢዎች። በእነዚህ ቦታዎች ጥንቃቄ ያድርጉ።",
+      "noHotspotsTitle": "ምንም ቦታ አልተዘገበም",
+      "noHotspotsSubtitle": "ከተማዋ አሁን ደህንነቱ የተጠበቀ ነው። ንቁ ይሁኑ።",
+      "primaryCrime": "ዋና",
+      "locationMapped": "ቦታ ተካተተ",
+      "areaZone": "የአካባቢ ክልል",
+      "tipsTitle": "የደህንነት ምክሮች",
+      "riskLevel": "የአደጋ ደረጃ"
+    }
   },
   "features": {
     "caseManagement": "የጉዳይ አስተዳደር",
