@@ -71,3 +71,8 @@ export default defineConfig([
   },
 ])
 ```
+
+## Environment Notes
+
+- `VITE_API_URL` can be set to target a remote backend.
+- If not set, the app defaults to `/api` and uses same-origin proxy rules.
