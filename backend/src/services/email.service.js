@@ -1,0 +1,105 @@
+const nodemailer = require('nodemailer');
+
+const isConfigured = !!(
+  process.env.SMTP_HOST &&
+  process.env.SMTP_PORT &&
+  process.env.SMTP_USER &&
+  process.env.SMTP_PASS
+);
+
+let cachedTransport = null;
+
+function getTransport() {
+  if (!isConfigured) return null;
+  if (cachedTransport) return cachedTransport;
+  const port = parseInt(process.env.SMTP_PORT, 10);
+  cachedTransport = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    // 465 = implicit TLS, otherwise STARTTLS
+    secure: port === 465,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+  return cachedTransport;
+}
+
+if (isConfigured) {
+  console.log(`[Email] SMTP configured (${process.env.SMTP_HOST}:${process.env.SMTP_PORT})`);
+} else {
+  console.log('[Email] SMTP not configured — password reset emails will be logged to console only');
+}
+
+function fromAddress() {
+  return process.env.SMTP_FROM || `SafeNet <no-reply@${process.env.SMTP_HOST || 'localhost'}>`;
+}
+
+/**
+ * Send a password reset email. Returns { sent: true } on success, { sent: false, reason }
+ * when SMTP is not configured or the send fails. Callers MUST NOT change their response
+ * based on the return value (we do not reveal whether email exists).
+ */
+async function sendPasswordReset(to, resetUrl, fullName) {
+  const transport = getTransport();
+  if (!transport) {
+    console.warn(`[Email] sendPasswordReset skipped — SMTP not configured. URL for ${to}: ${resetUrl}`);
+    return { sent: false, reason: 'smtp-not-configured' };
+  }
+
+  const subject = 'SafeNet — Password reset request';
+  const greeting = fullName ? `Hello ${fullName},` : 'Hello,';
+  const text = [
+    greeting,
+    '',
+    'We received a request to reset your SafeNet account password.',
+    'Use the link below to set a new password. This link expires in 30 minutes.',
+    '',
+    resetUrl,
+    '',
+    'If you did not request this, you can safely ignore this email.',
+    '',
+    '— SafeNet Adama',
+  ].join('\n');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #1f2937;">
+      <h2 style="color: #1f2937; margin-bottom: 8px;">Password reset request</h2>
+      <p>${greeting}</p>
+      <p>We received a request to reset your <strong>SafeNet</strong> account password.</p>
+      <p>Use the button below to set a new password. This link expires in <strong>30 minutes</strong>.</p>
+      <p style="margin: 24px 0;">
+        <a href="${resetUrl}"
+           style="background:#2563eb; color:#fff; padding:10px 18px; border-radius:6px; text-decoration:none; font-weight:600; display:inline-block;">
+          Reset password
+        </a>
+      </p>
+      <p style="font-size: 12px; color:#6b7280;">
+        If the button doesn't work, copy and paste this URL into your browser:<br/>
+        <a href="${resetUrl}">${resetUrl}</a>
+      </p>
+      <hr style="border:none; border-top:1px solid #e5e7eb; margin: 24px 0;" />
+      <p style="font-size: 12px; color:#6b7280;">
+        If you did not request this, you can safely ignore this email — your password will not change.
+      </p>
+      <p style="font-size: 12px; color:#9ca3af;">— SafeNet Adama</p>
+    </div>
+  `;
+
+  try {
+    await transport.sendMail({
+      from: fromAddress(),
+      to,
+      subject,
+      text,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error('[Email] sendPasswordReset failed:', err.message);
+    return { sent: false, reason: 'send-failed' };
+  }
+}
+
+module.exports = { sendPasswordReset, isConfigured };

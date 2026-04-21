@@ -7,6 +7,7 @@ const {
   blacklistToken,
 } = require('../middleware/auth');
 const { logAudit } = require('../middleware/auditLogger');
+const { sendPasswordReset } = require('../services/email.service');
 
 exports.login = async (req, res, next) => {
   try {
@@ -160,12 +161,20 @@ exports.forgotPassword = async (req, res, next) => {
       req,
     });
 
-    // In production, send email with resetToken. For dev, return the token in the response.
-    const resetUrl = `${req.protocol}://${req.get('host')}/api/auth/reset-password/${resetToken}`;
+    // Frontend reset page — APP_PUBLIC_URL points at the SPA, not the API.
+    const appBase = process.env.APP_PUBLIC_URL || process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
+    const resetUrl = `${appBase.replace(/\/+$/, '')}/reset-password/${resetToken}`;
+
+    // Best-effort email delivery. Failure must not change the user-facing response
+    // because we don't want to reveal whether the email is registered.
+    sendPasswordReset(user.email, resetUrl, user.fullName).catch((err) => {
+      console.error('[Auth] sendPasswordReset error:', err.message);
+    });
 
     res.json({
       success: true,
       message: 'If that email is registered, a reset link has been sent.',
+      // Dev-only convenience: surface the token so devs can test without SMTP.
       ...(process.env.NODE_ENV !== 'production' && { resetToken, resetUrl }),
     });
   } catch (err) {

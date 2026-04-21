@@ -9,6 +9,7 @@ const DashboardLayout = lazy(() => import("@/components/layout/DashboardLayout")
 const LandingPage = lazy(() => import("@/pages/landing/LandingPage"))
 const LoginPage = lazy(() => import("@/pages/auth/LoginPage"))
 const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"))
+const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"))
 const ReportCrimePage = lazy(() => import("@/pages/public/ReportCrimePage"))
 const WantedPersonsPage = lazy(() => import("@/pages/public/WantedPersonsPage"))
 const MissingPersonsPage = lazy(() => import("@/pages/public/MissingPersonsPage"))
@@ -100,6 +101,14 @@ function AppRoutes() {
         element={
           <PublicRoute>
             <Suspense fallback={<PageLoader />}><ForgotPasswordPage /></Suspense>
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/reset-password/:token"
+        element={
+          <PublicRoute>
+            <Suspense fallback={<PageLoader />}><ResetPasswordPage /></Suspense>
           </PublicRoute>
         }
       />
