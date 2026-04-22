@@ -20,6 +20,8 @@ import {
   Radio,
   Calendar,
   ArrowUpRight,
+  Building2,
+  Globe2,
 } from "lucide-react"
 import { format } from "date-fns"
 import { useTranslation } from "react-i18next"
@@ -29,6 +31,7 @@ import { reportsAPI, casesAPI } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn, formatRelativeTime } from "@/lib/utils"
 import type { DashboardStats, Case } from "@/types"
 
@@ -225,12 +228,23 @@ export default function DashboardPage() {
   const [recentCases, setRecentCases] = useState<Case[]>([])
   const [loading, setLoading] = useState(true)
 
+  const isCommander = user?.role === "commander"
+  const [scope, setScope] = useState<"own" | "all">("own")
+  const scopeParams =
+    isCommander && scope === "all" ? { stationId: "all" } : undefined
+
   useEffect(() => {
     async function load() {
+      setLoading(true)
+      const listParams: Record<string, any> = { limit: 5, sort: "-createdAt" }
+      if (isCommander && scope === "all") {
+        // Commanders cannot list cases cross-station for actions; the toggle only
+        // affects read-only stats. Keep `recentCases` scoped to their own station.
+      }
       const results = await Promise.allSettled([
-        reportsAPI.getDashboard(),
-        casesAPI.getStats(),
-        casesAPI.list({ limit: 5, sort: "-createdAt" }),
+        reportsAPI.getDashboard(scopeParams),
+        casesAPI.getStats(scopeParams),
+        casesAPI.list(listParams),
       ])
 
       if (results[0].status === "fulfilled") {
@@ -286,7 +300,7 @@ export default function DashboardPage() {
       setLoading(false)
     }
     load()
-  }, [t, toast])
+  }, [t, toast, isCommander, scope])
 
   const donutTotal =
     chartData?.byType?.reduce((sum, d) => sum + d.value, 0) ?? 0
@@ -305,15 +319,43 @@ export default function DashboardPage() {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
+        className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
       >
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-          {greeting},{" "}
-          {user?.fullName?.split(" ")[0] ?? "Officer"}
-        </h1>
-        <p className="mt-1 flex items-center gap-2 text-muted-foreground">
-          <Calendar className="h-4 w-4" />
-          {format(new Date(), "EEEE, MMMM d, yyyy")}
-        </p>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            {greeting},{" "}
+            {user?.fullName?.split(" ")[0] ?? "Officer"}
+          </h1>
+          <p className="mt-1 flex items-center gap-2 text-muted-foreground">
+            <Calendar className="h-4 w-4" />
+            {format(new Date(), "EEEE, MMMM d, yyyy")}
+          </p>
+        </div>
+
+        {isCommander && (
+          <div className="space-y-1">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Stats scope
+            </p>
+            <Tabs value={scope} onValueChange={(v) => setScope(v as "own" | "all")}>
+              <TabsList>
+                <TabsTrigger value="own" className="gap-1.5">
+                  <Building2 className="h-3.5 w-3.5" />
+                  My station
+                </TabsTrigger>
+                <TabsTrigger value="all" className="gap-1.5">
+                  <Globe2 className="h-3.5 w-3.5" />
+                  All stations
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {scope === "all" && (
+              <p className="text-[11px] text-muted-foreground">
+                Cross-station view is read-only. Case actions still require your station.
+              </p>
+            )}
+          </div>
+        )}
       </motion.div>
 
       {loading ? (

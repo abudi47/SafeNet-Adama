@@ -102,9 +102,14 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   initSocket(server);
 
+  // Start alert escalation checker
+  const { startEscalationChecker } = require('./services/alertEscalation.service');
+  startEscalationChecker();
+
   server.listen(PORT, () => {
     console.log(`SafeNet UPIIS API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     console.log(`Socket.io ready for real-time connections`);
+    console.log(`Alert escalation checker started`);
   });
 });
 

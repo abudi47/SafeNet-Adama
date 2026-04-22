@@ -164,7 +164,9 @@ function emitPatrolEvent(patrol, event) {
 }
 
 /**
- * Notify CSOs and admins about a new public crime report.
+ * Notify the case's station (CSO/officers/investigators/commander) and global admins
+ * about a new public crime report. Routing is strictly per-station — admins always
+ * see everything; other stations never see this case.
  */
 function emitPublicReport(caseDoc) {
   const payload = {
@@ -172,10 +174,17 @@ function emitPublicReport(caseDoc) {
     caseNumber: caseDoc.caseNumber,
     crimeType: caseDoc.crimeType,
     status: caseDoc.status,
+    stationId: caseDoc.stationId,
     createdAt: caseDoc.createdAt,
   };
 
-  getIO().to('role:cso').to('role:admin').emit('public:new_report', payload);
+  const io = getIO();
+
+  if (caseDoc.stationId) {
+    io.to(`station:${caseDoc.stationId.toString()}`).emit('public:new_report', payload);
+  }
+
+  io.to('role:admin').emit('public:new_report', payload);
 }
 
 module.exports = {

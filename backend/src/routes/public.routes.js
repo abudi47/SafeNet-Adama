@@ -175,4 +175,48 @@ router.get('/hotspots', ctrl.getHotspots);
  */
 router.get('/stats', ctrl.getStats);
 
+/**
+ * @swagger
+ * /api/public/stations:
+ *   get:
+ *     tags: [Public]
+ *     summary: List active police stations
+ *     description: Used to populate the station picker on the public crime report form.
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Active stations
+ */
+router.get('/stations', ctrl.listStations);
+
+/**
+ * @swagger
+ * /api/public/stations/nearest:
+ *   get:
+ *     tags: [Public]
+ *     summary: Find the nearest active police station to given coordinates
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: lng
+ *         required: true
+ *         schema:
+ *           type: number
+ *         example: 39.2671
+ *       - in: query
+ *         name: lat
+ *         required: true
+ *         schema:
+ *           type: number
+ *         example: 8.5469
+ *     responses:
+ *       200:
+ *         description: The closest active station
+ *       400:
+ *         description: lng and lat are required
+ *       404:
+ *         description: No active stations available
+ */
+router.get('/stations/nearest', ctrl.getNearestStation);
+
 module.exports = router;

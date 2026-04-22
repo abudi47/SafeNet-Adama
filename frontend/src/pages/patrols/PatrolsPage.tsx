@@ -16,7 +16,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useAuth } from "@/contexts/AuthContext"
-import { patrolsAPI } from "@/lib/api"
+import { patrolsAPI, stationsAPI } from "@/lib/api"
 import { useToast } from "@/components/ui/use-toast"
 import { cn, formatDateTime } from "@/lib/utils"
 import type { PatrolLog, User, Station } from "@/types"
@@ -29,6 +29,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -178,6 +185,25 @@ export default function PatrolsPage() {
   const [endingId, setEndingId] = useState<string | null>(null)
 
   const isOfficer = user?.role === "officer"
+  const isAdminOnly = user?.role === "admin"
+  const [stations, setStations] = useState<Station[]>([])
+  const [stationFilter, setStationFilter] = useState<string>("")
+
+  useEffect(() => {
+    if (!isAdminOnly) return
+    let cancelled = false
+    stationsAPI
+      .list()
+      .then((res) => {
+        if (!cancelled) setStations(res.data?.data ?? [])
+      })
+      .catch(() => {
+        if (!cancelled) setStations([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAdminOnly])
 
   const watchIdRef = useRef<number | null>(null)
   const lastSentRef = useRef<number>(0)
@@ -190,11 +216,24 @@ export default function PatrolsPage() {
   const fetchPatrols = useCallback(async () => {
     setLoading(true)
     try {
+      const listParams: Record<string, any> = { limit: 50, sort: "-startTime" }
+      if (isAdminOnly && stationFilter && stationFilter !== "all") {
+        listParams.station = stationFilter
+      }
       const [activeRes, allRes] = await Promise.all([
         patrolsAPI.getActive(),
-        patrolsAPI.list({ limit: 50, sort: "-startTime" }),
+        patrolsAPI.list(listParams),
       ])
-      setActivePatrols(activeRes.data.data ?? activeRes.data)
+      const activeData = activeRes.data.data ?? activeRes.data
+      const filteredActive = isAdminOnly && stationFilter && stationFilter !== "all"
+        ? (Array.isArray(activeData) ? activeData : []).filter((p: PatrolLog) => {
+            const sid = typeof p.stationId === "object" && p.stationId !== null
+              ? (p.stationId as Station)._id
+              : p.stationId
+            return sid === stationFilter
+          })
+        : activeData
+      setActivePatrols(filteredActive)
       const allData = allRes.data.data ?? allRes.data
       setAllPatrols(Array.isArray(allData) ? allData : [])
     } catch {
@@ -202,7 +241,7 @@ export default function PatrolsPage() {
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [toast, isAdminOnly, stationFilter])
 
   useEffect(() => {
     fetchPatrols()
@@ -428,18 +467,35 @@ export default function PatrolsPage() {
         {/* Left: Patrol List */}
         <div className="lg:col-span-3">
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList>
-              <TabsTrigger value="active" className="gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-success" />
-                Active
-                {activePatrols.length > 0 && (
-                  <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5 text-[10px]">
-                    {activePatrols.length}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="all">All Patrols</TabsTrigger>
-            </TabsList>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <TabsList>
+                <TabsTrigger value="active" className="gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-success" />
+                  Active
+                  {activePatrols.length > 0 && (
+                    <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5 text-[10px]">
+                      {activePatrols.length}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="all">All Patrols</TabsTrigger>
+              </TabsList>
+              {isAdminOnly && (
+                <Select value={stationFilter} onValueChange={setStationFilter}>
+                  <SelectTrigger className="w-full sm:w-48">
+                    <SelectValue placeholder="All Stations" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Stations</SelectItem>
+                    {stations.map((s) => (
+                      <SelectItem key={s._id} value={s._id}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
 
             <TabsContent value={tab} className="mt-4">
               {loading ? (

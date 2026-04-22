@@ -207,6 +207,31 @@ router.put('/:id/resolve', authorize('commander', 'admin'), ctrl.resolve);
 
 /**
  * @swagger
+ * /api/alerts/{id}/escalate:
+ *   post:
+ *     tags: [Alerts]
+ *     summary: Manually escalate an alert
+ *     description: Commander/admin can manually escalate an alert to the next level.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Alert escalated successfully
+ *       400:
+ *         description: Cannot escalate (already at max level or inactive)
+ *       404:
+ *         description: Alert not found
+ */
+router.post('/:id/escalate', authorize('commander', 'admin'), ctrl.escalate);
+
+/**
+ * @swagger
  * /api/alerts/{id}:
  *   delete:
  *     tags: [Alerts]

@@ -171,13 +171,22 @@ const caseSchema = new mongoose.Schema(
 );
 
 // --- Indexes ---
+// Single-field indexes kept for ad-hoc filters not covered by compounds.
 caseSchema.index({ status: 1 });
 caseSchema.index({ priority: 1 });
 caseSchema.index({ crimeType: 1 });
-caseSchema.index({ stationId: 1 });
 caseSchema.index({ assignedOfficerIds: 1 });
 caseSchema.index({ 'location.coordinates': '2dsphere' });
-caseSchema.index({ createdAt: -1 });
+
+// Compound indexes for the hottest query paths:
+//   - List screen scoped to a station, ordered newest-first (CSO/officer/commander)
+//   - Same path, but additionally filtered by status (the most common UI state)
+//   - Officer "my cases" within a station
+//   - Aggregations (station + non-deleted) for stats/dashboard
+caseSchema.index({ stationId: 1, isDeleted: 1, createdAt: -1 });
+caseSchema.index({ stationId: 1, status: 1, createdAt: -1 });
+caseSchema.index({ stationId: 1, assignedOfficerIds: 1, createdAt: -1 });
+caseSchema.index({ isDeleted: 1, createdAt: -1 });
 
 // --- Auto-generate case number ---
 caseSchema.pre('validate', async function (next) {

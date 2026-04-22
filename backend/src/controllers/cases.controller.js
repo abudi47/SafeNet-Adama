@@ -2,6 +2,36 @@ const { Case, CriminalRecord } = require('../models');
 const { logAudit } = require('../middleware/auditLogger');
 const { emitCaseUpdate } = require('../config/socket');
 
+// Roles whose access is bounded to their own station. Admin is intentionally absent
+// (full cross-station access); officer/investigator have an additional assignment check.
+const STATION_BOUND_ROLES = ['cso', 'commander', 'officer', 'investigator'];
+
+function getCaseStationId(caseDoc) {
+  if (!caseDoc?.stationId) return null;
+  return (caseDoc.stationId._id || caseDoc.stationId).toString();
+}
+
+function getUserStationId(user) {
+  if (!user?.stationId) return null;
+  return (user.stationId._id || user.stationId).toString();
+}
+
+function enforceStationScope(req, caseDoc) {
+  if (req.user.role === 'admin') return null;
+  if (!STATION_BOUND_ROLES.includes(req.user.role)) return null;
+
+  const caseStationId = getCaseStationId(caseDoc);
+  const userStationId = getUserStationId(req.user);
+
+  if (!caseStationId) {
+    return { status: 403, message: 'This case is not assigned to a station.' };
+  }
+  if (!userStationId || caseStationId !== userStationId) {
+    return { status: 403, message: 'This case belongs to another station.' };
+  }
+  return null;
+}
+
 exports.list = async (req, res, next) => {
   try {
     const { status, priority, crimeType, station, search, page = 1, limit = 20 } = req.query;
@@ -10,31 +40,44 @@ exports.list = async (req, res, next) => {
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
     if (crimeType) filter.crimeType = crimeType;
-    if (station) filter.stationId = station;
     if (search) filter.caseNumber = { $regex: search, $options: 'i' };
 
-    // Officers/investigators only see their assigned cases
-    if (['officer', 'investigator'].includes(req.user.role)) {
-      filter.assignedOfficerIds = req.user._id;
-    }
-    // CSOs see cases from their station + unassigned public reports
-    if (req.user.role === 'cso') {
-      filter.$or = [
-        { stationId: req.user.stationId },
-        { stationId: { $exists: false } },
-        { stationId: null },
-      ];
+    // Station scoping: only admin can use the `station` query param to look across stations.
+    if (req.user.role === 'admin') {
+      if (station) filter.stationId = station;
+    } else if (STATION_BOUND_ROLES.includes(req.user.role)) {
+      const userStationId = getUserStationId(req.user);
+      if (!userStationId) {
+        return res.status(403).json({
+          success: false,
+          message: 'You are not assigned to a station.',
+        });
+      }
+      filter.stationId = userStationId;
+
+      // Officers/investigators are further restricted to cases they're assigned to.
+      if (['officer', 'investigator'].includes(req.user.role)) {
+        filter.assignedOfficerIds = req.user._id;
+      }
     }
 
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const skip = (pageNum - 1) * limitNum;
+
+    // List view only needs summary fields. Skipping notes/mediaUrls/description/reporterInfo
+    // dramatically reduces payload size when stations have hundreds of cases.
+    const LIST_FIELDS =
+      'caseNumber crimeType status priority stationId assignedOfficerIds createdAt updatedAt';
 
     const [cases, total] = await Promise.all([
       Case.find(filter)
+        .select(LIST_FIELDS)
         .populate('assignedOfficerIds', 'fullName badgeNumber')
         .populate('stationId', 'name stationCode')
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(parseInt(limit))
+        .limit(limitNum)
         .lean(),
       Case.countDocuments(filter),
     ]);
@@ -42,7 +85,7 @@ exports.list = async (req, res, next) => {
     res.json({
       success: true,
       data: cases,
-      pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) },
+      pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) },
     });
   } catch (err) {
     next(err);
@@ -64,19 +107,17 @@ exports.getById = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
+    const stationDenied = enforceStationScope(req, caseDoc);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
     if (['officer', 'investigator'].includes(req.user.role)) {
       const isAssigned = caseDoc.assignedOfficerIds.some(
         (o) => (o._id || o).toString() === req.user._id.toString()
       );
       if (!isAssigned) {
         return res.status(403).json({ success: false, message: 'You are not assigned to this case' });
-      }
-    }
-    if (req.user.role === 'cso' && caseDoc.stationId) {
-      const caseStationId = (caseDoc.stationId._id || caseDoc.stationId).toString();
-      const userStationId = (req.user.stationId?._id || req.user.stationId)?.toString();
-      if (userStationId && caseStationId !== userStationId) {
-        return res.status(403).json({ success: false, message: 'This case belongs to another station' });
       }
     }
 
@@ -133,14 +174,14 @@ exports.update = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
+    const stationDenied = enforceStationScope(req, theCase);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
     if (['officer', 'investigator'].includes(req.user.role)) {
       const isAssigned = theCase.assignedOfficerIds.some(id => id.toString() === req.user._id.toString());
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
-    }
-    if (req.user.role === 'cso' && theCase.stationId) {
-      if (theCase.stationId.toString() !== req.user.stationId?.toString()) {
-        return res.status(403).json({ success: false, message: 'Access denied' });
-      }
     }
 
     const allowed = ['crimeType', 'description', 'priority', 'location'];
@@ -169,14 +210,14 @@ exports.updateStatus = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
+    const stationDenied = enforceStationScope(req, caseDoc);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
     if (['officer', 'investigator'].includes(req.user.role)) {
       const isAssigned = caseDoc.assignedOfficerIds.some(id => id.toString() === req.user._id.toString());
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
-    }
-    if (req.user.role === 'cso' && caseDoc.stationId) {
-      if (caseDoc.stationId.toString() !== req.user.stationId?.toString()) {
-        return res.status(403).json({ success: false, message: 'Access denied' });
-      }
     }
 
     const validTransitions = Case.VALID_TRANSITIONS[caseDoc.status] || [];
@@ -255,9 +296,22 @@ exports.assign = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
-    if (req.user.role === 'cso' && caseDoc.stationId) {
-      if (caseDoc.stationId.toString() !== req.user.stationId?.toString()) {
-        return res.status(403).json({ success: false, message: 'Access denied' });
+    const stationDenied = enforceStationScope(req, caseDoc);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
+    // Defense-in-depth: every officer being assigned must belong to the case's station
+    // (admins may assign any officer; commanders can only stay within their station).
+    if (req.user.role !== 'admin' && officerIds?.length) {
+      const targets = await require('../models').User.find({ _id: { $in: officerIds } }).select('stationId').lean();
+      const caseStationId = getCaseStationId(caseDoc);
+      const cross = targets.find((u) => (u.stationId?.toString() || null) !== caseStationId);
+      if (cross) {
+        return res.status(400).json({
+          success: false,
+          message: 'All assigned officers must belong to the same station as the case.',
+        });
       }
     }
 
@@ -307,14 +361,14 @@ exports.addNote = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
+    const stationDenied = enforceStationScope(req, theCase);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
     if (['officer', 'investigator'].includes(req.user.role)) {
       const isAssigned = theCase.assignedOfficerIds.some(id => id.toString() === req.user._id.toString());
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
-    }
-    if (req.user.role === 'cso' && theCase.stationId) {
-      if (theCase.stationId.toString() !== req.user.stationId?.toString()) {
-        return res.status(403).json({ success: false, message: 'Access denied' });
-      }
     }
 
     const { text, type } = req.body;
@@ -336,6 +390,11 @@ exports.linkSuspects = async (req, res, next) => {
     const theCase = await Case.findById(req.params.id);
     if (!theCase) {
       return res.status(404).json({ success: false, message: 'Case not found' });
+    }
+
+    const stationDenied = enforceStationScope(req, theCase);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
     }
 
     if (req.user.role === 'investigator') {
@@ -371,14 +430,14 @@ exports.getTimeline = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
+    const stationDenied = enforceStationScope(req, caseDoc);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
     if (['officer', 'investigator'].includes(req.user.role)) {
       const isAssigned = caseDoc.assignedOfficerIds.some(id => id.toString() === req.user._id.toString());
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
-    }
-    if (req.user.role === 'cso' && caseDoc.stationId) {
-      if (caseDoc.stationId.toString() !== req.user.stationId?.toString()) {
-        return res.status(403).json({ success: false, message: 'Access denied' });
-      }
     }
 
     const timeline = caseDoc.notes
@@ -391,11 +450,20 @@ exports.getTimeline = async (req, res, next) => {
       }))
       .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
+    // createdBy is already an ObjectId/ref. Populating a single user is cheap, but only
+    // when we actually need it — skip the round trip when the case has no creator.
+    let createdByUser = null;
+    if (caseDoc.createdBy) {
+      createdByUser = await require('../models').User.findById(caseDoc.createdBy)
+        .select('fullName badgeNumber')
+        .lean();
+    }
+
     timeline.unshift({
       _id: `created-${caseDoc._id}`,
       text: `Case ${caseDoc.caseNumber} was created`,
       type: 'status_change',
-      user: caseDoc.createdBy ? await require('../models').User.findById(caseDoc.createdBy).select('fullName badgeNumber').lean() : null,
+      user: createdByUser,
       createdAt: caseDoc.createdAt,
     });
 
@@ -414,6 +482,11 @@ exports.remove = async (req, res, next) => {
     const caseDoc = await Case.findById(req.params.id);
     if (!caseDoc || caseDoc.isDeleted) {
       return res.status(404).json({ success: false, message: 'Case not found' });
+    }
+
+    const stationDenied = enforceStationScope(req, caseDoc);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
     }
 
     const reason = (req.body && req.body.reason) ? String(req.body.reason).slice(0, 500) : '';
@@ -445,23 +518,49 @@ exports.remove = async (req, res, next) => {
 
 exports.getStats = async (req, res, next) => {
   try {
-    const stats = await Case.aggregate([
-      { $match: { isDeleted: { $ne: true } } },
-      { $group: { _id: '$status', count: { $sum: 1 } } },
+    const requestedStation = req.query.stationId ?? req.query.station;
+    const stationParam = requestedStation && requestedStation !== 'all' ? requestedStation : null;
+    const match = { isDeleted: { $ne: true } };
+
+    // Admin and commander get cross-station stats by default; both may also
+    // pass ?station= to scope. Other roles are forced to their own station.
+    if (req.user.role === 'admin' || req.user.role === 'commander') {
+      if (stationParam) {
+        match.stationId = new (require('mongoose').Types.ObjectId)(stationParam);
+      }
+    } else if (STATION_BOUND_ROLES.includes(req.user.role)) {
+      const userStationId = getUserStationId(req.user);
+      if (userStationId) {
+        match.stationId = new (require('mongoose').Types.ObjectId)(userStationId);
+      }
+    }
+
+    // Single aggregation with $facet — avoids two separate full collection scans.
+    const [result] = await Case.aggregate([
+      { $match: match },
+      {
+        $facet: {
+          byStatus: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
+          byCrimeType: [{ $group: { _id: '$crimeType', count: { $sum: 1 } } }],
+        },
+      },
     ]);
 
-    const byType = await Case.aggregate([
-      { $match: { isDeleted: { $ne: true } } },
-      { $group: { _id: '$crimeType', count: { $sum: 1 } } },
-    ]);
+    const byStatusObj = {};
+    let total = 0;
+    for (const s of result.byStatus) {
+      byStatusObj[s._id] = s.count;
+      total += s.count;
+    }
+    const byCrimeTypeObj = {};
+    for (const t of result.byCrimeType) {
+      byCrimeTypeObj[t._id] = t.count;
+    }
 
-    const total = stats.reduce((sum, s) => sum + s.count, 0);
-    const byStatus = {};
-    stats.forEach((s) => { byStatus[s._id] = s.count; });
-    const byCrimeType = {};
-    byType.forEach((t) => { byCrimeType[t._id] = t.count; });
-
-    res.json({ success: true, data: { total, byStatus, byCrimeType } });
+    res.json({
+      success: true,
+      data: { total, byStatus: byStatusObj, byCrimeType: byCrimeTypeObj },
+    });
   } catch (err) {
     next(err);
   }

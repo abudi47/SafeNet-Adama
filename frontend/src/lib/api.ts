@@ -65,7 +65,7 @@ export const casesAPI = {
   linkSuspects: (id: string, suspectIds: string[]) =>
     api.put(`/cases/${id}/suspects`, { suspectIds }),
   getTimeline: (id: string) => api.get(`/cases/${id}/timeline`),
-  getStats: () => api.get('/cases/stats'),
+  getStats: (params?: Record<string, any>) => api.get('/cases/stats', { params }),
   remove: (id: string, reason?: string) => api.delete(`/cases/${id}`, { data: reason ? { reason } : {} }),
 };
 
@@ -84,7 +84,7 @@ export const evidenceAPI = {
 // Alerts API
 export const alertsAPI = {
   list: (params?: Record<string, any>) => api.get('/alerts', { params }),
-  getActive: () => api.get('/alerts/active'),
+  getActive: (params?: Record<string, any>) => api.get('/alerts/active', { params }),
   getById: (id: string) => api.get(`/alerts/${id}`),
   create: (data: any) => api.post('/alerts', data),
   acknowledge: (id: string) => api.put(`/alerts/${id}/acknowledge`),
@@ -171,7 +171,7 @@ export const reportsAPI = {
   generate: (data: any) => api.post('/reports/generate', data),
   export: (id: string, format?: string) =>
     api.get(`/reports/${id}/export`, { params: { format }, responseType: format === 'csv' ? 'blob' : 'json' }),
-  getDashboard: () => api.get('/reports/dashboard'),
+  getDashboard: (params?: Record<string, any>) => api.get('/reports/dashboard', { params }),
 };
 
 // Hotspots API
@@ -212,4 +212,7 @@ export const publicAPI = {
   getMissing: (params?: Record<string, any>) => axios.get(`${API_BASE}/public/missing`, { params }),
   getHotspots: () => axios.get(`${API_BASE}/public/hotspots`),
   getStats: () => axios.get(`${API_BASE}/public/stats`),
+  listStations: () => axios.get(`${API_BASE}/public/stations`),
+  getNearestStation: (lng: number, lat: number) =>
+    axios.get(`${API_BASE}/public/stations/nearest`, { params: { lng, lat } }),
 };

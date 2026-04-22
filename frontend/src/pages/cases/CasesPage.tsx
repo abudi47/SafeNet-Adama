@@ -11,7 +11,7 @@ import {
   Users,
   FileX2,
 } from "lucide-react"
-import { casesAPI } from "@/lib/api"
+import { casesAPI, stationsAPI } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthContext"
 import { getStatusColor, getPriorityColor, formatDate } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -94,6 +94,28 @@ export default function CasesPage() {
   const [status, setStatus] = useState("")
   const [priority, setPriority] = useState("")
   const [crimeType, setCrimeType] = useState("")
+  const [stationFilter, setStationFilter] = useState("")
+  const [stations, setStations] = useState<Station[]>([])
+
+  const isAdmin = user?.role === "admin"
+
+  useEffect(() => {
+    if (!isAdmin) return
+    let cancelled = false
+    stationsAPI
+      .list()
+      .then((res) => {
+        if (cancelled) return
+        setStations(res.data?.data ?? [])
+      })
+      .catch(() => {
+        if (cancelled) return
+        setStations([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAdmin])
 
   const fetchCases = useCallback(async () => {
     setLoading(true)
@@ -107,6 +129,9 @@ export default function CasesPage() {
       if (status && status !== "all") params.status = status
       if (priority && priority !== "all") params.priority = priority
       if (crimeType && crimeType !== "all") params.crimeType = crimeType
+      if (isAdmin && stationFilter && stationFilter !== "all") {
+        params.station = stationFilter
+      }
 
       const { data } = await casesAPI.list(params)
       setCases(data.data ?? [])
@@ -119,7 +144,7 @@ export default function CasesPage() {
     } finally {
       setLoading(false)
     }
-  }, [page, search, status, priority, crimeType])
+  }, [page, search, status, priority, crimeType, isAdmin, stationFilter])
 
   useEffect(() => {
     fetchCases()
@@ -127,7 +152,7 @@ export default function CasesPage() {
 
   useEffect(() => {
     setPage(1)
-  }, [search, status, priority, crimeType])
+  }, [search, status, priority, crimeType, stationFilter])
 
   function getStationName(c: Case) {
     if (!c.stationId) return "—"
@@ -168,7 +193,7 @@ export default function CasesPage() {
       <Card>
         <CardContent className="pt-6">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{t("common.filters")}</span>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={`mt-3 grid gap-3 sm:grid-cols-2 ${isAdmin ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -220,6 +245,22 @@ export default function CasesPage() {
                 ))}
               </SelectContent>
             </Select>
+
+            {isAdmin && (
+              <Select value={stationFilter} onValueChange={setStationFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Stations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Stations</SelectItem>
+                  {stations.map((s) => (
+                    <SelectItem key={s._id} value={s._id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
         </CardContent>
       </Card>
