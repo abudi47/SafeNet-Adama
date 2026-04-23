@@ -142,6 +142,13 @@ export default function LandingPage() {
   const [trackLoading, setTrackLoading] = useState(false)
   const [hoveredFeature, setHoveredFeature] = useState<number | null>(null)
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
+  const [publicStats, setPublicStats] = useState<{
+    stations?: number
+    officers?: number
+    cases?: number
+    closedCases?: number
+  } | null>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
   const { toast } = useToast()
   const navigate = useNavigate()
   const { resolvedTheme, setTheme } = useTheme()
@@ -153,6 +160,25 @@ export default function LandingPage() {
     }
     window.addEventListener("mousemove", handleMouseMove)
     return () => window.removeEventListener("mousemove", handleMouseMove)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    publicAPI
+      .getStats()
+      .then((res) => {
+        if (cancelled) return
+        const data = res.data?.data ?? res.data ?? {}
+        setPublicStats({
+          stations: data.stations ?? data.totalStations,
+          officers: data.officers ?? data.totalOfficers,
+          cases: data.cases ?? data.totalCases,
+          closedCases: data.closedCases ?? data.casesClosed,
+        })
+      })
+      .catch(() => { /* graceful degrade — fall back to defaults */ })
+      .finally(() => { if (!cancelled) setStatsLoading(false) })
+    return () => { cancelled = true }
   }, [])
 
   const features = [
@@ -167,8 +193,18 @@ export default function LandingPage() {
   ]
 
   const stats = [
-    { value: 4, suffix: "+", label: t("landing.stationsConnected"), icon: Building2 },
-    { value: 100, suffix: "+", label: t("landing.officersConnected"), icon: Users },
+    {
+      value: publicStats?.stations ?? 4,
+      suffix: "+",
+      label: t("landing.stationsConnected"),
+      icon: Building2,
+    },
+    {
+      value: publicStats?.officers ?? 100,
+      suffix: "+",
+      label: t("landing.officersConnected"),
+      icon: Users,
+    },
     { value: 24, suffix: "/7", label: t("landing.monitoring"), icon: Clock },
     { value: 99, suffix: "%", label: t("landing.uptime"), icon: Activity },
   ]
@@ -343,7 +379,11 @@ export default function LandingPage() {
                     <Icon className="w-6 h-6 text-primary" />
                   </div>
                   <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
-                    <Counter value={stat.value} suffix={stat.suffix} />
+                    {statsLoading && i < 2 ? (
+                      <span className="inline-block h-9 w-16 rounded bg-muted animate-pulse align-middle" />
+                    ) : (
+                      <Counter value={stat.value} suffix={stat.suffix} />
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground mt-1 font-medium">{stat.label}</p>
                 </motion.div>
