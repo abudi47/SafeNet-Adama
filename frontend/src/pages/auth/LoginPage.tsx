@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { motion } from "framer-motion"
-import { Shield, Eye, EyeOff, Loader2 } from "lucide-react"
+import { Eye, EyeOff, Loader2 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 import { Button } from "@/components/ui/button"
@@ -79,15 +79,14 @@ export default function LoginPage() {
               </span>
             </div>
             <h1 className="text-4xl xl:text-5xl font-bold text-sidebar-foreground leading-tight mb-4">
-              Urban Police
+              {t("auth.loginHero.title1")}
               <br />
-              Integrated Information
+              {t("auth.loginHero.title2")}
               <br />
-              System
+              {t("auth.loginHero.title3")}
             </h1>
             <p className="text-sidebar-muted text-lg max-w-md">
-              Empowering Adama City Police with intelligent crime management,
-              real-time coordination, and data-driven decision making.
+              {t("auth.loginHero.subtitle")}
             </p>
           </motion.div>
         </div>

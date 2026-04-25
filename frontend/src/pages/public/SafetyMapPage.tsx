@@ -71,10 +71,6 @@ export default function SafetyMapPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  const scrollTo = (id: string) => {
-
-  }
-
   const riskBadge = (level: string) => {
     const map: Record<string, "destructive" | "warning" | "success" | "secondary"> = {
       critical: "destructive", high: "destructive", medium: "warning", low: "success",
@@ -87,7 +83,7 @@ export default function SafetyMapPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar scrollTo={scrollTo} toggleTheme={toggleTheme} t={t} />
+      <Navbar toggleTheme={toggleTheme} t={t} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="flex items-center gap-3 mb-6">
@@ -108,10 +104,10 @@ export default function SafetyMapPage() {
           ) : stats && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
               {[
-                { label: "Cases Resolved", value: stats.casesResolved, icon: BarChart3, color: "text-success" },
-                { label: "Active Officers", value: stats.activeOfficers, icon: Shield, color: "text-primary" },
-                { label: "Wanted Persons", value: stats.wantedPersons, icon: Flame, color: "text-destructive" },
-                { label: "Missing Persons", value: stats.missingPersons, icon: MapPin, color: "text-warning" },
+                { label: t("public.safety.statCasesResolved"), value: stats.casesResolved, icon: BarChart3, color: "text-success" },
+                { label: t("public.safety.statActiveOfficers"), value: stats.activeOfficers, icon: Shield, color: "text-primary" },
+                { label: t("public.safety.statWantedPersons"), value: stats.wantedPersons, icon: Flame, color: "text-destructive" },
+                { label: t("public.safety.statMissingPersons"), value: stats.missingPersons, icon: MapPin, color: "text-warning" },
               ].map((stat, i) => (
                 <motion.div
                   key={stat.label}
@@ -139,10 +135,8 @@ export default function SafetyMapPage() {
 
           {/* Map */}
           <div className="mb-10">
-            <h2 className="text-xl font-bold mb-1">Safety Map</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Interactive map showing crime hotspot zones. Larger circles indicate higher risk.
-            </p>
+            <h2 className="text-xl font-bold mb-1">{t("public.safety.mapTitle")}</h2>
+            <p className="text-sm text-muted-foreground mb-4">{t("public.safety.mapDesc")}</p>
             <div className="rounded-xl border border-border overflow-hidden" style={{ height: 420 }}>
               {loading ? (
                 <Skeleton className="h-full w-full" />
@@ -195,10 +189,8 @@ export default function SafetyMapPage() {
 
           {/* Hotspots */}
           <div className="mb-6">
-            <h2 className="text-xl font-bold mb-1">Crime Hotspot Zones</h2>
-            <p className="text-sm text-muted-foreground mb-6">
-              Areas identified by our AI system as having elevated crime activity. Exercise caution in these zones.
-            </p>
+            <h2 className="text-xl font-bold mb-1">{t("public.safety.hotspotsTitle")}</h2>
+            <p className="text-sm text-muted-foreground mb-6">{t("public.safety.hotspotsDesc")}</p>
           </div>
 
           {loading ? (
@@ -208,8 +200,8 @@ export default function SafetyMapPage() {
           ) : hotspots.length === 0 ? (
             <div className="text-center py-16">
               <MapPin className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-              <p className="text-lg font-medium">No hotspots reported</p>
-              <p className="text-muted-foreground">The city is safe at the moment. Stay vigilant.</p>
+              <p className="text-lg font-medium">{t("public.safety.noHotspotsTitle")}</p>
+              <p className="text-muted-foreground">{t("public.safety.noHotspotsSubtitle")}</p>
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -232,12 +224,12 @@ export default function SafetyMapPage() {
                     <CardContent>
                       {spot.crimeType && (
                         <p className="text-sm text-muted-foreground mb-2">
-                          Primary: <span className="font-medium text-foreground">{spot.crimeType.replace(/_/g, " ")}</span>
+                          {t("public.safety.primaryCrime")}: <span className="font-medium text-foreground">{spot.crimeType.replace(/_/g, " ")}</span>
                         </p>
                       )}
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <MapPin className="w-3 h-3" />
-                        {spot.geometry?.coordinates ? "Location mapped" : "Area zone"}
+                        {spot.geometry?.coordinates ? t("public.safety.locationMapped") : t("public.safety.areaZone")}
                       </div>
                     </CardContent>
                   </Card>
@@ -248,7 +240,7 @@ export default function SafetyMapPage() {
 
           {/* Safety tips */}
           <div className="mt-12 rounded-xl border border-border bg-card p-6 sm:p-8">
-            <h2 className="text-xl font-bold mb-4">Safety Tips</h2>
+            <h2 className="text-xl font-bold mb-4">{t("public.safety.tipsTitle")}</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               {[
                 "Stay aware of your surroundings, especially at night.",

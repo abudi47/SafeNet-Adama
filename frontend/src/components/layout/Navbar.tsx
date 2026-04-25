@@ -6,14 +6,17 @@ import { Button } from "@/components/ui/button";
 import LanguageSwitcher from "../LanguageSwitcher";
 
 interface NavbarProps {
-    scrollTo: (sectionId: string) => void;
+    scrollTo?: (sectionId: string) => void;
     toggleTheme: () => void;
     t: (key: string) => string;
 }
 
-
-
 const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
+    const handleScrollTo = (sectionId: string) => {
+        if (scrollTo) {
+            scrollTo(sectionId);
+        }
+    };
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const navigate = useNavigate();
 
@@ -35,10 +38,10 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
 
                     <div className="hidden md:flex items-center gap-1">
 
-                        {location.pathname === "/" ? ["features", "services", "about", "contact"].map((item) => (
+                        {location.pathname === "/" && scrollTo ? ["features", "services", "about", "contact"].map((item) => (
                             <button
                                 key={item}
-                                onClick={() => scrollTo(item)}
+                                onClick={() => handleScrollTo(item)}
                                 className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-all duration-300 rounded-lg hover:bg-muted/50 relative group"
                             >
                                 {t(`landing.${item}`)}
@@ -81,15 +84,17 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                             <Sun className="h-4 w-4 rotate-0 scale-100 transition-all duration-500 dark:-rotate-90 dark:scale-0" />
                             <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all duration-500 dark:rotate-0 dark:scale-100" />
                         </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            className="rounded-full"
-                            onClick={() => scrollTo("track")}
-                        >
-                            <Search className="w-3.5 h-3.5 mr-1.5" />
-                            {t("landing.trackCase")}
-                        </Button>
+                        {scrollTo && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full"
+                                onClick={() => handleScrollTo("track")}
+                            >
+                                <Search className="w-3.5 h-3.5 mr-1.5" />
+                                {t("landing.trackCase")}
+                            </Button>
+                        )}
                         <Button
                             size="sm"
                             className="rounded-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary shadow-lg shadow-primary/20"
@@ -117,11 +122,11 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                         className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl"
                     >
                         <div className="px-4 py-4 space-y-1">
-                            {["features", "services", "about", "contact"].map((item) => (
+                            {scrollTo && location.pathname === "/" && ["features", "services", "about", "contact"].map((item) => (
                                 <button
                                     key={item}
                                     onClick={() => {
-                                        scrollTo(item);
+                                        handleScrollTo(item);
                                         setMobileMenuOpen(false);
                                     }}
                                     className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors"
@@ -154,17 +159,19 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                                     <Sun className="h-4 w-4 rotate-0 scale-100 dark:-rotate-90 dark:scale-0" />
                                     <Moon className="absolute h-4 w-4 rotate-90 scale-0 dark:rotate-0 dark:scale-100" />
                                 </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    className="flex-1"
-                                    onClick={() => {
-                                        setMobileMenuOpen(false);
-                                        scrollTo("track");
-                                    }}
-                                >
-                                    {t("landing.trackCase")}
-                                </Button>
+                                {scrollTo && (
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="flex-1"
+                                        onClick={() => {
+                                            setMobileMenuOpen(false);
+                                            handleScrollTo("track");
+                                        }}
+                                    >
+                                        {t("landing.trackCase")}
+                                    </Button>
+                                )}
                                 <Button
                                     size="sm"
                                     className="flex-1"

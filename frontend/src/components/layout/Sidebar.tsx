@@ -36,7 +36,7 @@ const navSections: NavSection[] = [
     titleKey: "operations",
     items: [
       { labelKey: "nav.cases", path: "/cases", icon: FileText },
-      { labelKey: "nav.evidence", path: "/evidence", icon: Search, roles: ["admin", "commander", "investigator", "officer"] },
+      { labelKey: "nav.evidence", path: "/evidence", icon: Search, roles: ["admin", "commander", "cso", "investigator", "officer"] },
       { labelKey: "nav.alerts", path: "/alerts", icon: Bell },
       { labelKey: "nav.patrols", path: "/patrols", icon: MapPin, roles: ["admin", "commander", "officer"] },
     ],
@@ -51,7 +51,7 @@ const navSections: NavSection[] = [
   {
     titleKey: "analytics",
     items: [
-      { labelKey: "nav.hotspots", path: "/hotspots", icon: Flame, roles: ["admin", "commander"] },
+      { labelKey: "nav.hotspots", path: "/hotspots", icon: Flame, roles: ["admin", "commander", "cso"] },
       { labelKey: "nav.reports", path: "/reports", icon: BarChart3, roles: ["admin", "commander"] },
     ],
   },
@@ -65,13 +65,6 @@ const navSections: NavSection[] = [
   },
 ]
 
-const sectionTitleKeys: Record<string, string> = {
-  overview: "Overview",
-  operations: "Operations",
-  records: "Records",
-  analytics: "Analytics",
-  administration: "Administration",
-}
 
 interface SidebarProps {
   isOpen: boolean
@@ -127,7 +120,7 @@ export default function Sidebar({ isOpen, isCollapsed, onToggleCollapse, onClose
             <div key={section.titleKey}>
               {!isCollapsed && (
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted mb-2 px-3">
-                  {sectionTitleKeys[section.titleKey] ?? section.titleKey}
+                  {t(`nav.sections.${section.titleKey}`)}
                 </p>
               )}
               <div className="space-y-1">

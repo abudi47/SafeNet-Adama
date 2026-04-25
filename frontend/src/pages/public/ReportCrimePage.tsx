@@ -49,9 +49,6 @@ export default function ReportCrimePage() {
   const update = (field: string, value: string | boolean) =>
     setForm((prev) => ({ ...prev, [field]: value }))
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
-  const scrollTo = (id: string) => {
-
-  }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.crimeType || !form.description) {
@@ -121,7 +118,7 @@ export default function ReportCrimePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <Navbar scrollTo={scrollTo} toggleTheme={toggleTheme} t={t} />
+      <Navbar toggleTheme={toggleTheme} t={t} />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         {!submitted ? (
