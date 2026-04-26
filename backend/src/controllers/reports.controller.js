@@ -1,12 +1,40 @@
 const { Report, Case, CriminalRecord, PatrolLog, Alert } = require('../models');
 const { logAudit } = require('../middleware/auditLogger');
+const { generatePDF, generateCSV } = require('../services/reportExport.service');
+
+const STATION_BOUND_ROLES = ['cso', 'officer', 'investigator'];
+
+function getUserStationId(user) {
+  if (!user?.stationId) return null;
+  return (user.stationId._id || user.stationId).toString();
+}
+
+// Resolve which stationId an analytics request should be scoped to.
+// Admin and commander get cross-station read-only access; others are pinned to their station.
+function resolveAnalyticsStation(req, requestedStationId) {
+  const role = req.user.role;
+  const requested = requestedStationId || null;
+
+  if (role === 'admin' || role === 'commander') {
+    return requested && requested !== 'all' ? requested : null; // null = city-wide
+  }
+
+  if (STATION_BOUND_ROLES.includes(role)) {
+    return getUserStationId(req.user);
+  }
+
+  return requested && requested !== 'all' ? requested : null;
+}
 
 exports.list = async (req, res, next) => {
   try {
-    const { type, station, page = 1, limit = 20 } = req.query;
+    const { type, page = 1, limit = 20 } = req.query;
+    const requestedStation = req.query.stationId ?? req.query.station;
     const filter = {};
     if (type) filter.type = type;
-    if (station) filter.stationId = station;
+
+    const scopedStation = resolveAnalyticsStation(req, requestedStation);
+    if (scopedStation) filter.stationId = scopedStation;
 
     const skip = (parseInt(page) - 1) * parseInt(limit);
 
@@ -47,23 +75,41 @@ exports.getById = async (req, res, next) => {
 
 exports.generate = async (req, res, next) => {
   try {
-    const { type, period, station } = req.body;
+    const { type, period } = req.body;
+    const requestedStation = req.body.stationId ?? req.body.station;
+    const station = resolveAnalyticsStation(req, requestedStation);
     const dateFilter = { createdAt: { $gte: new Date(period.start), $lte: new Date(period.end) } };
-    const stationFilter = station ? { stationId: station } : {};
 
-    const [caseStats, crimeTypes, wantedCount, missingCount, patrolHours, alertStats] = await Promise.all([
-      Case.aggregate([
-        { $match: { ...dateFilter, ...stationFilter } },
-        { $group: { _id: '$status', count: { $sum: 1 } } },
-      ]),
-      Case.aggregate([
-        { $match: { ...dateFilter, ...stationFilter } },
-        { $group: { _id: '$crimeType', count: { $sum: 1 } } },
-      ]),
-      CriminalRecord.countDocuments({ wantedStatus: 'wanted' }),
-      CriminalRecord.countDocuments({ wantedStatus: 'missing' }),
+    const stationObjectId = station
+      ? require('mongoose').Types.ObjectId.createFromHexString(station)
+      : null;
+    const stationMatch = stationObjectId ? { stationId: stationObjectId } : {};
+    const caseMatchFilter = { isDeleted: { $ne: true }, ...dateFilter, ...stationMatch };
+
+    // Cases: one aggregation, two facets (status + crime type) — saves a full
+    // collection scan vs. running the two pipelines separately.
+    const caseFacetPromise = Case.aggregate([
+      { $match: caseMatchFilter },
+      {
+        $facet: {
+          byStatus: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
+          byCrimeType: [{ $group: { _id: '$crimeType', count: { $sum: 1 } } }],
+        },
+      },
+    ]);
+
+    // Criminal records: one collection, two filters — combine into a single
+    // grouped aggregation to halve the round trips.
+    const criminalRecordFacetPromise = CriminalRecord.aggregate([
+      { $match: { wantedStatus: { $in: ['wanted', 'missing'] } } },
+      { $group: { _id: '$wantedStatus', count: { $sum: 1 } } },
+    ]);
+
+    const [caseFacet, criminalCounts, patrolHours, alertStats] = await Promise.all([
+      caseFacetPromise,
+      criminalRecordFacetPromise,
       PatrolLog.aggregate([
-        { $match: { ...dateFilter, ...(station ? { stationId: require('mongoose').Types.ObjectId.createFromHexString(station) } : {}) } },
+        { $match: { ...dateFilter, ...stationMatch } },
         {
           $group: {
             _id: null,
@@ -73,16 +119,30 @@ exports.generate = async (req, res, next) => {
         },
       ]),
       Alert.aggregate([
-        { $match: dateFilter },
+        { $match: { ...dateFilter, ...stationMatch } },
         { $group: { _id: '$priority', count: { $sum: 1 } } },
       ]),
     ]);
 
+    const facet = caseFacet[0] || { byStatus: [], byCrimeType: [] };
     const byStatus = {};
-    caseStats.forEach((s) => { byStatus[s._id] = s.count; });
+    let totalCases = 0;
+    for (const s of facet.byStatus) {
+      byStatus[s._id] = s.count;
+      totalCases += s.count;
+    }
     const byCrimeType = {};
-    crimeTypes.forEach((t) => { byCrimeType[t._id] = t.count; });
-    const totalCases = caseStats.reduce((sum, s) => sum + s.count, 0);
+    for (const t of facet.byCrimeType) {
+      byCrimeType[t._id] = t.count;
+    }
+
+    let wantedCount = 0;
+    let missingCount = 0;
+    for (const r of criminalCounts) {
+      if (r._id === 'wanted') wantedCount = r.count;
+      else if (r._id === 'missing') missingCount = r.count;
+    }
+
     const byPriority = {};
     alertStats.forEach((a) => { byPriority[a._id] = a.count; });
     const totalPatrolHours = patrolHours[0] ? Math.round(patrolHours[0].totalMs / 3600000) : 0;
@@ -129,57 +189,68 @@ exports.exportReport = async (req, res, next) => {
 
     if (!report) return res.status(404).json({ success: false, message: 'Report not found' });
 
+    const filename = `${report.title.replace(/[^a-zA-Z0-9]/g, '_')}_${report._id}`;
+
+    if (format === 'pdf') {
+      try {
+        const pdfBuffer = await generatePDF(report.data, report.type);
+        
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', `attachment; filename="${filename}.pdf"`);
+        res.setHeader('Content-Length', pdfBuffer.length);
+        
+        await logAudit({
+          userId: req.user._id,
+          action: 'REPORT_EXPORTED',
+          entityType: 'report',
+          entityId: report._id,
+          details: { format: 'pdf' },
+          req,
+        });
+        
+        return res.send(pdfBuffer);
+      } catch (error) {
+        console.error('[Report Export] PDF generation error:', error);
+        return res.status(500).json({ success: false, message: 'Failed to generate PDF' });
+      }
+    }
+
     if (format === 'csv') {
-      const rows = [];
-      rows.push('Section,Metric,Value');
-
-      const { caseSummary, criminalRecords, patrolMetrics, alertSummary } = report.data || {};
-
-      if (caseSummary) {
-        rows.push(`Cases,Total,${caseSummary.total || 0}`);
-        if (caseSummary.byStatus) {
-          for (const [status, count] of Object.entries(caseSummary.byStatus)) {
-            rows.push(`Cases - By Status,${status},${count}`);
-          }
-        }
-        if (caseSummary.byCrimeType) {
-          for (const [type, count] of Object.entries(caseSummary.byCrimeType)) {
-            rows.push(`Cases - By Crime Type,${type},${count}`);
-          }
-        }
+      try {
+        const csvString = generateCSV(report.data, report.type);
+        
+        res.setHeader('Content-Type', 'text/csv');
+        res.setHeader('Content-Disposition', `attachment; filename="${filename}.csv"`);
+        
+        await logAudit({
+          userId: req.user._id,
+          action: 'REPORT_EXPORTED',
+          entityType: 'report',
+          entityId: report._id,
+          details: { format: 'csv' },
+          req,
+        });
+        
+        return res.send(csvString);
+      } catch (error) {
+        console.error('[Report Export] CSV generation error:', error);
+        return res.status(500).json({ success: false, message: 'Failed to generate CSV' });
       }
-
-      if (criminalRecords) {
-        rows.push(`Criminal Records,Currently Wanted,${criminalRecords.currentlyWanted || 0}`);
-        rows.push(`Criminal Records,Currently Missing,${criminalRecords.currentlyMissing || 0}`);
-      }
-
-      if (patrolMetrics) {
-        rows.push(`Patrols,Total Hours,${patrolMetrics.totalPatrolHours || 0}`);
-        rows.push(`Patrols,Patrol Count,${patrolMetrics.patrolCount || 0}`);
-      }
-
-      if (alertSummary) {
-        rows.push(`Alerts,Total,${alertSummary.total || 0}`);
-        if (alertSummary.byPriority) {
-          for (const [priority, count] of Object.entries(alertSummary.byPriority)) {
-            rows.push(`Alerts - By Priority,${priority},${count}`);
-          }
-        }
-      }
-
-      const csv = rows.join('\n');
-      const filename = `${report.title.replace(/[^a-zA-Z0-9]/g, '_')}_${report._id}.csv`;
-
-      res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      return res.send(csv);
     }
 
     // Default: JSON download
-    const filename = `${report.title.replace(/[^a-zA-Z0-9]/g, '_')}_${report._id}.json`;
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}.json"`);
+    
+    await logAudit({
+      userId: req.user._id,
+      action: 'REPORT_EXPORTED',
+      entityType: 'report',
+      entityId: report._id,
+      details: { format: 'json' },
+      req,
+    });
+    
     res.json({
       title: report.title,
       type: report.type,
@@ -197,22 +268,66 @@ exports.exportReport = async (req, res, next) => {
 exports.getDashboard = async (req, res, next) => {
   try {
     const { Case: CaseModel, User, PatrolLog: PL, Alert: AlertModel } = require('../models');
+    const mongoose = require('mongoose');
 
-    const [totalCases, openCases, closedThisMonth, activeOfficers, activePatrols, activeAlerts] = await Promise.all([
-      CaseModel.countDocuments(),
-      CaseModel.countDocuments({ status: { $nin: ['closed', 'rejected'] } }),
-      CaseModel.countDocuments({
-        status: 'closed',
-        updatedAt: { $gte: new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
-      }),
-      User.countDocuments({ status: 'active', role: { $in: ['officer', 'investigator'] } }),
-      PL.countDocuments({ status: 'active' }),
-      AlertModel.countDocuments({ status: 'active' }),
+    const requestedStation = req.query.stationId ?? req.query.station;
+    const scopedStation = resolveAnalyticsStation(req, requestedStation);
+    const stationFilter = scopedStation ? { stationId: scopedStation } : {};
+    const stationObjectIdFilter = scopedStation
+      ? { stationId: new mongoose.Types.ObjectId(scopedStation) }
+      : {};
+
+    const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+
+    // Soft-deleted / trimmed cases must never inflate dashboard totals (same as list endpoints).
+    const caseMatch = { isDeleted: { $ne: true }, ...stationObjectIdFilter };
+
+    // Roll the 3 Case counts into a single $facet — one collection scan instead
+    // of three. The compound stationId+status indexes cover each branch.
+    const casesFacetPromise = CaseModel.aggregate([
+      { $match: caseMatch },
+      {
+        $facet: {
+          total: [{ $count: 'count' }],
+          open: [
+            { $match: { status: { $nin: ['closed', 'rejected'] } } },
+            { $count: 'count' },
+          ],
+          closedThisMonth: [
+            { $match: { status: 'closed', updatedAt: { $gte: monthStart } } },
+            { $count: 'count' },
+          ],
+        },
+      },
     ]);
+
+    const [casesFacet, activeOfficers, activePatrols, activeAlerts] = await Promise.all([
+      casesFacetPromise,
+      User.countDocuments({
+        ...stationFilter,
+        status: 'active',
+        role: { $in: ['officer', 'investigator'] },
+      }),
+      PL.countDocuments({ ...stationFilter, status: 'active' }),
+      AlertModel.countDocuments({ ...stationFilter, status: 'active' }),
+    ]);
+
+    const facet = casesFacet[0] || {};
+    const totalCases = facet.total?.[0]?.count || 0;
+    const openCases = facet.open?.[0]?.count || 0;
+    const closedThisMonth = facet.closedThisMonth?.[0]?.count || 0;
 
     res.json({
       success: true,
-      data: { totalCases, openCases, closedThisMonth, activeOfficers, activePatrols, activeAlerts },
+      data: {
+        totalCases,
+        openCases,
+        closedThisMonth,
+        activeOfficers,
+        activePatrols,
+        activeAlerts,
+        scope: scopedStation ? { stationId: scopedStation } : { stationId: null, allStations: true },
+      },
     });
   } catch (err) {
     next(err);

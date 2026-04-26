@@ -1,6 +1,12 @@
 const { PatrolLog } = require('../models');
 const { emitPatrolLocation, emitPatrolEvent } = require('../config/socket');
 const { logAudit } = require('../middleware/auditLogger');
+const { checkHotspotEntry, checkHotspotExit } = require('../services/geofencing.service');
+
+// How many recent GPS points to ship in the list view per patrol — enough to
+// draw a polyline on the map without dragging the full multi-hour track for
+// every row. Detail view via getById returns the full route.
+const LIST_ROUTE_TAIL = 50;
 
 exports.list = async (req, res, next) => {
   try {
@@ -14,15 +20,19 @@ exports.list = async (req, res, next) => {
       filter.officerId = req.user._id;
     }
 
-    const skip = (parseInt(page) - 1) * parseInt(limit);
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const skip = (pageNum - 1) * limitNum;
 
+    // Project: only ship the tail of the route. The frontend draws ≤20 polylines
+    // anyway, and the full GPS log can be huge for long patrols.
     const [patrols, total] = await Promise.all([
-      PatrolLog.find(filter)
+      PatrolLog.find(filter, { route: { $slice: -LIST_ROUTE_TAIL } })
         .populate('officerId', 'fullName badgeNumber')
         .populate('stationId', 'name stationCode')
         .sort({ startTime: -1 })
         .skip(skip)
-        .limit(parseInt(limit))
+        .limit(limitNum)
         .lean(),
       PatrolLog.countDocuments(filter),
     ]);
@@ -30,7 +40,7 @@ exports.list = async (req, res, next) => {
     res.json({
       success: true,
       data: patrols,
-      pagination: { page: parseInt(page), limit: parseInt(limit), total, pages: Math.ceil(total / parseInt(limit)) },
+      pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) },
     });
   } catch (err) {
     next(err);
@@ -44,9 +54,10 @@ exports.getActive = async (req, res, next) => {
       filter.officerId = req.user._id;
     }
 
-    const patrols = await PatrolLog.find(filter)
+    const patrols = await PatrolLog.find(filter, { route: { $slice: -LIST_ROUTE_TAIL } })
       .populate('officerId', 'fullName badgeNumber rank')
       .populate('stationId', 'name stationCode')
+      .sort({ startTime: -1 })
       .lean();
 
     res.json({ success: true, data: patrols });
@@ -115,10 +126,22 @@ exports.updateLocation = async (req, res, next) => {
 
     const { lat, lng } = req.body;
     const point = { lat, lng, timestamp: new Date() };
+    
+    // Get previous location for exit detection
+    const previousLocation = patrol.route.length > 0 ? patrol.route[patrol.route.length - 1] : null;
+    
     patrol.route.push(point);
     await patrol.save();
 
     emitPatrolLocation(patrol, point);
+
+    // Check for hotspot entry
+    await checkHotspotEntry(patrol, point, req.user._id.toString());
+
+    // Check for hotspot exit if there was a previous location
+    if (previousLocation) {
+      await checkHotspotExit(patrol, previousLocation, point, req.user._id.toString());
+    }
 
     res.json({ success: true, data: point });
   } catch (err) {

@@ -54,8 +54,13 @@ const patrolLogSchema = new mongoose.Schema(
 );
 
 // --- Indexes ---
+// Hot paths:
+//   - "active patrols at my station" (commander/admin maps)
+//   - "officer's own patrols, newest first"
+//   - "station's patrols, newest first" (admin reports)
 patrolLogSchema.index({ officerId: 1, status: 1 });
-patrolLogSchema.index({ stationId: 1 });
+patrolLogSchema.index({ stationId: 1, status: 1, startTime: -1 });
+patrolLogSchema.index({ officerId: 1, startTime: -1 });
 patrolLogSchema.index({ startTime: -1 });
 
 // --- Virtuals ---
