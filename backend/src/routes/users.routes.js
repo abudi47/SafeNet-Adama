@@ -10,7 +10,7 @@ router.use(authenticate);
  *   get:
  *     tags: [Users]
  *     summary: List all users
- *     description: Admins, commanders, and CSOs can list user accounts. Supports filtering by role, station, and active status.
+ *     description: Admins and commanders can list user accounts. Supports filtering by role, station, status, and free-text search.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -20,13 +20,20 @@ router.use(authenticate);
  *           type: string
  *           enum: [officer, investigator, admin, commander, cso]
  *       - in: query
- *         name: stationId
+ *         name: station
+ *         description: Station ID to filter by (matches users.stationId)
  *         schema:
  *           type: string
  *       - in: query
- *         name: isActive
+ *         name: status
  *         schema:
- *           type: boolean
+ *           type: string
+ *           enum: [active, inactive, suspended]
+ *       - in: query
+ *         name: search
+ *         description: Case-insensitive substring match on fullName or badgeNumber
+ *         schema:
+ *           type: string
  *       - in: query
  *         name: page
  *         schema:
