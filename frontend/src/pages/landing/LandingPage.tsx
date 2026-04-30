@@ -52,6 +52,7 @@ function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
 function Section({ children, className, id }: { children: React.ReactNode; className?: string; id?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: "-100px" })
+  
   return (
     <motion.section
       ref={ref}
@@ -63,6 +64,150 @@ function Section({ children, className, id }: { children: React.ReactNode; class
     >
       {children}
     </motion.section>
+  )
+}
+
+/* ── Circular motion section wrapper ── */
+function CircularSection({ 
+  children, 
+  className, 
+  id, 
+  direction = "left" 
+}: { 
+  children: React.ReactNode; 
+  className?: string; 
+  id?: string;
+  direction?: "left" | "right"
+}) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true, margin: "-150px" })
+  
+  return (
+    <motion.section
+      ref={ref}
+      id={id}
+      initial={{ 
+        opacity: 0, 
+        x: direction === "left" ? -100 : 100,
+        rotateY: direction === "left" ? -15 : 15,
+        scale: 0.9
+      }}
+      animate={isInView ? { 
+        opacity: 1, 
+        x: 0,
+        rotateY: 0,
+        scale: 1
+      } : {}}
+      transition={{ 
+        duration: 0.8, 
+        ease: [0.25, 0.46, 0.45, 0.94],
+        opacity: { duration: 0.6 }
+      }}
+      style={{ 
+        transformStyle: "preserve-3d",
+        perspective: 1000
+      }}
+      className={className}
+    >
+      {children}
+    </motion.section>
+  )
+}
+
+/* ── Circular Progress Indicator ── */
+function CircularProgressIndicator() {
+  const [activeSection, setActiveSection] = useState(0)
+  const sections = ['hero', 'features', 'services', 'about', 'contact']
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + window.innerHeight / 2
+      
+      sections.forEach((section, index) => {
+        const element = document.getElementById(section)
+        if (element) {
+          const { offsetTop, offsetHeight } = element
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(index)
+          }
+        }
+      })
+    }
+    
+    window.addEventListener('scroll', handleScroll)
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+  
+  return (
+    <div className="fixed right-8 top-1/2 -translate-y-1/2 z-40 hidden lg:flex flex-col gap-4">
+      {sections.map((section, index) => (
+        <motion.button
+          key={section}
+          onClick={() => {
+            document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' })
+          }}
+          className="relative group"
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.9 }}
+        >
+          <motion.div
+            className={cn(
+              "w-3 h-3 rounded-full border-2 transition-colors duration-300",
+              activeSection === index 
+                ? "bg-primary border-primary shadow-lg shadow-primary/50" 
+                : "bg-transparent border-muted-foreground/30 hover:border-primary/50"
+            )}
+            animate={activeSection === index ? {
+              scale: [1, 1.3, 1],
+              rotate: [0, 180, 360]
+            } : {}}
+            transition={{
+              duration: 2,
+              repeat: activeSection === index ? Infinity : 0,
+              ease: "easeInOut"
+            }}
+          />
+          {activeSection === index && (
+            <motion.div
+              className="absolute inset-0 rounded-full bg-primary/30"
+              initial={{ scale: 1, opacity: 0.5 }}
+              animate={{ scale: 2.5, opacity: 0 }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            />
+          )}
+          <span className="absolute right-6 top-1/2 -translate-y-1/2 bg-card border border-border px-3 py-1 rounded-lg text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap capitalize shadow-lg">
+            {section}
+          </span>
+        </motion.button>
+      ))}
+      
+      {/* Connecting line */}
+      <svg className="absolute top-0 left-1/2 -translate-x-1/2 h-full w-0.5 -z-10" style={{ height: `${sections.length * 32}px` }}>
+        <motion.line
+          x1="1"
+          y1="0"
+          x2="1"
+          y2={sections.length * 32}
+          stroke="currentColor"
+          strokeWidth="1"
+          className="text-border"
+          strokeDasharray="4 4"
+        />
+        <motion.line
+          x1="1"
+          y1="0"
+          x2="1"
+          y2={sections.length * 32}
+          stroke="currentColor"
+          strokeWidth="2"
+          className="text-primary"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: (activeSection + 1) / sections.length }}
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+        />
+      </svg>
+    </div>
   )
 }
 
@@ -240,21 +385,24 @@ export default function LandingPage() {
     <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
       {/* Custom cursor */}
 
+      {/* Circular Progress Indicator */}
+      <CircularProgressIndicator />
 
       <Navbar scrollTo={scrollTo} toggleTheme={toggleTheme} t={t} />
 
       {/* ══════════ HERO SECTION ══════════ */}
       <motion.section
-        className="relative bg-slate-900 min-h-screen flex items-center overflow-hidden"
+        id="hero"
+        className="relative bg-gradient-to-br from-background via-background to-primary/5 dark:from-slate-900 dark:via-slate-900 dark:to-blue-900/50 min-h-screen flex items-center overflow-hidden"
       >
         {/* Diagonal Split Background */}
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-blue-900/50"></div>
-          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-bl from-blue-600/20 to-transparent clip-diagonal"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-background via-background to-primary/10 dark:from-slate-900 dark:via-slate-900 dark:to-blue-900/50"></div>
+          <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-bl from-primary/10 dark:from-blue-600/20 to-transparent clip-diagonal"></div>
         </div>
 
         {/* Top Left Glowing Light Background */}
-        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/30 rounded-full filter blur-[120px] -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+        <div className="absolute top-0 left-0 w-96 h-96 bg-primary/20 dark:bg-blue-500/30 rounded-full filter blur-[120px] -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
 
         {/* Animated background elements (preserved from original) */}
         <div className="absolute inset-0 -z-10">
@@ -293,7 +441,7 @@ export default function LandingPage() {
                 transition={{ delay: 0.3 }}
                 className="mb-6"
               >
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl  pt-20 font-extrabold tracking-tight leading-[1.15] text-white">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl  pt-20 font-extrabold tracking-tight leading-[1.15] text-foreground">
                   UPIIS - Urban Police
                   Integrated Information
                   System
@@ -306,7 +454,7 @@ export default function LandingPage() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.5 }}
-                className="text-base sm:text-lg text-slate-300 leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0"
+                className="text-base sm:text-lg text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0"
               >
                 {t("landing.heroSubtitle")}
               </motion.p>
@@ -318,23 +466,59 @@ export default function LandingPage() {
                 transition={{ delay: 0.6 }}
                 className="flex flex-wrap gap-4 justify-center lg:justify-start mb-8 sm:mb-12"
               >
-                <Button
-                  size="lg"
-                  className="bg-primary hover:bg-primary/90 text-white px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 inline-flex items-center gap-3 shadow-lg hover:shadow-primary/30 group"
-                  onClick={() => scrollTo("services")}
+                <motion.div
+                  whileHover={{ 
+                    scale: 1.05,
+                    x: 5,
+                    transition: { type: "spring", stiffness: 400, damping: 10 }
+                  }}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  {t("landing.publicServices")}
-                  <Rocket className="h-4 w-4 sm:h-5 sm:w-5 group-hover:translate-x-1 transition-transform" />
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-2 border-white/30 hover:border-primary text-black hover:text-primary px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 inline-flex items-center gap-3"
-                  onClick={() => navigate("/login")}
+                  <Button
+                    size="lg"
+                    className="bg-primary hover:bg-primary/90 text-white px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 inline-flex items-center gap-3 shadow-lg hover:shadow-primary/30 group"
+                    onClick={() => scrollTo("services")}
+                  >
+                    {t("landing.publicServices")}
+                    <motion.div
+                      animate={{ x: [0, 5, 0] }}
+                      transition={{ 
+                        repeat: Infinity, 
+                        duration: 1.5,
+                        ease: "easeInOut"
+                      }}
+                    >
+                      <Rocket className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </motion.div>
+                  </Button>
+                </motion.div>
+                <motion.div
+                  whileHover={{ 
+                    scale: 1.05,
+                    x: -5,
+                    transition: { type: "spring", stiffness: 400, damping: 10 }
+                  }}
+                  whileTap={{ scale: 0.95 }}
                 >
-                  {t("landing.officerPortal")}
-                  <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
-                </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="border-2 border-border hover:border-primary text-foreground hover:text-primary px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 inline-flex items-center gap-3 bg-background/50 backdrop-blur-sm"
+                    onClick={() => navigate("/login")}
+                  >
+                    {t("landing.officerPortal")}
+                    <motion.div
+                      animate={{ rotate: [0, 10, -10, 0] }}
+                      transition={{ 
+                        repeat: Infinity, 
+                        duration: 2,
+                        ease: "easeInOut"
+                      }}
+                    >
+                      <Shield className="h-4 w-4 sm:h-5 sm:w-5" />
+                    </motion.div>
+                  </Button>
+                </motion.div>
               </motion.div>
             </motion.div>
 
@@ -346,10 +530,39 @@ export default function LandingPage() {
               className="lg:col-span-6 flex justify-center items-center"
             >
               <div className="relative w-full flex justify-center">
-                <div className="absolute inset-0  rounded-full filter blur-3xl animate-pulse"></div>
+                <motion.div 
+                  className="absolute inset-0 rounded-full filter blur-3xl"
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.3, 0.5, 0.3]
+                  }}
+                  transition={{ 
+                    repeat: Infinity, 
+                    duration: 3,
+                    ease: "easeInOut"
+                  }}
+                />
                 {/* Replace with your visual element - could be logo, illustration, or keep the orbs */}
 
-                <img src="/logo.png" alt="SafeNet" className="relative w-[56%]  ml-20 mt-10 rounded-lg object-cover" />
+                <motion.img 
+                  src="/logo.png" 
+                  alt="SafeNet" 
+                  className="relative w-[56%] ml-20 mt-10 rounded-lg object-cover"
+                  animate={{ 
+                    y: [0, -20, 0],
+                    rotate: [0, 5, -5, 0]
+                  }}
+                  transition={{ 
+                    repeat: Infinity, 
+                    duration: 4,
+                    ease: "easeInOut"
+                  }}
+                  whileHover={{
+                    scale: 1.1,
+                    rotate: 0,
+                    transition: { duration: 0.3 }
+                  }}
+                />
 
               </div>
             </motion.div>
@@ -361,7 +574,7 @@ export default function LandingPage() {
       </motion.section>
 
       {/* ══════════ STATS BAR ══════════ */}
-      <Section className="py-16 border-y border-border/50 bg-muted/30">
+      <CircularSection direction="left" className="py-16 border-y border-border/50 bg-muted/30 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, i) => {
@@ -370,14 +583,30 @@ export default function LandingPage() {
                 <motion.div
                   key={stat.label}
                   className="text-center group"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: i % 2 === 0 ? -50 : 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
+                  transition={{ 
+                    delay: i * 0.1,
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 15
+                  }}
+                  whileHover={{ 
+                    y: -8,
+                    transition: { type: "spring", stiffness: 400, damping: 10 }
+                  }}
                 >
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform duration-300">
+                  <motion.div 
+                    className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3 group-hover:bg-primary/20 transition-colors duration-300"
+                    whileHover={{ 
+                      scale: 1.15,
+                      rotate: 360,
+                      transition: { duration: 0.6 }
+                    }}
+                  >
                     <Icon className="w-6 h-6 text-primary" />
-                  </div>
+                  </motion.div>
                   <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
                     {statsLoading && i < 2 ? (
                       <span className="inline-block h-9 w-16 rounded bg-muted animate-pulse align-middle" />
@@ -391,10 +620,10 @@ export default function LandingPage() {
             })}
           </div>
         </div>
-      </Section>
+      </CircularSection>
 
       {/* ══════════ FEATURES ══════════ */}
-      <Section id="features" className="py-24 lg:py-32">
+      <CircularSection direction="right" id="features" className="py-24 lg:py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <Badge variant="outline" className="mb-4 rounded-full">
@@ -416,28 +645,49 @@ export default function LandingPage() {
                 <motion.div
                   key={feat.title}
                   className="relative rounded-2xl border border-border bg-card p-6 overflow-hidden group cursor-pointer"
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: i % 2 === 0 ? -40 : 40 }}
+                  whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.08 }}
+                  transition={{ 
+                    delay: i * 0.08,
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 15
+                  }}
                   onMouseEnter={() => setHoveredFeature(i)}
                   onMouseLeave={() => setHoveredFeature(null)}
-                  whileHover={{ y: -5 }}
+                  whileHover={{ 
+                    y: -8,
+                    x: i % 2 === 0 ? 5 : -5,
+                    transition: { type: "spring", stiffness: 400, damping: 10 }
+                  }}
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${feat.color} rounded-full blur-3xl opacity-0 group-hover:opacity-20 transition-opacity duration-500`} />
 
                   <div className="relative z-10">
-                    <div className="w-11 h-11 rounded-xl bg-primary/10 border border-border/50 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                    <motion.div 
+                      className="w-11 h-11 rounded-xl bg-primary/10 border border-border/50 flex items-center justify-center mb-4"
+                      whileHover={{ 
+                        scale: 1.15,
+                        rotate: 360,
+                        transition: { duration: 0.6 }
+                      }}
+                    >
                       <Icon className="w-5 h-5 text-primary" />
-                    </div>
+                    </motion.div>
                     <h3 className="text-base font-semibold mb-2">{feat.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{feat.desc}</p>
 
                     <motion.div
                       className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                       initial={{ x: -10 }}
-                      animate={isHovered ? { x: 0 } : { x: -10 }}
+                      animate={isHovered ? { x: [0, 5, 0] } : { x: -10 }}
+                      transition={isHovered ? { 
+                        repeat: Infinity, 
+                        duration: 1,
+                        ease: "easeInOut"
+                      } : {}}
                     >
                       <ChevronRight className="w-4 h-4 text-primary" />
                     </motion.div>
@@ -447,10 +697,10 @@ export default function LandingPage() {
             })}
           </div>
         </div>
-      </Section>
+      </CircularSection>
 
       {/* ══════════ PUBLIC SERVICES ══════════ */}
-      <Section id="services" className="py-24 lg:py-32 bg-gradient-to-b from-muted/20 to-background">
+      <CircularSection direction="left" id="services" className="py-24 lg:py-32 bg-gradient-to-b from-muted/20 to-background">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <Badge variant="outline" className="mb-4 rounded-full">
@@ -470,18 +720,47 @@ export default function LandingPage() {
               { to: "/missing", icon: Search, title: t("landing.missingPersons"), desc: t("landing.missingDesc"), color: "from-yellow-500 to-amber-500", gradient: "bg-gradient-to-br from-yellow-500/20 to-amber-500/20" },
               { to: "/safety", icon: Flame, title: t("landing.safetyInfo"), desc: t("landing.safetyDesc"), color: "from-primary to-cyan-500", gradient: "bg-gradient-to-br from-primary/20 to-cyan-500/20" },
             ].map((card, i) => (
-              <motion.div key={card.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}>
+              <motion.div 
+                key={card.title} 
+                initial={{ opacity: 0, x: (i - 1) * 50 }} 
+                whileInView={{ opacity: 1, x: 0 }} 
+                viewport={{ once: true }} 
+                transition={{ 
+                  delay: i * 0.1,
+                  type: "spring",
+                  stiffness: 100,
+                  damping: 15
+                }}
+              >
                 <Link to={card.to} className="block rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:shadow-xl group overflow-hidden relative">
-                  <div className={`absolute inset-0 ${card.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+                  <motion.div 
+                    className={`absolute inset-0 ${card.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}
+                    whileHover={{ scale: 1.05 }}
+                  />
                   <div className="relative z-10">
-                    <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-r", card.color, "bg-clip-text text-transparent")}>
-                      <card.icon className="w-6 h-6" style={{ color: "inherit" }} />
-                    </div>
+                    <motion.div 
+                      className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-gradient-to-r", card.color)}
+                      whileHover={{ 
+                        scale: 1.2,
+                        rotate: [0, -10, 10, 0],
+                        transition: { duration: 0.5 }
+                      }}
+                    >
+                      <card.icon className="w-6 h-6 text-white" />
+                    </motion.div>
                     <h3 className="font-bold text-xl mb-1">{card.title}</h3>
                     <p className="text-lg text-muted-foreground">{card.desc}</p>
-                    <span className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-3 group-hover:gap-2 transition-all duration-300">
+                    <motion.span 
+                      className="inline-flex items-center gap-1 text-sm font-medium text-primary mt-3"
+                      animate={{ gap: ["0.25rem", "0.5rem", "0.25rem"] }}
+                      transition={{ 
+                        repeat: Infinity, 
+                        duration: 1.5,
+                        ease: "easeInOut"
+                      }}
+                    >
                       View <ChevronRight className="w-3.5 h-3.5" />
-                    </span>
+                    </motion.span>
                   </div>
                 </Link>
               </motion.div>
@@ -568,10 +847,10 @@ export default function LandingPage() {
             </motion.div>
           </div>
         </div>
-      </Section>
+      </CircularSection>
 
       {/* ══════════ ABOUT SECTION ══════════ */}
-      <Section id="about" className="py-24 lg:py-32">
+      <CircularSection direction="right" id="about" className="py-24 lg:py-32">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -589,14 +868,14 @@ export default function LandingPage() {
               </p>
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: ShieldCheck, label: "Secure & Audited", desc: "Full audit trail on every action", color: "bg-blue-900" },
-                  { icon: Zap, label: "Real-Time", desc: "WebSocket-powered live updates", color: "bg-blue-900" },
-                  { icon: Brain, label: "AI-Powered", desc: "ML crime prediction engine", color: "bg-blue-900" },
-                  { icon: Globe, label: "Accessible", desc: "Public portal for citizens", color: "bg-blue-900" },
+                  { icon: ShieldCheck, label: "Secure & Audited", desc: "Full audit trail on every action", color: "bg-primary/10" },
+                  { icon: Zap, label: "Real-Time", desc: "WebSocket-powered live updates", color: "bg-primary/10" },
+                  { icon: Brain, label: "AI-Powered", desc: "ML crime prediction engine", color: "bg-primary/10" },
+                  { icon: Globe, label: "Accessible", desc: "Public portal for citizens", color: "bg-primary/10" },
                 ].map((item) => (
                   <motion.div key={item.label} className="flex gap-3 group" whileHover={{ x: 5 }}>
-                    <div className={`w-10 h-10 rounded-lg ${item.color} bg-opacity-10 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300`}>
-                      <item.icon className="w-5 h-5 text-white" />
+                    <div className={`w-10 h-10 rounded-lg ${item.color} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+                      <item.icon className="w-5 h-5 text-primary" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold">{item.label}</p>
@@ -611,10 +890,10 @@ export default function LandingPage() {
               <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-chart-5/10 rounded-3xl blur-3xl" />
               <div className="relative space-y-4">
                 {[
-                  { icon: FileText, title: "Case FIR-2026-0042", sub: "Burglary — Investigating", accent: "border-l-primary", color: "bg-blue-900" },
-                  { icon: Bell, title: "Alert: Missing Person", sub: "High priority — Broadcast to all units", accent: "border-l-primary", color: "bg-blue-900" },
-                  { icon: MapPin, title: "Patrol Unit P-07", sub: "Active — Adama Central District", accent: "border-l-primary", color: "bg-blue-900" },
-                  { icon: Flame, title: "Hotspot Detected", sub: "High risk zone — Market area, confidence 87%", accent: "border-l-primary", color: "bg-blue-900" },
+                  { icon: FileText, title: "Case FIR-2026-0042", sub: "Burglary — Investigating", accent: "border-l-primary", color: "bg-primary/10" },
+                  { icon: Bell, title: "Alert: Missing Person", sub: "High priority — Broadcast to all units", accent: "border-l-primary", color: "bg-primary/10" },
+                  { icon: MapPin, title: "Patrol Unit P-07", sub: "Active — Adama Central District", accent: "border-l-primary", color: "bg-primary/10" },
+                  { icon: Flame, title: "Hotspot Detected", sub: "High risk zone — Market area, confidence 87%", accent: "border-l-primary", color: "bg-primary/10" },
                 ].map((card, i) => (
                   <motion.div
                     key={card.title}
@@ -629,8 +908,8 @@ export default function LandingPage() {
                     whileHover={{ x: 10 }}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg  ${card.color} bg-opacity-10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                        <card.icon className="w-5 h-5 text-white" />
+                      <div className={`w-10 h-10 rounded-lg  ${card.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                        <card.icon className="w-5 h-5 text-primary" />
                       </div>
                       <div>
                         <p className="font-semibold text-sm">{card.title}</p>
@@ -643,10 +922,10 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-      </Section>
+      </CircularSection>
 
       {/* ══════════ CONTACT / EMERGENCY ══════════ */}
-      <Section id="contact" className="py-24 lg:py-32 bg-gradient-to-b from-background to-muted/20">
+      <CircularSection direction="left" id="contact" className="py-24 lg:py-32 bg-gradient-to-b from-background to-muted/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <Badge variant="destructive" className="mb-4 rounded-full">
@@ -662,10 +941,10 @@ export default function LandingPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
             {[
-              { icon: Phone, title: t("landing.emergency"), value: "911", desc: "24/7 Emergency Line", color: "bg-blue-900" },
-              { icon: Phone, title: t("landing.nonEmergency"), value: "+251 221 100 100", desc: "Adama Central Station", color: "bg-blue-900" },
-              { icon: Mail, title: "Email", value: "info@safenet.gov.et", desc: t("landing.generalInquiries"), color: "bg-blue-900" },
-              { icon: MapPinned, title: t("landing.visitUs"), value: "Adama City", desc: "Central Police HQ", color: "bg-blue-900" },
+              { icon: Phone, title: t("landing.emergency"), value: "911", desc: "24/7 Emergency Line", color: "bg-primary/10" },
+              { icon: Phone, title: t("landing.nonEmergency"), value: "+251 221 100 100", desc: "Adama Central Station", color: "bg-primary/10" },
+              { icon: Mail, title: "Email", value: "info@safenet.gov.et", desc: t("landing.generalInquiries"), color: "bg-primary/10" },
+              { icon: MapPinned, title: t("landing.visitUs"), value: "Adama City", desc: "Central Police HQ", color: "bg-primary/10" },
             ].map((contact, i) => (
               <motion.div
                 key={contact.title}
@@ -676,8 +955,8 @@ export default function LandingPage() {
                 transition={{ delay: i * 0.1 }}
                 whileHover={{ y: -5 }}
               >
-                <div className={`w-14 h-14 rounded-2xl  ${contact.color} bg-opacity-10 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                  <contact.icon className="w-7 h-7 text-white" />
+                <div className={`w-14 h-14 rounded-2xl  ${contact.color} flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300`}>
+                  <contact.icon className="w-7 h-7 text-primary" />
                 </div>
                 <h3 className="font-semibold mb-1">{contact.title}</h3>
                 <p className="font-bold text-lg mb-1 bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">{contact.value}</p>
@@ -686,10 +965,16 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
-      </Section>
+      </CircularSection>
 
       {/* ══════════ FOOTER ══════════ */}
-      <footer className="border-t border-border bg-gradient-to-b from-background to-muted/30">
+      <motion.footer 
+        className="border-t border-border bg-gradient-to-b from-background to-muted/30"
+        initial={{ opacity: 0, y: 50 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
@@ -755,7 +1040,7 @@ export default function LandingPage() {
             </p>
           </div>
         </div>
-      </footer>
+      </motion.footer>
     </div>
   )
 }

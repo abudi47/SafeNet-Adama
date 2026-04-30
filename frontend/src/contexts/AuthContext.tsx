@@ -28,7 +28,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       const { data } = await authAPI.getMe();
-      setUser(data.data);
+      const u = data.data as User & { station?: User['stationId'] };
+      setUser({ ...u, stationId: u.stationId ?? u.station } as User);
       setToken(storedToken);
       connectSocket(storedToken);
     } catch {
@@ -47,7 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (badgeNumber: string, password: string) => {
     const { data } = await authAPI.login(badgeNumber, password);
-    const { token: newToken, refreshToken, user: userData } = data.data;
+    const { token: newToken, refreshToken, user: rawUser } = data.data;
+    const raw = rawUser as User & { station?: User["stationId"] };
+    const userData = { ...raw, stationId: raw.stationId ?? raw.station } as User;
     localStorage.setItem('safenet_token', newToken);
     localStorage.setItem('safenet_refresh_token', refreshToken);
     setToken(newToken);

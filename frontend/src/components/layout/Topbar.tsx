@@ -2,8 +2,8 @@ import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-  Menu, Bell, Sun, Moon, Monitor, LogOut, User,
-  ChevronDown,
+  Menu, Bell, Sun, Moon, Monitor, LogOut, User as UserIcon,
+  ChevronDown, MapPin,
 } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import { useTheme } from "@/contexts/ThemeContext"
@@ -22,7 +22,14 @@ import { getInitials } from "@/lib/utils"
 import { getSocket } from "@/lib/socket"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 import { useTranslation } from "react-i18next"
-import type { Alert } from "@/types"
+import type { Alert, User } from "@/types"
+
+function stationScopeLabel(stationId: User["stationId"] | undefined): string | null {
+  if (!stationId || typeof stationId === "string") return null
+  const s = stationId
+  if (s.stationCode && s.name) return `${s.stationCode} · ${s.name}`
+  return s.stationCode || s.name || null
+}
 
 interface TopbarProps {
   onMenuClick: () => void
@@ -58,16 +65,27 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   }
 
   const unreadCount = notifications.filter((n) => n.status === "active").length
+  const stationLabel = stationScopeLabel(user?.stationId)
 
   return (
-    <header className="h-16 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between px-4 lg:px-6 shrink-0 sticky top-0 z-30">
+    <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-4 lg:px-6 shrink-0 sticky top-0 z-30 shadow-sm">
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="lg:hidden" onClick={onMenuClick}>
+        <Button variant="ghost" size="icon" className="lg:hidden hover:bg-accent" onClick={onMenuClick}>
           <Menu className="w-5 h-5" />
         </Button>
-        <Badge variant="outline" className="hidden sm:inline-flex capitalize text-[10px] font-semibold tracking-wide">
+        <Badge variant="outline" className="hidden sm:inline-flex capitalize text-[10px] font-semibold tracking-wide bg-primary/5 border-primary/20">
           {user?.role}
         </Badge>
+        {stationLabel && (
+          <Badge
+            variant="secondary"
+            className="hidden md:inline-flex items-center gap-1 max-w-[220px] text-[10px] font-medium border-border/60"
+            title={stationLabel}
+          >
+            <MapPin className="w-3 h-3 shrink-0 opacity-70" />
+            <span className="truncate">{stationLabel}</span>
+          </Badge>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
@@ -185,7 +203,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate("/profile")}>
-              <User className="w-4 h-4 mr-2" /> {t("nav.profile")}
+              <UserIcon className="w-4 h-4 mr-2" /> {t("nav.profile")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">

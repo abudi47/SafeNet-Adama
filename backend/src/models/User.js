@@ -63,6 +63,14 @@ const userSchema = new mongoose.Schema(
       },
       default: 'active',
     },
+    phoneNumber: {
+      type: String,
+      trim: true,
+    },
+    fcmToken: {
+      type: String,
+      select: false,
+    },
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
     refreshToken: { type: String, select: false },

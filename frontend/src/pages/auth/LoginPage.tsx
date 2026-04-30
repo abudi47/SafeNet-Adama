@@ -2,15 +2,42 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { motion } from "framer-motion"
-import { Eye, EyeOff, Loader2 } from "lucide-react"
+import { ChevronDown, Eye, EyeOff, Loader2, MapPin } from "lucide-react"
 import { useAuth } from "@/contexts/AuthContext"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 import { Button } from "@/components/ui/button"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 
+/** Sync with backend `seedDistrictTestUsers.js` / main seed — one CSO per station. */
+const DISTRICT_TEST_PASSWORD = "DistrictTest@2026"
+
+const DISTRICT_CSO_TESTERS = [
+  { code: "ADA-01", badge: "TST-ADA01", label: "Central" },
+  { code: "ADA-02", badge: "TST-ADA02", label: "East" },
+  { code: "ADA-03", badge: "TST-ADA03", label: "West" },
+  { code: "ADA-04", badge: "TST-ADA04", label: "North" },
+] as const
+
+const OTHER_DEV_ACCOUNTS = [
+  { badge: "POL-001", pass: "Admin@2026", role: "Admin", name: "Dawit Mengistu" },
+  { badge: "POL-002", pass: "Commander@2026", role: "Commander", name: "Ibrahim Hassan" },
+  { badge: "POL-010", pass: "CsoUser@2026", role: "CSO", name: "Meron Tadesse" },
+  { badge: "POL-042", pass: "Investigator@2026", role: "Investigator", name: "Sara Bekele" },
+  { badge: "POL-067", pass: "Officer@2026", role: "Officer", name: "Alemu Worku" },
+] as const
+
 export default function LoginPage() {
+  const [districtCode, setDistrictCode] = useState<string>("")
   const [badgeNumber, setBadgeNumber] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -19,6 +46,15 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const { toast } = useToast()
   const { t } = useTranslation()
+
+  const applyDistrictTester = (code: string) => {
+    setDistrictCode(code)
+    const row = DISTRICT_CSO_TESTERS.find((r) => r.code === code)
+    if (row) {
+      setBadgeNumber(row.badge)
+      setPassword(DISTRICT_TEST_PASSWORD)
+    }
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -93,45 +129,82 @@ export default function LoginPage() {
       </div>
 
       {/* Right panel - login form */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12 bg-background">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-8 bg-background">
         <motion.div
-          className="w-full max-w-md"
+          className="w-full max-w-[380px] shrink-0"
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5 }}
         >
           {/* Mobile logo */}
-          <div className="flex items-center gap-3 mb-8 lg:hidden">
-            <img src="/logo.png" alt="SafeNet" className="w-10 h-10 rounded-xl object-cover" />
-            <span className="text-xl font-bold tracking-tight">{t("common.appFull")}</span>
+          <div className="flex items-center gap-2 mb-4 lg:hidden">
+            <img src="/logo.png" alt="SafeNet" className="w-9 h-9 rounded-lg object-cover" />
+            <span className="text-lg font-bold tracking-tight">{t("common.appFull")}</span>
           </div>
 
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-end mb-2">
             <LanguageSwitcher variant="outline" showLabel />
           </div>
 
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold tracking-tight">{t("auth.loginTitle")}</h2>
-            <p className="text-muted-foreground mt-2">{t("auth.loginSubtitle")}</p>
+          <div className="mb-4">
+            <h2 className="text-xl font-bold tracking-tight">{t("auth.loginTitle")}</h2>
+            <p className="text-muted-foreground text-sm mt-1 leading-snug">{t("auth.loginSubtitle")}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="badge">{t("auth.badgeNumber")}</Label>
+          {/* District test — compact */}
+          <div className="mb-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-2.5 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+              {t("auth.districtTestSection")}
+            </div>
+            <Select
+              value={districtCode || undefined}
+              onValueChange={(v) => applyDistrictTester(v)}
+              disabled={isLoading}
+            >
+              <SelectTrigger id="district-test" className="h-9 w-full bg-background text-sm">
+                <SelectValue placeholder={t("auth.selectDistrict")} />
+              </SelectTrigger>
+              <SelectContent>
+                {DISTRICT_CSO_TESTERS.map((row) => (
+                  <SelectItem key={row.code} value={row.code} className="text-sm">
+                    {row.code} — {row.label} · {row.badge}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Collapsible>
+              <CollapsibleTrigger className="flex w-full items-center gap-1 text-left text-[10px] text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-180">
+                <span className="underline-offset-2 hover:underline">{t("auth.districtTestNotes")}</span>
+                <ChevronDown className="w-3 h-3 shrink-0 transition-transform duration-200" />
+              </CollapsibleTrigger>
+              <CollapsibleContent className="space-y-1 pt-1.5">
+                <p className="text-[10px] text-muted-foreground leading-snug">{t("auth.districtTestHint")}</p>
+                <p className="text-[10px] text-muted-foreground/90 font-mono leading-snug">{t("auth.districtPasswordNote")}</p>
+              </CollapsibleContent>
+            </Collapsible>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="badge" className="text-xs">{t("auth.badgeNumber")}</Label>
               <Input
                 id="badge"
-                placeholder="e.g. POL-001"
+                placeholder="e.g. POL-001 or TST-ADA01"
                 value={badgeNumber}
-                onChange={(e) => setBadgeNumber(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setDistrictCode("")
+                  setBadgeNumber(e.target.value.toUpperCase())
+                }}
                 disabled={isLoading}
-                className="h-11"
+                className="h-9 text-sm"
                 autoComplete="username"
                 autoFocus
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">{t("auth.password")}</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-xs">{t("auth.password")}</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -140,7 +213,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isLoading}
-                  className="h-11 pr-10"
+                  className="h-9 pr-9 text-sm"
                   autoComplete="current-password"
                 />
                 <button
@@ -154,7 +227,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <Button type="submit" className="w-full h-11 font-semibold" disabled={isLoading}>
+            <Button type="submit" className="w-full h-9 font-semibold text-sm" disabled={isLoading}>
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -166,43 +239,42 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+          <p className="mt-3 text-center text-xs text-muted-foreground">
             {t("auth.forgotPassword")}{" "}
             <a href="/forgot-password" className="text-primary hover:underline font-medium">
               Reset it here
             </a>
           </p>
 
-          {/* Dev/Test Quick Login */}
-          <div className="mt-8 pt-5 border-t border-border">
-            <p className="text-xs font-semibold text-muted-foreground mb-3 text-center uppercase tracking-wider">
-              {t("auth.testAccounts")}
-            </p>
-            <div className="grid grid-cols-3 gap-1.5 max-h-[220px] overflow-y-auto pr-1">
-              {[
-                { badge: "POL-001", pass: "Admin@2026", role: "Admin", name: "Dawit Mengistu" },
-                { badge: "POL-002", pass: "Commander@2026", role: "Commander", name: "Ibrahim Hassan" },
-                { badge: "POL-010", pass: "CsoUser@2026", role: "CSO", name: "Meron Tadesse" },
-                { badge: "POL-042", pass: "Investigator@2026", role: "Investigator", name: "Sara Bekele" },
-                { badge: "POL-067", pass: "Officer@2026", role: "Officer", name: "Alemu Worku" },
-              ].map((cred) => (
-                <button
-                  key={cred.badge}
-                  type="button"
-                  onClick={() => { setBadgeNumber(cred.badge); setPassword(cred.pass) }}
-                  className="flex items-center justify-between w-full px-3 py-2 rounded-lg text-left text-sm bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all group"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-[10px] font-bold uppercase text-primary shrink-0">{cred.role}</span>
-                  </div>
-
-                </button>
-              ))}
-            </div>
-            <p className="text-[10px] text-muted-foreground/60 text-center mt-2">
-              Click any account to fill credentials, then press Sign In
-            </p>
-          </div>
+          <Collapsible defaultOpen={false} className="mt-4 border-t border-border pt-3">
+            <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-180">
+              <span>{t("auth.otherTestAccounts")}</span>
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 transition-transform duration-200" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 pt-2">
+                {OTHER_DEV_ACCOUNTS.map((cred) => (
+                  <button
+                    key={cred.badge}
+                    type="button"
+                    title={`${cred.name} · ${cred.pass}`}
+                    onClick={() => {
+                      setDistrictCode("")
+                      setBadgeNumber(cred.badge)
+                      setPassword(cred.pass)
+                    }}
+                    className="flex flex-col items-center justify-center gap-0.5 min-h-[3.25rem] px-1 py-1.5 rounded-md text-center bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all"
+                  >
+                    <span className="text-[9px] font-bold uppercase text-primary leading-none">{cred.role}</span>
+                    <span className="font-mono text-[8px] sm:text-[9px] text-foreground leading-tight text-center break-all">{cred.badge}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-[9px] text-muted-foreground/70 text-center mt-1.5 leading-tight">
+                {t("auth.fillAndSignIn")} · {t("auth.signIn")}
+              </p>
+            </CollapsibleContent>
+          </Collapsible>
         </motion.div>
       </div>
     </div>
