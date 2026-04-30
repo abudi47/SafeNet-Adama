@@ -42,6 +42,31 @@ services:
         sync: false
       - key: APP_PUBLIC_URL
         sync: false
+      # National ID microservice (deploy safenet-national-id below first, then set URL in Render dashboard)
+      - key: NATIONAL_ID_SERVICE_URL
+        sync: false
+      - key: NATIONAL_ID_SERVICE_KEY
+        sync: false
+
+  # ─── National ID Service (Fayda) ───
+  - type: web
+    name: safenet-national-id
+    runtime: docker
+    region: frankfurt
+    rootDir: national-id-service
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "6010"
+      - key: MONGODB_URI
+        sync: false
+      - key: API_KEY
+        sync: false
+      # Backend on Render calls this service server-to-server (not browsers)
+      - key: CORS_ORIGIN
+        value: "https://safenet-adama.onrender.com"
 
   # ─── Backend Keepalive Pinger (Cron) ───
   - type: cron
