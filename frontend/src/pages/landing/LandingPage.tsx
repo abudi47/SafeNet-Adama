@@ -710,7 +710,7 @@ export default function LandingPage() {
                 {[
                   { key: "features", label: t("landing.features") },
                   { key: "services", label: t("landing.services") },
-                  { key: "about", label: "About" },
+                  { key: "about", label: t("landing.about") },
                   { key: "contact", label: t("landing.contact") },
                 ].map((item) => (
                   <button
