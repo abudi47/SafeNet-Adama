@@ -18,26 +18,32 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 
-/** Sync with backend `seedDistrictTestUsers.js` / main seed — one CSO per station. */
-const DISTRICT_TEST_PASSWORD = "DistrictTest@2026"
-
-const DISTRICT_CSO_TESTERS = [
-  { code: "ADA-01", badge: "TST-ADA01", label: "Central" },
-  { code: "ADA-02", badge: "TST-ADA02", label: "East" },
-  { code: "ADA-03", badge: "TST-ADA03", label: "West" },
-  { code: "ADA-04", badge: "TST-ADA04", label: "North" },
-] as const
-
-const OTHER_DEV_ACCOUNTS = [
-  { badge: "POL-001", pass: "Admin@2026", role: "Admin", name: "Dawit Mengistu" },
-  { badge: "POL-002", pass: "Commander@2026", role: "Commander", name: "Ibrahim Hassan" },
-  { badge: "POL-010", pass: "CsoUser@2026", role: "CSO", name: "Meron Tadesse" },
-  { badge: "POL-042", pass: "Investigator@2026", role: "Investigator", name: "Sara Bekele" },
-  { badge: "POL-067", pass: "Officer@2026", role: "Officer", name: "Alemu Worku" },
+/** Test credentials for multi-station setup */
+const STATION_TEST_CREDENTIALS = [
+  // Station 01 - Central
+  { station: "Central", badge: "CMD-01", pass: "Commander@2026", role: "Commander" },
+  { station: "Central", badge: "CSO-01-01", pass: "CSO@2026", role: "CSO" },
+  { station: "Central", badge: "INV-01-01", pass: "Investigator@2026", role: "Investigator" },
+  { station: "Central", badge: "OFF-01-01", pass: "Officer@2026", role: "Officer" },
+  
+  // Station 02 - East
+  { station: "East", badge: "CMD-02", pass: "Commander@2026", role: "Commander" },
+  { station: "East", badge: "CSO-02-01", pass: "CSO@2026", role: "CSO" },
+  { station: "East", badge: "INV-02-01", pass: "Investigator@2026", role: "Investigator" },
+  { station: "East", badge: "OFF-02-01", pass: "Officer@2026", role: "Officer" },
+  
+  // Station 03 - West
+  { station: "West", badge: "CMD-03", pass: "Commander@2026", role: "Commander" },
+  { station: "West", badge: "CSO-03-01", pass: "CSO@2026", role: "CSO" },
+  { station: "West", badge: "INV-03-01", pass: "Investigator@2026", role: "Investigator" },
+  { station: "West", badge: "OFF-03-01", pass: "Officer@2026", role: "Officer" },
+  
+  // City-wide Admin
+  { station: "City-wide", badge: "ADM-001", pass: "Admin@2026", role: "Admin" },
 ] as const
 
 export default function LoginPage() {
-  const [districtCode, setDistrictCode] = useState<string>("")
+  const [selectedStation, setSelectedStation] = useState<string>("")
   const [badgeNumber, setBadgeNumber] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -47,13 +53,9 @@ export default function LoginPage() {
   const { toast } = useToast()
   const { t } = useTranslation()
 
-  const applyDistrictTester = (code: string) => {
-    setDistrictCode(code)
-    const row = DISTRICT_CSO_TESTERS.find((r) => r.code === code)
-    if (row) {
-      setBadgeNumber(row.badge)
-      setPassword(DISTRICT_TEST_PASSWORD)
-    }
+  const applyTestCredential = (badge: string, pass: string) => {
+    setBadgeNumber(badge)
+    setPassword(pass)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -151,36 +153,78 @@ export default function LoginPage() {
             <p className="text-muted-foreground text-sm mt-1 leading-snug">{t("auth.loginSubtitle")}</p>
           </div>
 
-          {/* District test — compact */}
+          {/* Quick Test Credentials */}
           <div className="mb-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-2.5 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
-              {t("auth.districtTestSection")}
+              Quick Test Login
             </div>
             <Select
-              value={districtCode || undefined}
-              onValueChange={(v) => applyDistrictTester(v)}
+              value={selectedStation || undefined}
+              onValueChange={(v) => setSelectedStation(v)}
               disabled={isLoading}
             >
-              <SelectTrigger id="district-test" className="h-9 w-full bg-background text-sm">
-                <SelectValue placeholder={t("auth.selectDistrict")} />
+              <SelectTrigger id="station-select" className="h-9 w-full bg-background text-sm">
+                <SelectValue placeholder="Select Station & Role" />
               </SelectTrigger>
               <SelectContent>
-                {DISTRICT_CSO_TESTERS.map((row) => (
-                  <SelectItem key={row.code} value={row.code} className="text-sm">
-                    {row.code} — {row.label} · {row.badge}
+                <SelectItem value="central" className="text-sm font-semibold">Central Station</SelectItem>
+                {STATION_TEST_CREDENTIALS.filter(c => c.station === "Central").map((cred) => (
+                  <SelectItem key={cred.badge} value={cred.badge} className="text-sm pl-6">
+                    {cred.role} - {cred.badge}
+                  </SelectItem>
+                ))}
+                
+                <SelectItem value="east" className="text-sm font-semibold mt-2">East Station</SelectItem>
+                {STATION_TEST_CREDENTIALS.filter(c => c.station === "East").map((cred) => (
+                  <SelectItem key={cred.badge} value={cred.badge} className="text-sm pl-6">
+                    {cred.role} - {cred.badge}
+                  </SelectItem>
+                ))}
+                
+                <SelectItem value="west" className="text-sm font-semibold mt-2">West Station</SelectItem>
+                {STATION_TEST_CREDENTIALS.filter(c => c.station === "West").map((cred) => (
+                  <SelectItem key={cred.badge} value={cred.badge} className="text-sm pl-6">
+                    {cred.role} - {cred.badge}
+                  </SelectItem>
+                ))}
+                
+                <SelectItem value="admin" className="text-sm font-semibold mt-2">City-wide</SelectItem>
+                {STATION_TEST_CREDENTIALS.filter(c => c.station === "City-wide").map((cred) => (
+                  <SelectItem key={cred.badge} value={cred.badge} className="text-sm pl-6">
+                    {cred.role} - {cred.badge}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            
+            {selectedStation && selectedStation !== "central" && selectedStation !== "east" && selectedStation !== "west" && selectedStation !== "admin" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="w-full h-8 text-xs"
+                onClick={() => {
+                  const cred = STATION_TEST_CREDENTIALS.find(c => c.badge === selectedStation);
+                  if (cred) applyTestCredential(cred.badge, cred.pass);
+                }}
+              >
+                Fill Credentials
+              </Button>
+            )}
+            
             <Collapsible>
               <CollapsibleTrigger className="flex w-full items-center gap-1 text-left text-[10px] text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-180">
-                <span className="underline-offset-2 hover:underline">{t("auth.districtTestNotes")}</span>
+                <span className="underline-offset-2 hover:underline">Test Credentials Info</span>
                 <ChevronDown className="w-3 h-3 shrink-0 transition-transform duration-200" />
               </CollapsibleTrigger>
               <CollapsibleContent className="space-y-1 pt-1.5">
-                <p className="text-[10px] text-muted-foreground leading-snug">{t("auth.districtTestHint")}</p>
-                <p className="text-[10px] text-muted-foreground/90 font-mono leading-snug">{t("auth.districtPasswordNote")}</p>
+                <p className="text-[10px] text-muted-foreground leading-snug">
+                  Each station has Commander, CSO, Investigator, and Officer accounts.
+                </p>
+                <p className="text-[10px] text-muted-foreground/90 font-mono leading-snug">
+                  All passwords follow the pattern: Role@2026
+                </p>
               </CollapsibleContent>
             </Collapsible>
           </div>
@@ -190,10 +234,10 @@ export default function LoginPage() {
               <Label htmlFor="badge" className="text-xs">{t("auth.badgeNumber")}</Label>
               <Input
                 id="badge"
-                placeholder="e.g. POL-001 or TST-ADA01"
+                placeholder="e.g. CMD-01, CSO-01-01, INV-02-01"
                 value={badgeNumber}
                 onChange={(e) => {
-                  setDistrictCode("")
+                  setSelectedStation("")
                   setBadgeNumber(e.target.value.toUpperCase())
                 }}
                 disabled={isLoading}
@@ -248,30 +292,85 @@ export default function LoginPage() {
 
           <Collapsible defaultOpen={false} className="mt-4 border-t border-border pt-3">
             <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-180">
-              <span>{t("auth.otherTestAccounts")}</span>
+              <span>Quick Fill Buttons</span>
               <ChevronDown className="w-3.5 h-3.5 shrink-0 transition-transform duration-200" />
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 pt-2">
-                {OTHER_DEV_ACCOUNTS.map((cred) => (
-                  <button
-                    key={cred.badge}
-                    type="button"
-                    title={`${cred.name} · ${cred.pass}`}
-                    onClick={() => {
-                      setDistrictCode("")
-                      setBadgeNumber(cred.badge)
-                      setPassword(cred.pass)
-                    }}
-                    className="flex flex-col items-center justify-center gap-0.5 min-h-[3.25rem] px-1 py-1.5 rounded-md text-center bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all"
-                  >
-                    <span className="text-[9px] font-bold uppercase text-primary leading-none">{cred.role}</span>
-                    <span className="font-mono text-[8px] sm:text-[9px] text-foreground leading-tight text-center break-all">{cred.badge}</span>
-                  </button>
-                ))}
+              <div className="space-y-2 pt-2">
+                {/* Admin */}
+                <div>
+                  <p className="text-[9px] font-semibold text-muted-foreground mb-1">City-wide Admin</p>
+                  <div className="grid grid-cols-1 gap-1">
+                    {STATION_TEST_CREDENTIALS.filter(c => c.station === "City-wide").map((cred) => (
+                      <button
+                        key={cred.badge}
+                        type="button"
+                        onClick={() => applyTestCredential(cred.badge, cred.pass)}
+                        className="flex items-center justify-between px-2 py-1.5 rounded-md text-left bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all"
+                      >
+                        <span className="text-[10px] font-semibold text-primary">{cred.role}</span>
+                        <span className="font-mono text-[9px] text-foreground">{cred.badge}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* Central Station */}
+                <div>
+                  <p className="text-[9px] font-semibold text-muted-foreground mb-1">Central Station</p>
+                  <div className="grid grid-cols-2 gap-1">
+                    {STATION_TEST_CREDENTIALS.filter(c => c.station === "Central").map((cred) => (
+                      <button
+                        key={cred.badge}
+                        type="button"
+                        onClick={() => applyTestCredential(cred.badge, cred.pass)}
+                        className="flex flex-col items-start px-2 py-1.5 rounded-md text-left bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all"
+                      >
+                        <span className="text-[9px] font-semibold text-primary">{cred.role}</span>
+                        <span className="font-mono text-[8px] text-foreground">{cred.badge}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* East Station */}
+                <div>
+                  <p className="text-[9px] font-semibold text-muted-foreground mb-1">East Station</p>
+                  <div className="grid grid-cols-2 gap-1">
+                    {STATION_TEST_CREDENTIALS.filter(c => c.station === "East").map((cred) => (
+                      <button
+                        key={cred.badge}
+                        type="button"
+                        onClick={() => applyTestCredential(cred.badge, cred.pass)}
+                        className="flex flex-col items-start px-2 py-1.5 rounded-md text-left bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all"
+                      >
+                        <span className="text-[9px] font-semibold text-primary">{cred.role}</span>
+                        <span className="font-mono text-[8px] text-foreground">{cred.badge}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                
+                {/* West Station */}
+                <div>
+                  <p className="text-[9px] font-semibold text-muted-foreground mb-1">West Station</p>
+                  <div className="grid grid-cols-2 gap-1">
+                    {STATION_TEST_CREDENTIALS.filter(c => c.station === "West").map((cred) => (
+                      <button
+                        key={cred.badge}
+                        type="button"
+                        onClick={() => applyTestCredential(cred.badge, cred.pass)}
+                        className="flex flex-col items-start px-2 py-1.5 rounded-md text-left bg-muted/50 hover:bg-muted border border-transparent hover:border-border transition-all"
+                      >
+                        <span className="text-[9px] font-semibold text-primary">{cred.role}</span>
+                        <span className="font-mono text-[8px] text-foreground">{cred.badge}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <p className="text-[9px] text-muted-foreground/70 text-center mt-1.5 leading-tight">
-                {t("auth.fillAndSignIn")} · {t("auth.signIn")}
+              <p className="text-[9px] text-muted-foreground/70 text-center mt-2 leading-tight">
+                Click any button to fill credentials, then click Sign In
               </p>
             </CollapsibleContent>
           </Collapsible>
