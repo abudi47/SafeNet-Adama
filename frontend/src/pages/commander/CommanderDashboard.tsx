@@ -135,10 +135,10 @@ export default function CommanderDashboard() {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800';
-      case 'medium': return 'bg-yellow-100 text-yellow-800';
-      case 'low': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'high': return 'bg-red-100 text-red-800 dark:bg-red-950/30 dark:text-red-300';
+      case 'medium': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/30 dark:text-yellow-300';
+      case 'low': return 'bg-blue-100 text-blue-800 dark:bg-blue-950/30 dark:text-blue-300';
+      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300';
     }
   };
 
@@ -156,7 +156,7 @@ export default function CommanderDashboard() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading dashboard...</p>
         </div>
       </div>
     );
@@ -260,10 +260,10 @@ export default function CommanderDashboard() {
                 {unassignedCases.map((caseItem) => (
                   <div
                     key={caseItem._id}
-                    className={`p-4 border rounded-lg cursor-pointer transition-colors ${
+                    className={`p-4 border rounded-lg cursor-pointer transition-all duration-300 hover:shadow-md ${
                       selectedCase?._id === caseItem._id
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'hover:border-gray-400'
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20 shadow-lg shadow-blue-500/10'
+                        : 'hover:border-gray-400 hover:-translate-y-0.5'
                     }`}
                     onClick={() => loadSuggestions(caseItem)}
                   >
@@ -311,7 +311,7 @@ export default function CommanderDashboard() {
             ) : loadingSuggestions ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                <p className="mt-2 text-gray-600">Analyzing officers...</p>
+                <p className="mt-2 text-gray-600 dark:text-gray-400">Analyzing officers...</p>
               </div>
             ) : suggestions.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
@@ -323,7 +323,7 @@ export default function CommanderDashboard() {
                 {suggestions.map((suggestion, index) => (
                   <div
                     key={suggestion.officer._id}
-                    className="p-4 border rounded-lg hover:border-blue-400 transition-colors"
+                    className="p-4 border rounded-lg hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-0.5"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -335,9 +335,9 @@ export default function CommanderDashboard() {
                         <div className="mt-2 space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-sm text-gray-600">Score:</span>
-                            <div className="flex-1 bg-gray-200 rounded-full h-2">
+                            <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                               <div
-                                className="bg-blue-600 h-2 rounded-full"
+                                className="bg-blue-600 h-2 rounded-full transition-all duration-500"
                                 style={{ width: `${(suggestion.score / 150) * 100}%` }}
                               />
                             </div>

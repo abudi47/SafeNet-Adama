@@ -69,11 +69,11 @@ export default function NotificationBell() {
   const getPriorityBg = (priority: string) => {
     switch (priority) {
       case 'critical':
-        return 'bg-red-50 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-950/30';
+        return 'bg-red-50 dark:bg-red-950/20 hover:bg-red-100 dark:hover:bg-red-950/30 hover:shadow-md hover:shadow-red-500/10 transition-all duration-300';
       case 'urgent':
-        return 'bg-orange-50 dark:bg-orange-950/20 hover:bg-orange-100 dark:hover:bg-orange-950/30';
+        return 'bg-orange-50 dark:bg-orange-950/20 hover:bg-orange-100 dark:hover:bg-orange-950/30 hover:shadow-md hover:shadow-orange-500/10 transition-all duration-300';
       default:
-        return 'bg-blue-50 dark:bg-blue-950/20 hover:bg-blue-100 dark:hover:bg-blue-950/30';
+        return 'bg-blue-50 dark:bg-blue-950/20 hover:bg-blue-100 dark:hover:bg-blue-950/30 hover:shadow-md hover:shadow-blue-500/10 transition-all duration-300';
     }
   };
 

@@ -215,7 +215,7 @@ export default function ActionsPage() {
 
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-red-200 dark:border-red-900">
+        <Card className="border-red-200 dark:border-red-900 hover:border-red-300 dark:hover:border-red-800 hover:shadow-lg hover:shadow-red-500/10 transition-all duration-300 hover:-translate-y-1">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <span className="text-red-600 dark:text-red-400">🔴</span>
@@ -232,7 +232,7 @@ export default function ActionsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-orange-200 dark:border-orange-900">
+        <Card className="border-orange-200 dark:border-orange-900 hover:border-orange-300 dark:hover:border-orange-800 hover:shadow-lg hover:shadow-orange-500/10 transition-all duration-300 hover:-translate-y-1">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <span className="text-orange-600 dark:text-orange-400">⚠️</span>
@@ -249,7 +249,7 @@ export default function ActionsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-blue-200 dark:border-blue-900">
+        <Card className="border-blue-200 dark:border-blue-900 hover:border-blue-300 dark:hover:border-blue-800 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-1">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <span className="text-blue-600 dark:text-blue-400">ℹ️</span>
