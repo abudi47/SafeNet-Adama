@@ -19,13 +19,29 @@ async function callML(path, options = {}) {
 
 exports.list = async (req, res, next) => {
   try {
-    const { riskLevel, crimeType } = req.query;
+    const { riskLevel, crimeType, page = 1, limit = 50 } = req.query;
     const filter = {};
     if (riskLevel) filter.riskLevel = riskLevel;
     if (crimeType) filter.crimeType = crimeType;
 
-    const hotspots = await Hotspot.find(filter).sort({ riskLevel: -1, confidenceScore: -1 }).lean();
-    res.json({ success: true, data: hotspots });
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
+    const skip = (pageNum - 1) * limitNum;
+
+    const [hotspots, total] = await Promise.all([
+      Hotspot.find(filter)
+        .sort({ riskLevel: -1, confidenceScore: -1 })
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      Hotspot.countDocuments(filter)
+    ]);
+
+    res.json({
+      success: true,
+      data: hotspots,
+      pagination: { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) }
+    });
   } catch (err) {
     next(err);
   }

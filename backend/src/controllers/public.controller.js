@@ -134,11 +134,28 @@ exports.trackCase = async (req, res, next) => {
   }
 };
 
+// Cache for wanted/missing persons lists (5 minutes TTL)
+const WANTED_MISSING_TTL_MS = 5 * 60 * 1000;
+const wantedCache = { value: null, expiresAt: 0, pagination: null };
+const missingCache = { value: null, expiresAt: 0, pagination: null };
+
 exports.getWanted = async (req, res, next) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 12;
     const skip = (page - 1) * limit;
+
+    // Check cache for this specific page
+    const now = Date.now();
+    const cacheKey = `${page}-${limit}`;
+    if (wantedCache.value && wantedCache.expiresAt > now && wantedCache.pagination?.key === cacheKey) {
+      return res.json({ 
+        success: true, 
+        data: wantedCache.value, 
+        pagination: wantedCache.pagination.data,
+        cached: true 
+      });
+    }
 
     const [records, total] = await Promise.all([
       CriminalRecord.find({ wantedStatus: 'wanted' })
@@ -150,7 +167,14 @@ exports.getWanted = async (req, res, next) => {
       CriminalRecord.countDocuments({ wantedStatus: 'wanted' }),
     ]);
 
-    res.json({ success: true, data: records, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+    const paginationData = { page, limit, total, pages: Math.ceil(total / limit) };
+    
+    // Cache the result
+    wantedCache.value = records;
+    wantedCache.expiresAt = now + WANTED_MISSING_TTL_MS;
+    wantedCache.pagination = { key: cacheKey, data: paginationData };
+
+    res.json({ success: true, data: records, pagination: paginationData });
   } catch (err) {
     next(err);
   }
@@ -162,6 +186,18 @@ exports.getMissing = async (req, res, next) => {
     const limit = parseInt(req.query.limit) || 12;
     const skip = (page - 1) * limit;
 
+    // Check cache for this specific page
+    const now = Date.now();
+    const cacheKey = `${page}-${limit}`;
+    if (missingCache.value && missingCache.expiresAt > now && missingCache.pagination?.key === cacheKey) {
+      return res.json({ 
+        success: true, 
+        data: missingCache.value, 
+        pagination: missingCache.pagination.data,
+        cached: true 
+      });
+    }
+
     const [records, total] = await Promise.all([
       CriminalRecord.find({ wantedStatus: 'missing' })
         .select('fullName photo physicalDescription address dateOfBirth createdAt')
@@ -172,7 +208,14 @@ exports.getMissing = async (req, res, next) => {
       CriminalRecord.countDocuments({ wantedStatus: 'missing' }),
     ]);
 
-    res.json({ success: true, data: records, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+    const paginationData = { page, limit, total, pages: Math.ceil(total / limit) };
+    
+    // Cache the result
+    missingCache.value = records;
+    missingCache.expiresAt = now + WANTED_MISSING_TTL_MS;
+    missingCache.pagination = { key: cacheKey, data: paginationData };
+
+    res.json({ success: true, data: records, pagination: paginationData });
   } catch (err) {
     next(err);
   }
@@ -180,12 +223,25 @@ exports.getMissing = async (req, res, next) => {
 
 exports.getHotspots = async (req, res, next) => {
   try {
-    const hotspots = await Hotspot.find()
-      .select('zoneName riskLevel geometry crimeType lastUpdated')
-      .sort({ riskLevel: -1 })
-      .lean();
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 50;
+    const skip = (page - 1) * limit;
 
-    res.json({ success: true, data: hotspots });
+    const [hotspots, total] = await Promise.all([
+      Hotspot.find()
+        .select('zoneName riskLevel geometry crimeType lastUpdated')
+        .sort({ riskLevel: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Hotspot.countDocuments()
+    ]);
+
+    res.json({ 
+      success: true, 
+      data: hotspots,
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) }
+    });
   } catch (err) {
     next(err);
   }

@@ -94,6 +94,7 @@ exports.list = async (req, res, next) => {
 
 exports.getById = async (req, res, next) => {
   try {
+    // PERFORMANCE: Use lean() for read-only operation
     const caseDoc = await Case.findById(req.params.id)
       .populate('assignedOfficerIds', 'fullName badgeNumber role rank')
       .populate('suspectIds', 'fullName nationalId wantedStatus photo')
@@ -101,7 +102,8 @@ exports.getById = async (req, res, next) => {
       .populate('personIds', 'fullName type phone')
       .populate('stationId', 'name stationCode district')
       .populate('notes.addedBy', 'fullName badgeNumber')
-      .populate('createdBy', 'fullName badgeNumber');
+      .populate('createdBy', 'fullName badgeNumber')
+      .lean();
 
     if (!caseDoc || caseDoc.isDeleted) {
       return res.status(404).json({ success: false, message: 'Case not found' });

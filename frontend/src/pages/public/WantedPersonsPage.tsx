@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
@@ -16,13 +16,10 @@ import {
   Activity,
   Eye,
   X,
-  Award,
-  Skull,
   Fingerprint,
   FileText,
-  ExternalLink,
-  Loader2,
 } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 
 // ============================================================================
 // Types & Constants
@@ -143,39 +140,6 @@ const getDangerText = (level?: string) => {
 };
 
 // ============================================================================
-// Custom Hook for Theme
-// ============================================================================
-
-const useTheme = () => {
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("theme");
-      if (stored === "light" || stored === "dark") return stored;
-      return window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-    return "light";
-  });
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
-
-  return { theme, toggleTheme };
-};
-
-// ============================================================================
 // Skeleton Loader Component
 // ============================================================================
 
@@ -203,7 +167,6 @@ const CardSkeleton = () => (
 
 const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
   const [imageError, setImageError] = useState(false);
-  const dangerColor = getDangerColor(person.dangerLevel);
   const dangerText = getDangerText(person.dangerLevel);
 
   return (
@@ -215,20 +178,21 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
       transition={{ duration: 0.3 }}
       className="group"
     >
-      <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-lg overflow-hidden border border-gray-100 dark:border-gray-800 transition-all duration-300 hover:shadow-2xl hover:border-red-200 dark:hover:border-red-800/50">
+      <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
         {/* Image Section */}
-        <div className="relative h-48 overflow-hidden bg-gradient-to-br from-red-50 to-orange-50 dark:from-gray-800 dark:to-gray-900">
+        <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
           {person.photo && !imageError ? (
             <img
               src={person.photo}
               alt={person.fullName}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               onError={() => setImageError(true)}
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-red-100 to-orange-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center shadow-inner">
-                <span className="text-3xl font-bold text-red-600 dark:text-red-400">
+              <div className="w-20 h-20 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                <span className="text-3xl font-bold text-gray-600 dark:text-gray-400">
                   {getInitials(person.fullName)}
                 </span>
               </div>
@@ -237,8 +201,7 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
 
           {/* Danger Badge */}
           <div className="absolute top-3 right-3">
-            <div className={`bg-gradient-to-r ${dangerColor} text-white px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider shadow-lg flex items-center gap-1`}>
-              <Skull className="w-3 h-3" />
+            <div className="bg-red-600 text-white px-2.5 py-1 rounded-md text-xs font-bold shadow-lg">
               {dangerText}
             </div>
           </div>
@@ -246,15 +209,11 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
           {/* Reward Badge */}
           {person.rewardAmount && (
             <div className="absolute bottom-3 left-3">
-              <div className="bg-black/80 backdrop-blur-sm text-yellow-400 px-2.5 py-1 rounded-full text-[10px] font-bold flex items-center gap-1">
-                <Award className="w-3 h-3" />
+              <div className="bg-gray-900 text-white px-2.5 py-1 rounded-md text-xs font-bold shadow-lg">
                 ${person.rewardAmount.toLocaleString()} REWARD
               </div>
             </div>
           )}
-
-          {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
 
         {/* Content Section */}
@@ -353,7 +312,7 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
           {/* Action Button */}
           <a
             href={`tel:${EMERGENCY_NUMBER}`}
-            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-[1.02]"
+            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-all duration-200"
           >
             <Phone className="w-4 h-4" />
             Report Sighting — {EMERGENCY_NUMBER}
@@ -369,13 +328,24 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
 // ============================================================================
 
 export default function WantedPersonsPage() {
-  const { theme, toggleTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [records, setRecords] = useState<WantedPerson[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<Pagination>({ total: 0, pages: 1 });
   const [searchTerm, setSearchTerm] = useState("");
-  const [filteredRecords, setFilteredRecords] = useState<WantedPerson[]>([]);
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+
+  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
+
+  // PERFORMANCE: Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // Fetch wanted persons from API
   useEffect(() => {
@@ -406,22 +376,31 @@ export default function WantedPersonsPage() {
     fetchWantedPersons();
   }, [page]);
 
-  // Filter records based on search
-  useEffect(() => {
-    if (searchTerm.trim() === "") {
-      setFilteredRecords(records);
-    } else {
-      const term = searchTerm.toLowerCase();
-      const filtered = records.filter(
-        (person) =>
-          person.fullName.toLowerCase().includes(term) ||
-          person.lastSeenLocation?.toLowerCase().includes(term) ||
-          person.wantedFor?.some(charge => charge.toLowerCase().includes(term))
-      );
-      setFilteredRecords(filtered);
-      setPage(1);
+  // PERFORMANCE: Memoize filtered records
+  const filteredRecords = useMemo(() => {
+    if (debouncedSearchTerm.trim() === "") {
+      return records;
     }
-  }, [searchTerm, records]);
+    
+    const term = debouncedSearchTerm.toLowerCase();
+    return records.filter(
+      (person) =>
+        person.fullName.toLowerCase().includes(term) ||
+        person.lastSeenLocation?.toLowerCase().includes(term) ||
+        person.wantedFor?.some(charge => charge.toLowerCase().includes(term))
+    );
+  }, [debouncedSearchTerm, records]);
+
+  // PERFORMANCE: Memoize statistics
+  const statistics = useMemo(() => {
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    
+    return {
+      highDanger: records.filter(p => p.dangerLevel === 'high').length,
+      withRewards: records.filter(p => p.rewardAmount).length,
+      recentCount: records.filter(p => new Date(p.createdAt) > sevenDaysAgo).length
+    };
+  }, [records]);
 
   // Pagination logic
   const paginatedRecords = filteredRecords.slice(
@@ -464,7 +443,7 @@ export default function WantedPersonsPage() {
                 className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300"
                 aria-label="Toggle theme"
               >
-                {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                {resolvedTheme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
 
               {/* Emergency Button */}
@@ -488,26 +467,83 @@ export default function WantedPersonsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-10"
         >
-          <div className="relative rounded-2xl bg-gradient-to-r from-red-500/10 via-orange-500/10 to-yellow-500/10 dark:from-red-500/5 dark:via-orange-500/5 dark:to-yellow-500/5 p-6 sm:p-8 overflow-hidden border border-red-200/20 dark:border-red-800/20">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-red-200/20 dark:bg-red-400/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
+          <div className="relative rounded-2xl bg-red-50 dark:bg-red-950/20 border-2 border-red-200 dark:border-red-900/50 p-6 sm:p-8 overflow-hidden">
             <div className="relative">
-              <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
-                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                  Wanted by Police
-                </h2>
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center">
+                    <AlertTriangle className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                      Wanted by Police
+                    </h2>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {pagination.total} active warrants
+                    </p>
+                  </div>
+                </div>
               </div>
-              <p className="text-gray-600 dark:text-gray-300 max-w-2xl text-sm sm:text-base">
-                These individuals are wanted by law enforcement. <strong className="text-red-600 dark:text-red-400">DO NOT APPROACH</strong> —
-                They should be considered armed and dangerous. If you have any information about their whereabouts,
-                immediately contact the police at{" "}
-                <a
-                  href={`tel:${EMERGENCY_NUMBER}`}
-                  className="font-bold text-red-600 dark:text-red-400 underline hover:no-underline"
-                >
-                  {EMERGENCY_NUMBER}
-                </a>
-                .
+              
+              <div className="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800">
+                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+                  <strong className="text-red-600 dark:text-red-400">⚠️ DO NOT APPROACH</strong> — 
+                  These individuals are wanted by law enforcement and should be considered armed and dangerous. 
+                  If you have any information about their whereabouts, immediately contact the police at{" "}
+                  <a
+                    href={`tel:${EMERGENCY_NUMBER}`}
+                    className="font-bold text-red-600 dark:text-red-400 underline hover:no-underline"
+                  >
+                    {EMERGENCY_NUMBER}
+                  </a>
+                  .
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Statistics Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mb-8"
+        >
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Active Warrants
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {pagination.total || 0}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                High Danger
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {statistics.highDanger}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                With Rewards
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {statistics.withRewards}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Recent (7 days)
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {statistics.recentCount}
               </p>
             </div>
           </div>

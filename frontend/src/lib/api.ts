@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { requestCache } from './requestCache';
 
 // Falls back to same-origin API proxy when env var is not provided.
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
@@ -22,6 +23,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('safenet_token');
       localStorage.removeItem('safenet_user');
+      // Invalidate all cached requests on auth failure
+      requestCache.clear();
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
@@ -31,6 +34,15 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+// PERFORMANCE: Helper to create cached API calls
+const createCachedRequest = <T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  ttl?: number
+) => {
+  return requestCache.fetch(key, fetcher, { ttl, deduplicate: true });
+};
 
 // Auth API
 export const authAPI = {

@@ -178,6 +178,9 @@ caseSchema.index({ crimeType: 1 });
 caseSchema.index({ assignedOfficerIds: 1 });
 caseSchema.index({ 'location.coordinates': '2dsphere' });
 
+// PERFORMANCE: Index for timeline queries
+caseSchema.index({ createdBy: 1, createdAt: -1 });
+
 // Compound indexes for the hottest query paths:
 //   - List screen scoped to a station, ordered newest-first (CSO/officer/commander)
 //   - Same path, but additionally filtered by status (the most common UI state)

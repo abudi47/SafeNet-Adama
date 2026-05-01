@@ -83,6 +83,10 @@ const criminalRecordSchema = new mongoose.Schema(
 // --- Indexes ---
 criminalRecordSchema.index({ wantedStatus: 1 });
 criminalRecordSchema.index({ fullName: 'text' });
+// PERFORMANCE: Compound index for public API queries (wanted/missing lists sorted by date)
+criminalRecordSchema.index({ wantedStatus: 1, createdAt: -1 });
+// PERFORMANCE: Index for case lookups
+criminalRecordSchema.index({ associatedCases: 1 });
 
 // --- Virtuals ---
 criminalRecordSchema.virtual('offenseCount').get(function () {

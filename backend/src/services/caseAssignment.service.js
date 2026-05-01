@@ -41,16 +41,77 @@ async function getAssignmentSuggestions(caseDoc) {
       return [];
     }
 
-    // Calculate scores for each investigator
-    const suggestions = await Promise.all(investigators.map(async (investigator) => {
+    // OPTIMIZED: Single aggregation query to get all case statistics for all investigators
+    const investigatorIds = investigators.map(inv => inv._id);
+    
+    const caseStats = await Case.aggregate([
+      {
+        $match: {
+          assignedOfficerIds: { $in: investigatorIds }
+        }
+      },
+      {
+        $facet: {
+          activeCases: [
+            {
+              $match: {
+                status: { $nin: ['closed', 'rejected'] }
+              }
+            },
+            { $unwind: '$assignedOfficerIds' },
+            {
+              $group: {
+                _id: '$assignedOfficerIds',
+                count: { $sum: 1 }
+              }
+            }
+          ],
+          totalCases: [
+            { $unwind: '$assignedOfficerIds' },
+            {
+              $group: {
+                _id: '$assignedOfficerIds',
+                total: { $sum: 1 }
+              }
+            }
+          ],
+          closedCases: [
+            {
+              $match: {
+                status: 'closed'
+              }
+            },
+            { $unwind: '$assignedOfficerIds' },
+            {
+              $group: {
+                _id: '$assignedOfficerIds',
+                count: { $sum: 1 }
+              }
+            }
+          ]
+        }
+      }
+    ]);
+
+    // Create lookup maps for O(1) access
+    const activeMap = new Map(
+      caseStats[0].activeCases.map(item => [item._id.toString(), item.count])
+    );
+    const totalMap = new Map(
+      caseStats[0].totalCases.map(item => [item._id.toString(), item.total])
+    );
+    const closedMap = new Map(
+      caseStats[0].closedCases.map(item => [item._id.toString(), item.count])
+    );
+
+    // Calculate scores for each investigator (now without database queries)
+    const suggestions = investigators.map((investigator) => {
       let score = 100;
       const reasons = [];
+      const invId = investigator._id.toString();
 
       // Factor 1: Current workload (most important)
-      const activeCases = await Case.countDocuments({
-        assignedOfficerIds: investigator._id,
-        status: { $nin: ['closed', 'rejected'] }
-      });
+      const activeCases = activeMap.get(invId) || 0;
 
       if (activeCases === 0) {
         score += 30;
@@ -76,16 +137,10 @@ async function getAssignmentSuggestions(caseDoc) {
       }
 
       // Factor 3: Performance (closure rate)
-      const totalAssigned = await Case.countDocuments({
-        assignedOfficerIds: investigator._id
-      });
+      const totalAssigned = totalMap.get(invId) || 0;
       
       if (totalAssigned > 0) {
-        const closedCases = await Case.countDocuments({
-          assignedOfficerIds: investigator._id,
-          status: 'closed'
-        });
-        
+        const closedCases = closedMap.get(invId) || 0;
         const closureRate = closedCases / totalAssigned;
         
         if (closureRate >= 0.8) {
@@ -146,7 +201,7 @@ async function getAssignmentSuggestions(caseDoc) {
         recommendation,
         reasons: reasons.slice(0, 3) // Top 3 reasons
       };
-    }));
+    });
 
     // Sort by score (highest first)
     suggestions.sort((a, b) => b.score - a.score);
@@ -170,13 +225,49 @@ async function getStationWorkload(stationId) {
       stationId,
       role: { $in: ['investigator', 'officer'] },
       status: 'active'
-    }).select('_id fullName badgeNumber role');
+    }).select('_id fullName badgeNumber role').lean();
 
-    const workloadData = await Promise.all(investigators.map(async (inv) => {
-      const activeCases = await Case.countDocuments({
-        assignedOfficerIds: inv._id,
-        status: { $nin: ['closed', 'rejected'] }
-      });
+    if (investigators.length === 0) {
+      return {
+        stationId,
+        totalOfficers: 0,
+        availableOfficers: 0,
+        busyOfficers: 0,
+        overloadedOfficers: 0,
+        totalActiveCases: 0,
+        avgCasesPerOfficer: 0,
+        officers: [],
+        stationStatus: 'normal'
+      };
+    }
+
+    // OPTIMIZED: Single aggregation query to get workload for all officers
+    const investigatorIds = investigators.map(inv => inv._id);
+    
+    const workloadStats = await Case.aggregate([
+      {
+        $match: {
+          assignedOfficerIds: { $in: investigatorIds },
+          status: { $nin: ['closed', 'rejected'] }
+        }
+      },
+      { $unwind: '$assignedOfficerIds' },
+      {
+        $group: {
+          _id: '$assignedOfficerIds',
+          activeCases: { $sum: 1 }
+        }
+      }
+    ]);
+
+    // Create lookup map for O(1) access
+    const workloadMap = new Map(
+      workloadStats.map(item => [item._id.toString(), item.activeCases])
+    );
+
+    // Build workload data without additional queries
+    const workloadData = investigators.map((inv) => {
+      const activeCases = workloadMap.get(inv._id.toString()) || 0;
 
       let status = 'available';
       if (activeCases >= 10) status = 'overloaded';
@@ -188,7 +279,7 @@ async function getStationWorkload(stationId) {
         activeCases,
         status
       };
-    }));
+    });
 
     // Calculate station summary
     const totalOfficers = workloadData.length;
