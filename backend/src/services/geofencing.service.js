@@ -356,8 +356,10 @@ function cleanupAlertCache() {
   }
 }
 
-// Clean up cache every hour
-setInterval(cleanupAlertCache, 60 * 60 * 1000);
+// Clean up cache every hour (skip in tests — setInterval keeps Jest open)
+if (process.env.NODE_ENV !== 'test') {
+  setInterval(cleanupAlertCache, 60 * 60 * 1000);
+}
 
 module.exports = {
   checkHotspotEntry,
