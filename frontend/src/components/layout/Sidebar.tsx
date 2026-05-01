@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   Shield, LayoutDashboard, FileText, Search, Bell, MapPin,
   Users, Building2, Fingerprint, UserCircle, BarChart3,
-  Scroll, Radio, ChevronLeft, ChevronRight, X, Flame,
+  Scroll, Radio, ChevronLeft, ChevronRight, X, Flame, Target,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/contexts/AuthContext"
@@ -30,6 +30,7 @@ const navSections: NavSection[] = [
     titleKey: "overview",
     items: [
       { labelKey: "nav.dashboard", path: "/dashboard", icon: LayoutDashboard },
+      { labelKey: "nav.actions", path: "/actions", icon: Target },
       { labelKey: "nav.commanderAssignments", path: "/commander/assignments", icon: Users, roles: ["commander", "admin"] },
     ],
   },

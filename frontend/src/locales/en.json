@@ -54,6 +54,7 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "actions": "Action Center",
     "commanderAssignments": "Case Assignments",
     "cases": "Cases",
     "evidence": "Evidence",

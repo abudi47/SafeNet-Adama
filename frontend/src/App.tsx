@@ -17,6 +17,7 @@ const SafetyMapPage = lazy(() => import("@/pages/public/SafetyMapPage"))
 
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"))
 const CommanderDashboard = lazy(() => import("@/pages/commander/CommanderDashboard"))
+const ActionsPage = lazy(() => import("@/pages/actions/ActionsPage"))
 const CasesPage = lazy(() => import("@/pages/cases/CasesPage"))
 const CaseDetailPage = lazy(() => import("@/pages/cases/CaseDetailPage"))
 const CaseCreatePage = lazy(() => import("@/pages/cases/CaseCreatePage"))
@@ -123,6 +124,7 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<Suspense fallback={<InlineLoader />}><DashboardPage /></Suspense>} />
+        <Route path="/actions" element={<Suspense fallback={<InlineLoader />}><ActionsPage /></Suspense>} />
         <Route 
           path="/commander/assignments" 
           element={

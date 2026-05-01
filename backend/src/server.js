@@ -62,6 +62,7 @@ const reportsRoutes = require('./routes/reports.routes');
 const personsRoutes = require('./routes/persons.routes');
 const auditLogsRoutes = require('./routes/auditLogs.routes');
 const faydaRoutes = require('./routes/fayda.routes');
+const pendingActionsRoutes = require('./routes/pendingActions.routes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/public', publicRoutes);
@@ -77,6 +78,7 @@ app.use('/api/reports', reportsRoutes);
 app.use('/api/persons', personsRoutes);
 app.use('/api/audit-logs', auditLogsRoutes);
 app.use('/api/fayda', faydaRoutes);
+app.use('/api/pending-actions', pendingActionsRoutes);
 
 // --- Health Check ---
 app.get('/api/health', (_req, res) => {
