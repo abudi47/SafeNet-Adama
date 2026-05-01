@@ -16,6 +16,7 @@ const MissingPersonsPage = lazy(() => import("@/pages/public/MissingPersonsPage"
 const SafetyMapPage = lazy(() => import("@/pages/public/SafetyMapPage"))
 
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"))
+const CommanderDashboard = lazy(() => import("@/pages/commander/CommanderDashboard"))
 const CasesPage = lazy(() => import("@/pages/cases/CasesPage"))
 const CaseDetailPage = lazy(() => import("@/pages/cases/CaseDetailPage"))
 const CaseCreatePage = lazy(() => import("@/pages/cases/CaseCreatePage"))
@@ -122,6 +123,14 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<Suspense fallback={<InlineLoader />}><DashboardPage /></Suspense>} />
+        <Route 
+          path="/commander/assignments" 
+          element={
+            <RoleRoute allowed={["commander", "admin"]}>
+              <Suspense fallback={<InlineLoader />}><CommanderDashboard /></Suspense>
+            </RoleRoute>
+          } 
+        />
         <Route path="/cases" element={<Suspense fallback={<InlineLoader />}><CasesPage /></Suspense>} />
         <Route path="/cases/new" element={<RoleRoute allowed={["admin","commander","cso","investigator"]}><Suspense fallback={<InlineLoader />}><CaseCreatePage /></Suspense></RoleRoute>} />
         <Route path="/cases/:id" element={<Suspense fallback={<InlineLoader />}><CaseDetailPage /></Suspense>} />

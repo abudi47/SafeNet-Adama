@@ -27,7 +27,15 @@ import { useTheme } from "@/contexts/ThemeContext"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 import Navbar from "@/components/layout/Navbar"
 /* ── Animated counter ── */
-function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
+function Counter({
+  value,
+  suffix = "",
+  duration = 900,
+}: {
+  value: number
+  suffix?: string
+  duration?: number
+}) {
   const [count, setCount] = useState(0)
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true })
@@ -35,7 +43,6 @@ function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
   useEffect(() => {
     if (!isInView) return
     let start = 0
-    const duration = 2000
     const step = (ts: number) => {
       if (!start) start = ts
       const progress = Math.min((ts - start) / duration, 1)
@@ -43,7 +50,7 @@ function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
       if (progress < 1) requestAnimationFrame(step)
     }
     requestAnimationFrame(step)
-  }, [isInView, value])
+  }, [duration, isInView, value])
 
   return <span ref={ref}>{count.toLocaleString()}{suffix}</span>
 }
@@ -281,6 +288,7 @@ function AnimatedGradientText({ children, className }: { children: React.ReactNo
 }
 
 export default function LandingPage() {
+  const PUBLIC_STATS_CACHE_KEY = "landing-public-stats-v1"
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [trackNumber, setTrackNumber] = useState("")
   const [trackResult, setTrackResult] = useState<any>(null)
@@ -309,22 +317,44 @@ export default function LandingPage() {
 
   useEffect(() => {
     let cancelled = false
+    try {
+      const cached = localStorage.getItem(PUBLIC_STATS_CACHE_KEY)
+      if (cached) {
+        const parsed = JSON.parse(cached) as {
+          stations?: number
+          officers?: number
+          cases?: number
+          closedCases?: number
+        }
+        setPublicStats(parsed)
+      }
+    } catch {
+      // Ignore cache parsing/storage errors and continue gracefully.
+    }
+    // Always render numbers immediately (cached or fallback defaults).
+    setStatsLoading(false)
+
     publicAPI
       .getStats()
       .then((res) => {
         if (cancelled) return
         const data = res.data?.data ?? res.data ?? {}
-        setPublicStats({
+        const nextStats = {
           stations: data.stations ?? data.totalStations,
           officers: data.officers ?? data.totalOfficers,
           cases: data.cases ?? data.totalCases,
           closedCases: data.closedCases ?? data.casesClosed,
-        })
+        }
+        setPublicStats(nextStats)
+        try {
+          localStorage.setItem(PUBLIC_STATS_CACHE_KEY, JSON.stringify(nextStats))
+        } catch {
+          // Ignore storage errors and continue.
+        }
       })
       .catch(() => { /* graceful degrade — fall back to defaults */ })
-      .finally(() => { if (!cancelled) setStatsLoading(false) })
     return () => { cancelled = true }
-  }, [])
+  }, [PUBLIC_STATS_CACHE_KEY])
 
   const features = [
     { icon: FileText, title: t("features.caseManagement"), desc: t("features.caseManagementDesc"), color: "from-blue-500 to-cyan-500" },
@@ -343,15 +373,29 @@ export default function LandingPage() {
       suffix: "+",
       label: t("landing.stationsConnected"),
       icon: Building2,
+      duration: 700,
     },
     {
       value: publicStats?.officers ?? 100,
       suffix: "+",
       label: t("landing.officersConnected"),
       icon: Users,
+      duration: 700,
     },
-    { value: 24, suffix: "/7", label: t("landing.monitoring"), icon: Clock },
-    { value: 99, suffix: "%", label: t("landing.uptime"), icon: Activity },
+    {
+      value: 24,
+      suffix: "/7",
+      label: t("landing.monitoring"),
+      icon: Clock,
+      duration: 900,
+    },
+    {
+      value: 99,
+      suffix: "%",
+      label: t("landing.uptime"),
+      icon: Activity,
+      duration: 900,
+    },
   ]
 
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
@@ -608,11 +652,11 @@ export default function LandingPage() {
                     <Icon className="w-6 h-6 text-primary" />
                   </motion.div>
                   <div className="text-3xl sm:text-4xl font-extrabold text-foreground">
-                    {statsLoading && i < 2 ? (
-                      <span className="inline-block h-9 w-16 rounded bg-muted animate-pulse align-middle" />
-                    ) : (
-                      <Counter value={stat.value} suffix={stat.suffix} />
-                    )}
+                    <Counter
+                      value={stat.value}
+                      suffix={stat.suffix}
+                      duration={stat.duration}
+                    />
                   </div>
                   <p className="text-sm text-muted-foreground mt-1 font-medium">{stat.label}</p>
                 </motion.div>

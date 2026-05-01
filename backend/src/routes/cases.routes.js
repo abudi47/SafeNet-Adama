@@ -437,4 +437,71 @@ router.put(
  */
 router.delete('/:id', authorize('admin', 'commander'), ctrl.remove);
 
+/**
+ * @swagger
+ * /api/cases/{id}/assignment-suggestions:
+ *   get:
+ *     tags: [Cases]
+ *     summary: Get assignment suggestions for a case
+ *     description: Returns intelligent suggestions for which officer to assign based on workload, expertise, and location
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Assignment suggestions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     suggestions:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           officer:
+ *                             type: object
+ *                           score:
+ *                             type: number
+ *                           activeCases:
+ *                             type: number
+ *                           recommendation:
+ *                             type: string
+ *                           reasons:
+ *                             type: array
+ */
+router.get('/:id/assignment-suggestions', authorize('commander', 'admin'), ctrl.getAssignmentSuggestions);
+
+/**
+ * @swagger
+ * /api/cases/station/{stationId}/workload:
+ *   get:
+ *     tags: [Cases]
+ *     summary: Get station workload summary
+ *     description: Returns workload summary for all officers at a station
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: stationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Station workload summary
+ */
+router.get('/station/:stationId/workload', authorize('commander', 'admin'), ctrl.getStationWorkload);
+
 module.exports = router;

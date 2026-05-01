@@ -162,4 +162,50 @@ router.put('/:id', authorize('admin'), ctrl.update);
  */
 router.delete('/:id', authorize('admin'), ctrl.deactivate);
 
+/**
+ * @swagger
+ * /api/users/{id}/workload:
+ *   get:
+ *     tags: [Users]
+ *     summary: Get officer workload statistics
+ *     description: Returns active case count, closure rate, and workload status for assignment decisions
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Workload statistics
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     userId:
+ *                       type: string
+ *                     activeCases:
+ *                       type: number
+ *                     closedCases:
+ *                       type: number
+ *                     avgDaysToClose:
+ *                       type: string
+ *                     closureRate:
+ *                       type: string
+ *                     workloadStatus:
+ *                       type: string
+ *                       enum: [available, moderate, busy, overloaded]
+ *                     recommendation:
+ *                       type: string
+ */
+router.get('/:id/workload', authorize('commander', 'admin'), ctrl.getWorkload);
+
 module.exports = router;

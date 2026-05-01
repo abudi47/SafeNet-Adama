@@ -19,7 +19,7 @@ interface LanguageSwitcherProps {
 
 export default function LanguageSwitcher({
   variant = "ghost",
-  size = "icon",
+  size = "sm",
   showLabel = false,
 }: LanguageSwitcherProps) {
   const { i18n } = useTranslation()

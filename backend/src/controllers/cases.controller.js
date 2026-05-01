@@ -565,3 +565,82 @@ exports.getStats = async (req, res, next) => {
     next(err);
   }
 };
+
+// Assignment suggestions endpoint
+exports.getAssignmentSuggestions = async (req, res, next) => {
+  try {
+    const { getAssignmentSuggestions } = require('../services/caseAssignment.service');
+    
+    const caseDoc = await Case.findById(req.params.id);
+    if (!caseDoc) {
+      return res.status(404).json({ success: false, message: 'Case not found' });
+    }
+
+    // Only commanders and admins can get suggestions
+    if (!['commander', 'admin'].includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Access denied' });
+    }
+
+    // Commanders can only get suggestions for their station
+    if (req.user.role === 'commander') {
+      const caseStationId = getCaseStationId(caseDoc);
+      const userStationId = getUserStationId(req.user);
+      
+      if (caseStationId !== userStationId) {
+        return res.status(403).json({ 
+          success: false, 
+          message: 'You can only get suggestions for cases in your station' 
+        });
+      }
+    }
+
+    const suggestions = await getAssignmentSuggestions(caseDoc);
+
+    res.json({
+      success: true,
+      data: {
+        caseId: caseDoc._id,
+        caseNumber: caseDoc.caseNumber,
+        crimeType: caseDoc.crimeType,
+        suggestions
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// Station workload endpoint
+exports.getStationWorkload = async (req, res, next) => {
+  try {
+    const { getStationWorkload } = require('../services/caseAssignment.service');
+    
+    const stationId = req.params.stationId || req.user.stationId;
+    
+    if (!stationId) {
+      return res.status(400).json({ success: false, message: 'Station ID required' });
+    }
+
+    // Commanders can only view their own station, admins can view any
+    if (req.user.role === 'commander') {
+      const userStationId = getUserStationId(req.user);
+      if (stationId.toString() !== userStationId) {
+        return res.status(403).json({ 
+          success: false, 
+          message: 'You can only view workload for your station' 
+        });
+      }
+    } else if (req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Access denied' });
+    }
+
+    const workload = await getStationWorkload(stationId);
+
+    res.json({
+      success: true,
+      data: workload
+    });
+  } catch (err) {
+    next(err);
+  }
+};

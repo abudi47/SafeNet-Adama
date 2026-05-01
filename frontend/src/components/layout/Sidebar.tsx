@@ -30,6 +30,7 @@ const navSections: NavSection[] = [
     titleKey: "overview",
     items: [
       { labelKey: "nav.dashboard", path: "/dashboard", icon: LayoutDashboard },
+      { labelKey: "nav.commanderAssignments", path: "/commander/assignments", icon: Users, roles: ["commander", "admin"] },
     ],
   },
   {

@@ -128,3 +128,76 @@ exports.deactivate = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.getWorkload = async (req, res, next) => {
+  try {
+    const userId = req.params.id;
+    const { Case } = require('../models');
+    
+    // Get active cases assigned to this officer
+    const activeCases = await Case.countDocuments({
+      assignedOfficerIds: userId,
+      status: { $nin: ['closed', 'rejected'] }
+    });
+
+    // Get closed cases for performance metrics
+    const closedCases = await Case.find({
+      assignedOfficerIds: userId,
+      status: 'closed'
+    }).select('createdAt updatedAt').lean();
+
+    let avgDaysToClose = 0;
+    let closureRate = 0;
+    
+    if (closedCases.length > 0) {
+      const totalDays = closedCases.reduce((sum, c) => {
+        const days = (new Date(c.updatedAt) - new Date(c.createdAt)) / (1000 * 60 * 60 * 24);
+        return sum + days;
+      }, 0);
+      avgDaysToClose = totalDays / closedCases.length;
+    }
+
+    // Calculate closure rate
+    const totalAssigned = await Case.countDocuments({
+      assignedOfficerIds: userId
+    });
+    
+    if (totalAssigned > 0) {
+      closureRate = (closedCases.length / totalAssigned) * 100;
+    }
+
+    // Determine workload status
+    let workloadStatus = 'available';
+    let workloadColor = 'green';
+    
+    if (activeCases >= 10) {
+      workloadStatus = 'overloaded';
+      workloadColor = 'red';
+    } else if (activeCases >= 5) {
+      workloadStatus = 'busy';
+      workloadColor = 'orange';
+    } else if (activeCases >= 3) {
+      workloadStatus = 'moderate';
+      workloadColor = 'yellow';
+    }
+
+    res.json({
+      success: true,
+      data: {
+        userId,
+        activeCases,
+        closedCases: closedCases.length,
+        totalAssigned,
+        avgDaysToClose: avgDaysToClose.toFixed(1),
+        closureRate: closureRate.toFixed(1),
+        workloadStatus,
+        workloadColor,
+        recommendation: activeCases >= 10 ? 'Do not assign more cases' : 
+                       activeCases >= 5 ? 'Can handle 1-2 more cases' : 
+                       'Available for new assignments'
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+};

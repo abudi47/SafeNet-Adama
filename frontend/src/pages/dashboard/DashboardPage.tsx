@@ -1,5 +1,12 @@
-import { useState, useEffect } from "react"
-import { motion, useSpring, useTransform } from "framer-motion"
+import { useState, useEffect, useMemo, useRef, useLayoutEffect } from "react"
+import {
+  motion,
+  useSpring,
+  useTransform,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+} from "framer-motion"
 import {
   BarChart,
   Bar,
@@ -227,6 +234,12 @@ export default function DashboardPage() {
   } | null>(null)
   const [recentCases, setRecentCases] = useState<Case[]>([])
   const [loading, setLoading] = useState(true)
+  const [recentCasesLoading, setRecentCasesLoading] = useState(true)
+  const [kpiPaused, setKpiPaused] = useState(false)
+  const carouselTrackRef = useRef<HTMLDivElement | null>(null)
+  const [singleTrackWidth, setSingleTrackWidth] = useState(0)
+  const carouselX = useMotionValue(0)
+  const reduceMotion = useReducedMotion()
 
   const isCommander = user?.role === "commander"
   const [scope, setScope] = useState<"own" | "all">("own")
@@ -236,6 +249,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function load() {
       setLoading(true)
+      setRecentCasesLoading(true)
       const listParams: Record<string, any> = { limit: 5, sort: "-createdAt" }
       if (isCommander && scope === "all") {
         // Commanders cannot list cases cross-station for actions; the toggle only
@@ -244,7 +258,6 @@ export default function DashboardPage() {
       const results = await Promise.allSettled([
         reportsAPI.getDashboard(scopeParams),
         casesAPI.getStats(scopeParams),
-        casesAPI.list(listParams),
       ])
 
       if (results[0].status === "fulfilled") {
@@ -284,10 +297,6 @@ export default function DashboardPage() {
         setChartData({ byStatus, byType })
       }
 
-      if (results[2].status === "fulfilled") {
-        setRecentCases(results[2].value.data.data ?? [])
-      }
-
       const anyFailed = results.some((r) => r.status === "rejected")
       if (anyFailed) {
         toast({
@@ -298,6 +307,19 @@ export default function DashboardPage() {
       }
 
       setLoading(false)
+
+      // Load timeline separately so top KPI/charts render faster.
+      const recentResult = await Promise.allSettled([casesAPI.list(listParams)])
+      if (recentResult[0].status === "fulfilled") {
+        setRecentCases(recentResult[0].value.data.data ?? [])
+      } else {
+        toast({
+          variant: "warning",
+          title: t("dashboard.partialLoad"),
+          description: t("dashboard.partialLoadDesc"),
+        })
+      }
+      setRecentCasesLoading(false)
     }
     load()
   }, [t, toast, isCommander, scope])
@@ -312,6 +334,190 @@ export default function DashboardPage() {
       : hour < 17
         ? t("dashboard.greeting.afternoon")
         : t("dashboard.greeting.evening")
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (!carouselTrackRef.current) return
+      setSingleTrackWidth(carouselTrackRef.current.scrollWidth / 2)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (carouselTrackRef.current) observer.observe(carouselTrackRef.current)
+
+    return () => observer.disconnect()
+  }, [stats])
+
+  useAnimationFrame((_, delta) => {
+    if (reduceMotion || kpiPaused || !singleTrackWidth) return
+
+    const pxPerSecond = 24
+    const next = carouselX.get() - (pxPerSecond * delta) / 1000
+    carouselX.set(next <= -singleTrackWidth ? next + singleTrackWidth : next)
+  })
+
+  const kpiCards = useMemo(() => {
+    if (!stats) return []
+
+    return [
+      {
+        key: "open-cases",
+        content: (
+          <Card className="h-full overflow-hidden">
+            <CardContent className="flex h-full items-center gap-4 p-5">
+              <ProgressRing
+                value={stats.openCases}
+                max={stats.totalCases}
+                gradientId="open-ring"
+                fromColor="#f59e0b"
+                toColor="#ef4444"
+              />
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("dashboard.openCases")}
+                </p>
+                <p className="mt-1 text-2xl font-bold tracking-tight">
+                  <AnimatedCounter value={stats.openCases} />
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {stats.totalCases > 0
+                    ? Math.round((stats.openCases / stats.totalCases) * 100)
+                    : 0}
+                  % {t("dashboard.ofTotal")}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        key: "closed-this-month",
+        content: (
+          <Card className="h-full overflow-hidden">
+            <CardContent className="flex h-full flex-col justify-between p-5">
+              <div>
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {t("dashboard.closedThisMonth")}
+                  </p>
+                  <div className="rounded-lg bg-muted p-1.5">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                  </div>
+                </div>
+                <p className="mt-2 text-2xl font-bold tracking-tight">
+                  <AnimatedCounter value={stats.closedThisMonth} />
+                </p>
+              </div>
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <motion.div
+                  className="h-full rounded-full bg-success"
+                  initial={{ width: 0 }}
+                  animate={{
+                    width: `${Math.min(
+                      (stats.closedThisMonth / Math.max(stats.totalCases, 1)) *
+                        100,
+                      100
+                    )}%`,
+                  }}
+                  transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        key: "active-officers",
+        content: (
+          <Card className="h-full overflow-hidden">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("dashboard.activeOfficers")}
+                </p>
+                <div className="rounded-lg bg-muted p-1.5">
+                  <Users className="h-3.5 w-3.5 text-primary" />
+                </div>
+              </div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <p className="text-2xl font-bold tracking-tight">
+                  <AnimatedCounter value={stats.activeOfficers} />
+                </p>
+                {stats.activeOfficers > 0 && (
+                  <span className="flex items-center gap-0.5 text-[11px] font-medium text-success">
+                    <ArrowUpRight className="h-3 w-3" />
+                    {t("dashboard.onDuty")}
+                  </span>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        key: "active-patrols",
+        content: (
+          <Card className="h-full overflow-hidden">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("dashboard.activePatrols")}
+                </p>
+                <div className="relative">
+                  <div className="rounded-lg bg-muted p-1.5">
+                    <Radio className="h-3.5 w-3.5 text-primary" />
+                  </div>
+                  {stats.activePatrols > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-primary" />
+                  )}
+                </div>
+              </div>
+              <p className="mt-2 text-2xl font-bold tracking-tight">
+                <AnimatedCounter value={stats.activePatrols} />
+              </p>
+            </CardContent>
+          </Card>
+        ),
+      },
+      {
+        key: "active-alerts",
+        content: (
+          <Card
+            className={cn(
+              "h-full overflow-hidden",
+              stats.activeAlerts > 0 ? "ring-1 ring-destructive/20" : ""
+            )}
+          >
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {t("dashboard.activeAlerts")}
+                </p>
+                <div className="rounded-lg bg-muted p-1.5">
+                  <ShieldAlert
+                    className={cn(
+                      "h-3.5 w-3.5",
+                      stats.activeAlerts > 0
+                        ? "text-destructive"
+                        : "text-destructive/70"
+                    )}
+                  />
+                </div>
+              </div>
+              <p className="mt-2 text-2xl font-bold tracking-tight">
+                <AnimatedCounter value={stats.activeAlerts} />
+              </p>
+              {stats.activeAlerts > 0 && (
+                <p className="mt-1 text-[11px] font-medium text-destructive/80">
+                  {t("dashboard.requiresAttention")}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+        ),
+      },
+    ]
+  }, [stats, t])
 
   return (
     <div className="space-y-8">
@@ -410,159 +616,38 @@ export default function DashboardPage() {
               </Card>
             </motion.div>
 
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="flex h-full items-center gap-4 p-5">
-                    <ProgressRing
-                      value={stats.openCases}
-                      max={stats.totalCases}
-                      gradientId="open-ring"
-                      fromColor="#f59e0b"
-                      toColor="#ef4444"
-                    />
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.openCases")}
-                      </p>
-                      <p className="mt-1 text-2xl font-bold tracking-tight">
-                        <AnimatedCounter value={stats.openCases} />
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {stats.totalCases > 0
-                          ? Math.round(
-                              (stats.openCases / stats.totalCases) * 100
-                            )
-                          : 0}
-                        % {t("dashboard.ofTotal")}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="flex h-full flex-col justify-between p-5">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium text-muted-foreground">
-                          {t("dashboard.closedThisMonth")}
-                        </p>
-                        <div className="rounded-lg bg-muted p-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                        </div>
-                      </div>
-                      <p className="mt-2 text-2xl font-bold tracking-tight">
-                        <AnimatedCounter value={stats.closedThisMonth} />
-                      </p>
-                    </div>
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <motion.div
-                        className="h-full rounded-full bg-success"
-                        initial={{ width: 0 }}
-                        animate={{
-                          width: `${Math.min(
-                            (stats.closedThisMonth /
-                              Math.max(stats.totalCases, 1)) *
-                              100,
-                            100
-                          )}%`,
-                        }}
-                        transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.activeOfficers")}
-                      </p>
-                      <div className="rounded-lg bg-muted p-1.5">
-                        <Users className="h-3.5 w-3.5 text-primary" />
-                      </div>
-                    </div>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <p className="text-2xl font-bold tracking-tight">
-                        <AnimatedCounter value={stats.activeOfficers} />
-                      </p>
-                      {stats.activeOfficers > 0 && (
-                        <span className="flex items-center gap-0.5 text-[11px] font-medium text-success">
-                          <ArrowUpRight className="h-3 w-3" />
-                          {t("dashboard.onDuty")}
-                        </span>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.activePatrols")}
-                      </p>
-                      <div className="relative">
-                        <div className="rounded-lg bg-muted p-1.5">
-                          <Radio className="h-3.5 w-3.5 text-primary" />
-                        </div>
-                        {stats.activePatrols > 0 && (
-                          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-primary" />
-                        )}
-                      </div>
-                    </div>
-                    <p className="mt-2 text-2xl font-bold tracking-tight">
-                      <AnimatedCounter value={stats.activePatrols} />
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div
-                variants={cardItem}
-                className="col-span-2 md:col-span-1"
+            <motion.div variants={cardItem}>
+              <div
+                className="relative overflow-hidden rounded-2xl"
+                onMouseEnter={() => setKpiPaused(true)}
+                onMouseLeave={() => setKpiPaused(false)}
+                onFocusCapture={() => setKpiPaused(true)}
+                onBlurCapture={() => setKpiPaused(false)}
               >
-                <Card
-                  className={cn(
-                    "h-full overflow-hidden",
-                    stats.activeAlerts > 0 ? "ring-1 ring-destructive/20" : ""
-                  )}
+                <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-background to-transparent" />
+                <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-background to-transparent" />
+                <div className="pointer-events-none absolute inset-y-2 left-1/2 z-10 w-[22rem] -translate-x-1/2 rounded-2xl bg-primary/[0.06] blur-xl md:w-[28rem]" />
+
+                <motion.div
+                  ref={carouselTrackRef}
+                  className="flex w-max gap-4 py-1"
+                  style={reduceMotion ? undefined : { x: carouselX }}
                 >
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.activeAlerts")}
-                      </p>
-                      <div className="rounded-lg bg-muted p-1.5">
-                        <ShieldAlert
-                          className={cn(
-                            "h-3.5 w-3.5",
-                            stats.activeAlerts > 0
-                              ? "text-destructive"
-                              : "text-destructive/70"
-                          )}
-                        />
+                  {[...kpiCards, ...kpiCards].map((card, idx) => (
+                    <motion.div
+                      key={`${card.key}-${idx}`}
+                      className="w-[250px] shrink-0 sm:w-[260px] md:w-[280px]"
+                      whileHover={{ scale: 1.02 }}
+                      transition={{ type: "spring", stiffness: 280, damping: 24 }}
+                    >
+                      <div className="rounded-xl shadow-sm transition-shadow duration-300 hover:shadow-xl hover:shadow-primary/10">
+                        {card.content}
                       </div>
-                    </div>
-                    <p className="mt-2 text-2xl font-bold tracking-tight">
-                      <AnimatedCounter value={stats.activeAlerts} />
-                    </p>
-                    {stats.activeAlerts > 0 && (
-                      <p className="mt-1 text-[11px] font-medium text-destructive/80">
-                        {t("dashboard.requiresAttention")}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </motion.div>
-            </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </div>
+            </motion.div>
           </motion.div>
         )
       )}
@@ -718,7 +803,7 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {loading ? (
+            {recentCasesLoading ? (
               <div className="space-y-6">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="flex gap-4">

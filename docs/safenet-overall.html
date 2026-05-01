@@ -480,9 +480,13 @@
       <h3 style="margin: 8px 0 14px;">Core Workflow at a Glance</h3>
       <div class="card">
         <pre class="code-block mono" style="margin: 0; white-space: pre-wrap;">
-Citizen Report  ──►  CSO Review  ──►  FIR Creation  ──►  Admin Assignment
+Citizen Report  ──►  CSO Review  ──►  FIR Creation  ──►  Commander Dashboard
        │                                                          │
        └──────────────────  Public Status Tracking  ◄──────────────┘
+                                                                   ▼
+                                                    AI-Powered Assignment Suggestions
+                                                    (Workload · Expertise · Proximity)
+                                                                   │
                                                                    ▼
               Commander Approval  ◄──  Investigation  ──►  Evidence Collection
                       │                       │
@@ -667,6 +671,8 @@ flowchart TB
             <div><h4>Commander</h4><div class="role-scope">Strategic · Final Authority</div></div>
           </div>
           <ul>
+            <li>Intelligent case assignment dashboard</li>
+            <li>AI-powered officer suggestions</li>
             <li>City-wide alert broadcast</li>
             <li>Approve case closures</li>
             <li>Strategic analytics</li>
@@ -704,9 +710,9 @@ flowchart TB
             <p>CSO contacts reporter, verifies details, and creates an official FIR (auto-generated <code>FIR-YYYY-####</code> number). Status: <code>pending → registered</code>.</p>
           </div>
           <div class="step">
-            <div class="actor">Administrator</div>
-            <h5>Case Assignment</h5>
-            <p>Admin reviews new FIR, assigns lead investigator and supporting officers based on workload &amp; expertise. Status: <code>registered → assigned</code>.</p>
+            <div class="actor">Commander</div>
+            <h5>Intelligent Case Assignment</h5>
+            <p>Commander views unassigned cases in dedicated dashboard. AI-powered assignment service scores officers (0-150 points) based on: current workload (50%), crime type expertise (30%), performance history (10%), and proximity to incident (10%). Commander reviews top 5 suggestions with visual indicators and assigns with one click. Status: <code>registered → assigned</code>.</p>
           </div>
           <div class="step">
             <div class="actor">Officer</div>
@@ -790,6 +796,7 @@ flowchart TB
           <div><span class="chip amber">email.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">Password reset, account notifications</p></div>
           <div><span class="chip purple">fayda.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">National ID lookup integration</p></div>
           <div><span class="chip red">alertEscalation.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">Auto-escalates unacknowledged alerts</p></div>
+          <div><span class="chip accent">caseAssignment.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">AI-powered officer assignment scoring</p></div>
         </div>
       </div>
     </section>
@@ -860,6 +867,7 @@ flowchart TB
           <ul style="font-size: 13px; padding-left: 18px; color: var(--text);">
             <li>Users management <code>/users</code></li>
             <li>Audit logs <code>/audit-logs</code></li>
+            <li>Case Assignments <code>/commander/assignments</code></li>
           </ul>
         </div>
       </div>
@@ -1623,6 +1631,8 @@ caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (n
     ['View Wanted/Missing',     1,1,1,1,1,1],
     ['Create FIR',              0,1,0,0,1,1],
     ['Assign Cases',            0,0,0,0,1,1],
+    ['View Assignment Suggestions', 0,0,0,0,0,1],
+    ['View Officer Workload',   0,0,0,0,1,1],
     ['Investigate Cases',       0,0,0,1,1,1],
     ['Patrol Management',       0,0,1,0,1,1],
     ['Evidence Collection',     0,0,1,1,1,1],
@@ -1669,6 +1679,7 @@ caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (n
       ['PUT',    '/:id',        'Update user'],
       ['DELETE', '/:id',        'Delete user'],
       ['PATCH',  '/:id/status', 'Activate/suspend'],
+      ['GET',    '/:id/workload', 'Officer workload stats'],
     ]},
     { name: 'Stations', base: '/api/stations', color: 'purple', endpoints: [
       ['GET',    '/',             'List stations'],
@@ -1689,6 +1700,8 @@ caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (n
       ['POST',   '/:id/notes',    'Add case note'],
       ['POST',   '/:id/evidence', 'Link evidence'],
       ['POST',   '/:id/suspects', 'Link suspects'],
+      ['GET',    '/:id/assignment-suggestions', 'AI-powered officer suggestions'],
+      ['GET',    '/station/:stationId/workload', 'Station workload summary'],
     ]},
     { name: 'Criminal Records', base: '/api/criminal-records', color: 'red', endpoints: [
       ['GET',    '/',                'List records'],

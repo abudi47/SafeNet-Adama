@@ -1,5 +1,17 @@
 # SafeNet UPIIS — Roles Quick Reference Guide
 
+## 🔄 WORKFLOW UPDATE (April 30, 2026)
+
+**Important Change**: The case assignment workflow has been updated to eliminate the admin bottleneck:
+
+- **Before**: All cases → Admin (centralized) → Assignment
+- **After**: Station cases → Station Commander → Assignment
+- **Admin Role**: Strategic oversight + Exception handling
+
+This distributed model scales better and eliminates the bottleneck. See `docs/UPDATED-WORKFLOW.md` for complete details.
+
+---
+
 ## 🎯 Quick Role Overview
 
 | Role | Badge Prefix | Primary Function | Access Level |
@@ -45,7 +57,7 @@ Front-line staff who process public reports and create official cases
 - Review public crime reports
 - Validate report information
 - Create official FIRs
-- Forward cases to administrators
+- **Forward cases to Station Commander** (UPDATED)
 
 ### Access
 - ✅ Web Portal
@@ -66,7 +78,7 @@ Front-line staff who process public reports and create official cases
 3. Contact reporters for verification
 4. Create official FIR with case number
 5. Add initial evidence and notes
-6. Forward to admin for assignment
+6. **Forward to Station Commander for assignment** (UPDATED)
 7. Generate daily report
 
 ### Important Notes
@@ -74,6 +86,7 @@ Front-line staff who process public reports and create official cases
 - Cannot assign cases to investigators
 - Can add CSO-type notes only
 - Must validate all public reports
+- **Cases go to Station Commander, not Admin** (UPDATED)
 
 ---
 
@@ -174,21 +187,23 @@ Detectives who investigate cases, gather evidence, and build case files
 
 ---
 
-## 👔 Administrator
+## 👔 Administrator (STRATEGIC ROLE - Updated April 2026)
 
 ### What They Do
-System managers who oversee operations, assign cases, and manage users
+System managers who provide strategic oversight, handle exceptions, and manage system-wide operations
 
 ### Key Responsibilities
-- Assign cases to investigators
+- **Monitor all stations** (strategic oversight)
+- **Handle cross-station cases** (crimes spanning multiple jurisdictions)
+- **Intervene when stations overwhelmed** (redistribute workload)
 - Manage user accounts
-- Oversee evidence handling
-- Generate reports
+- Generate system-wide reports
 - Monitor system activity
+- Handle exceptional cases
 
 ### Access
 - ✅ **Full Web Portal Access**
-- ✅ All Cases
+- ✅ All Cases (all stations)
 - ✅ All Evidence
 - ✅ User Management
 - ✅ Station Management
@@ -197,84 +212,105 @@ System managers who oversee operations, assign cases, and manage users
 - ✅ Reports
 - ✅ Hotspots
 - ✅ Audit Logs
-- ❌ City-wide Alert Broadcasting (Commander only)
+- ✅ Can assign any case (but typically doesn't)
 
-### Typical Day
-1. Review new FIRs from CSOs
-2. Assign cases to investigators
-3. Monitor case progress
-4. Create/manage user accounts
-5. Generate daily/weekly reports
-6. Review evidence handling
-7. Check audit logs
-8. Manage station assignments
+### Typical Day (UPDATED WORKFLOW)
+1. **Monitor all stations via dashboard**
+2. Review system-wide metrics
+3. **Handle cross-station cases** (assign to multiple stations)
+4. **Check for overwhelmed stations** (redistribute if needed)
+5. Create/manage user accounts
+6. Generate system-wide reports
+7. Review evidence handling
+8. Check audit logs
+9. Handle exceptional/sensitive cases
+
+### When Admin Assigns Cases (EXCEPTIONS ONLY)
+- ✅ Cross-station coordination needed
+- ✅ Station commander unavailable
+- ✅ Station overwhelmed with cases
+- ✅ High-profile/sensitive cases
+- ✅ Emergency situations
+- ❌ NOT routine station cases (commander handles)
 
 ### Key Powers
-- **Case Management**: Create, assign, update, delete
+- **System Oversight**: Monitor all stations
 - **User Management**: Create, edit, suspend, delete users
 - **Station Management**: Create, edit stations
+- **Exception Handling**: Assign cross-station or exceptional cases
 - **Evidence Oversight**: Full chain of custody access
 - **Reporting**: Generate all report types
 - **Audit Access**: View all system activities
 
 ### Important Notes
-- Cannot broadcast city-wide alerts
-- Cannot approve case closures (commander only)
-- Responsible for case assignments
-- Must maintain user accounts
+- **Does NOT handle routine case assignments** (commanders do)
+- Focuses on strategic oversight and exceptions
+- Can intervene when needed
+- Monitors system health
+- Handles cross-station coordination
 
 ---
 
-## ⭐ Commander
+## ⭐ Commander (ENHANCED ROLE - Updated April 2026)
 
 ### What They Do
-Senior leadership providing strategic oversight and final approvals
+Station-level leadership providing case assignment, team management, and closure approvals
 
 ### Key Responsibilities
-- Strategic oversight
+- **Assign cases within their station** (NEW PRIMARY DUTY)
+- **Manage station team and workload**
 - Approve case closures
-- Broadcast city-wide alerts
-- Analyze crime trends
-- Make final decisions
+- Broadcast station/city-wide alerts
+- Monitor station performance
+- Strategic oversight
 
 ### Access
-- ✅ **Complete System Access**
-- ✅ Everything Admin can do, PLUS:
+- ✅ **Complete Station Access**
+- ✅ Everything Admin can do for their station, PLUS:
+- ✅ **Case assignment authority**
 - ✅ City-wide alert broadcasting
 - ✅ Case closure approval
-- ✅ Advanced analytics
+- ✅ Station analytics
+- ✅ Officer workload monitoring
 - ✅ Performance metrics
-- ✅ Strategic dashboards
 
-### Typical Day
-1. Review city-wide dashboard
-2. Analyze crime trends and hotspots
-3. Review investigation reports
-4. Approve case closures
-5. Broadcast critical alerts
-6. Monitor officer performance
-7. Make strategic decisions
-8. Review security audit logs
+### Typical Day (UPDATED WORKFLOW)
+1. Review unassigned cases at station
+2. **Check officer workload before assignment**
+3. **Assign cases to available investigators**
+4. Monitor case progress
+5. Review investigation reports
+6. Approve case closures
+7. Broadcast alerts if needed
+8. Analyze station performance
+9. Review security audit logs
 
 ### Unique Powers
-- **Alert Broadcasting**: Create city-wide emergency alerts
+- **Case Assignment**: Assign cases within their station (NEW)
+- **Workload Management**: View officer capacity and availability (NEW)
+- **Alert Broadcasting**: Create station or city-wide emergency alerts
 - **Case Closure**: Final approval authority
-- **Strategic Analytics**: ML predictions, trend analysis
-- **Performance Review**: Officer and station metrics
-- **Security Oversight**: Complete audit log access
+- **Station Analytics**: Performance metrics for their station
+- **Team Oversight**: Monitor officer performance
 
-### Alert Types
-- Crime alerts
-- Missing person alerts
-- Wanted person alerts
-- Emergency notifications
-- City-wide announcements
+### Assignment Process (NEW)
+1. View unassigned cases: `GET /api/cases?stationId=<my_station>&status=registered`
+2. Check officer workload: `GET /api/users/:id/workload`
+3. Assign to best officer: `PUT /api/cases/:id/assign`
+4. Officer receives notifications (Socket.io + SMS + Push)
+
+### Assignment Considerations
+- Officer current workload (avoid overload)
+- Officer expertise (crime type match)
+- Officer location (proximity to scene)
+- Officer performance (closure rate)
 
 ### Important Notes
-- Highest authority in system
-- Final decision on case closures
-- Only role that can broadcast alerts
-- Strategic, not operational focus
+- **Can only assign cases within their station**
+- Knows their team's strengths and availability
+- Makes faster assignment decisions than centralized admin
+- Responsible for station performance
+- Final authority on case closures
 
 ---
 
@@ -284,8 +320,8 @@ Senior leadership providing strategic oversight and final approvals
 |------------|--------|-----|---------|--------------|-------|-----------|
 | **Report Crime** | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ |
 | **Create FIR** | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ |
-| **View Cases** | Own | Station | Assigned | Assigned | All | All |
-| **Assign Cases** | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| **View Cases** | Own | Station | Assigned | Assigned | All | Station/All |
+| **Assign Cases** | ❌ | ❌ | ❌ | ❌ | Exceptions | **Station** |
 | **Investigate** | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
 | **Close Cases** | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ |
 | **Patrol** | ❌ | ❌ | ✅ | ❌ | ✅ | ✅ |
@@ -298,10 +334,13 @@ Senior leadership providing strategic oversight and final approvals
 | **Manage Stations** | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
 | **Criminal Records** | View | View/Edit | View | View/Edit | Full | Full |
 | **Mobile App** | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| **Check Workload** | ❌ | ❌ | ❌ | ❌ | ✅ | **✅** |
+
+**Updated April 2026**: Commanders now handle station-level case assignments. Admins handle exceptions and strategic oversight.
 
 ---
 
-## 🔄 Case Workflow by Role
+## 🔄 Case Workflow by Role (UPDATED APRIL 2026)
 
 ```
 1. CITIZEN (Public)
@@ -311,15 +350,16 @@ Senior leadership providing strategic oversight and final approvals
    └─> Reviews report
    └─> Validates information
    └─> Creates official FIR
-   └─> Forwards to Admin
+   └─> Forwards to Station Commander (UPDATED)
 
-3. ADMINISTRATOR
-   └─> Reviews FIR
-   └─> Assigns to Investigator
+3. STATION COMMANDER (NEW PRIMARY ROLE)
+   └─> Reviews FIR at their station
+   └─> Checks officer workload
+   └─> Assigns to available Investigator
    └─> Monitors progress
 
 4. INVESTIGATOR
-   └─> Receives assignment
+   └─> Receives assignment (Socket.io + SMS + Push)
    └─> Investigates case
    └─> Collects evidence
    └─> Links suspects
@@ -331,11 +371,19 @@ Senior leadership providing strategic oversight and final approvals
    └─> Verifies IDs
    └─> Adds field notes
 
-6. COMMANDER
+6. STATION COMMANDER
    └─> Reviews investigation
    └─> Approves closure
    └─> Case archived
+
+7. ADMINISTRATOR (Strategic Oversight)
+   └─> Monitors all stations
+   └─> Handles cross-station cases
+   └─> Intervenes if station overwhelmed
+   └─> Manages system-wide operations
 ```
+
+**Key Change**: Station Commanders handle routine assignments. Admins focus on strategic oversight and exceptions.
 
 ---
 
