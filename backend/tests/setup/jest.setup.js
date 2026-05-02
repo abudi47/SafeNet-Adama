@@ -1,5 +1,9 @@
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-for-safenet';
+process.env.NATIONAL_ID_SERVICE_URL =
+  process.env.NATIONAL_ID_SERVICE_URL || 'http://127.0.0.1:6010';
+process.env.NATIONAL_ID_SERVICE_KEY =
+  process.env.NATIONAL_ID_SERVICE_KEY || 'test-national-id-key';
 
 jest.mock('../../src/services/email.service', () => ({
   sendPasswordReset: jest.fn().mockResolvedValue(true),
