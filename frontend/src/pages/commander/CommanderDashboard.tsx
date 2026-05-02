@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../lib/api';
+import api, { casesAPI } from '../../lib/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
@@ -107,9 +107,7 @@ export default function CommanderDashboard() {
 
   const assignCase = async (caseId: string, officerId: string) => {
     try {
-      await api.put(`/cases/${caseId}/assign`, {
-        assignedOfficerIds: [officerId]
-      });
+      await casesAPI.assign(caseId, [officerId]);
 
       // Refresh data
       await loadDashboardData();

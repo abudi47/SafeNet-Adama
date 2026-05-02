@@ -84,12 +84,20 @@ router.get('/active', authorize('admin', 'commander', 'officer'), ctrl.getActive
  *           schema:
  *             type: object
  *             properties:
+ *               vehicleId:
+ *                 type: string
+ *               location:
+ *                 type: object
+ *                 properties:
+ *                   lat: { type: number }
+ *                   lng: { type: number }
+ *                 description: Optional starting GPS fix (browser geolocation recommended). Omit for empty route until first tracker update.
  *               lat:
  *                 type: number
- *                 example: 8.5469
+ *                 description: Deprecated but accepted; prefer `location.lat`
  *               lng:
  *                 type: number
- *                 example: 39.2671
+ *                 description: Deprecated but accepted; prefer `location.lng`
  *               area:
  *                 type: string
  *                 example: Kebele 01 — Adama Central

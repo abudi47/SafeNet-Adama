@@ -257,7 +257,16 @@
     "startPatrol": "Start Patrol",
     "endPatrol": "End Patrol",
     "noPatrols": "No patrol records found",
-    "activePatrols": "Active Patrols"
+    "activePatrols": "Active Patrols",
+    "startDialogDescription": "We use your device location for the starting point. Live GPS updates continue while patrol is active (allow location permission).",
+    "useMyLocation": "Use current location",
+    "acquiringLocation": "Getting location…",
+    "locationAcquired": "Starting point captured",
+    "locationFailed": "Could not read GPS",
+    "locationPermissionHelp": "Allow location for this site, or enter coordinates manually below.",
+    "manualCoordsToggle": "Enter coordinates manually",
+    "manualLat": "Latitude",
+    "manualLng": "Longitude"
   },
   "users": {
     "title": "Users",

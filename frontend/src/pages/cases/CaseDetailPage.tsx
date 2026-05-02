@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback, useRef, useMemo } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
@@ -32,7 +32,7 @@ import {
     Loader2,
     Trash2,
 } from "lucide-react"
-import { casesAPI, usersAPI, evidenceAPI, criminalRecordsAPI } from "@/lib/api"
+import { casesAPI, usersAPI, evidenceAPI, criminalRecordsAPI, personsAPI } from "@/lib/api"
 import {
   getStatusColor,
   getPriorityColor,
@@ -154,6 +154,8 @@ export default function CaseDetailPage() {
   const { toast } = useToast()
 
   const [caseData, setCaseData] = useState<Case | null>(null)
+  /** Persons whose `caseIds` include this case (authoritative for registry links). */
+  const [personRegistry, setPersonRegistry] = useState<Person[]>([])
   const [timeline, setTimeline] = useState<TimelineEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [timelineLoading, setTimelineLoading] = useState(false)
@@ -202,9 +204,26 @@ export default function CaseDetailPage() {
   const fetchCase = useCallback(async () => {
     if (!id) return
     try {
-      const { data } = await casesAPI.getById(id)
-      setCaseData(data.data)
+      const settled = await Promise.allSettled([
+        casesAPI.getById(id),
+        personsAPI.list({ caseId: id, limit: 200 }),
+      ])
+      if (settled[0].status === "fulfilled") {
+        setCaseData(settled[0].value.data.data)
+      } else {
+        setCaseData(null)
+        toast({ title: "Error", description: "Failed to load case.", variant: "destructive" })
+      }
+      if (settled[1].status === "fulfilled") {
+        const body = settled[1].value.data
+        const rows = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : []
+        setPersonRegistry(rows)
+      } else {
+        setPersonRegistry([])
+      }
     } catch {
+      setCaseData(null)
+      setPersonRegistry([])
       toast({ title: "Error", description: "Failed to load case.", variant: "destructive" })
     } finally {
       setLoading(false)
@@ -402,6 +421,19 @@ export default function CaseDetailPage() {
     }
   }
 
+  const personsFromCaseDoc = (caseData?.personIds ?? []).filter(
+    (p): p is Person => p != null && typeof p !== "string",
+  ) as Person[]
+  const persons = useMemo(() => {
+    const map = new Map<string, Person>()
+    for (const p of personsFromCaseDoc) map.set(p._id, p)
+    for (const p of personRegistry) {
+      const prev = map.get(p._id)
+      map.set(p._id, prev ? ({ ...prev, ...p } as Person) : p)
+    }
+    return [...map.values()]
+  }, [personRegistry, personsFromCaseDoc])
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -442,9 +474,6 @@ export default function CaseDetailPage() {
   const suspects = (caseData.suspectIds ?? []).filter(
     (s) => typeof s !== "string",
   ) as CriminalRecord[]
-  const persons = (caseData.personIds ?? []).filter(
-    (p) => typeof p !== "string",
-  ) as Person[]
   const station = typeof caseData.stationId === "object" ? (caseData.stationId as Station) : null
   const allTransitions = STATUS_TRANSITIONS[caseData.status] ?? []
   const roleMap = user?.role ? ROLE_ALLOWED_TRANSITIONS[user.role] : undefined

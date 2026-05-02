@@ -255,7 +255,16 @@
     "startPatrol": "Paatiroolii Jalqabi",
     "endPatrol": "Paatiroolii Dhaabi",
     "noPatrols": "Galmeen paatiroolii hin argamne",
-    "activePatrols": "Paatiroolii Hojii Irra"
+    "activePatrols": "Paatiroolii Hojii Irra",
+    "startDialogDescription": "Bakka jalqabaaf bakka meeshaa keessanitti fayyadamna. Yeroo paatirooliin akka hojjetu GPS ammatti itti fufa (eebbii bakka kenaa).",
+    "useMyLocation": "Bakka ammaa fayyadami",
+    "acquiringLocation": "Bakka argachaa jira…",
+    "locationAcquired": "Bakka jalqabaa argameera",
+    "locationFailed": "GPS dubbisuu hin dandeessifamne",
+    "locationPermissionHelp": "Bakka marsariitii kanaaf hayyama kenaa yookiin kutaa gadi jiru keessatti lakkoofsota galchi.",
+    "manualCoordsToggle": "Lakkoofsota harkaan galchi",
+    "manualLat": "Latitude",
+    "manualLng": "Longitude"
   },
   "users": {
     "title": "Fayyadamtoota",

@@ -34,6 +34,7 @@ const AUDIT_ACTIONS = [
   'STATION_DELETED',
   'PERSON_CREATED',
   'PERSON_UPDATED',
+  'PERSON_DELETED',
   'PATROL_STARTED',
   'PATROL_ENDED',
   'TAMPER_ATTEMPT',
@@ -98,6 +99,7 @@ auditLogSchema.index({ timestamp: -1 });
 auditLogSchema.index({ userId: 1 });
 auditLogSchema.index({ action: 1 });
 auditLogSchema.index({ entityType: 1, entityId: 1 });
+auditLogSchema.index({ entityType: 1, action: 1, 'details.affectedCaseIds': 1 });
 
 // --- IMMUTABILITY: Block all update and delete operations ---
 

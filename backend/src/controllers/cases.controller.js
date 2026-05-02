@@ -1,4 +1,4 @@
-const { Case, CriminalRecord } = require('../models');
+const { Case, CriminalRecord, AuditLog } = require('../models');
 const { logAudit } = require('../middleware/auditLogger');
 const { emitCaseUpdate } = require('../config/socket');
 
@@ -442,15 +442,13 @@ exports.getTimeline = async (req, res, next) => {
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
     }
 
-    const timeline = caseDoc.notes
-      .map((n) => ({
-        _id: n._id,
-        text: n.text,
-        type: n.type,
-        user: n.addedBy,
-        createdAt: n.createdAt,
-      }))
-      .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    const noteEntries = caseDoc.notes.map((n) => ({
+      _id: n._id,
+      text: n.text,
+      type: n.type,
+      user: n.addedBy,
+      createdAt: n.createdAt,
+    }));
 
     // createdBy is already an ObjectId/ref. Populating a single user is cheap, but only
     // when we actually need it — skip the round trip when the case has no creator.
@@ -461,13 +459,52 @@ exports.getTimeline = async (req, res, next) => {
         .lean();
     }
 
-    timeline.unshift({
+    const createdEntry = {
       _id: `created-${caseDoc._id}`,
       text: `Case ${caseDoc.caseNumber} was created`,
       type: 'status_change',
       user: createdByUser,
       createdAt: caseDoc.createdAt,
+    };
+
+    const personAudits = await AuditLog.find({
+      entityType: 'person',
+      action: { $in: ['PERSON_CREATED', 'PERSON_UPDATED', 'PERSON_DELETED'] },
+      'details.affectedCaseIds': caseId,
+    })
+      .populate('userId', 'fullName badgeNumber')
+      .sort({ timestamp: 1 })
+      .lean();
+
+    const personEntries = personAudits.map((log) => {
+      const name = log.details?.fullName || 'Person record';
+      const role = log.details?.type ? ` (${log.details.type})` : '';
+      let text;
+      if (log.action === 'PERSON_CREATED') {
+        text = `Person registered: ${name}${role}`;
+      } else if (log.action === 'PERSON_DELETED') {
+        text = `Person record archived: ${name}${role}`;
+      } else if (log.action === 'PERSON_UPDATED') {
+        const fields = log.details?.updatedFields;
+        const linkChange = Array.isArray(fields) && fields.includes('caseIds');
+        text = linkChange
+          ? `Person case links updated: ${name}${role}`
+          : `Person record updated: ${name}${role}`;
+      } else {
+        text = `Person record: ${name}`;
+      }
+      return {
+        _id: `audit-${log._id}`,
+        text,
+        type: 'person_record',
+        user: log.userId,
+        createdAt: log.timestamp,
+      };
     });
+
+    const timeline = [...noteEntries, createdEntry, ...personEntries].sort(
+      (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+    );
 
     res.json({ success: true, data: { caseNumber: caseDoc.caseNumber, timeline } });
   } catch (err) {

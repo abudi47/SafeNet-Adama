@@ -77,7 +77,7 @@ router.get('/', ctrl.list);
  *   get:
  *     tags: [Cases]
  *     summary: Get case statistics
- *     description: Aggregated case counts by status, priority, type. Admin/commander only.
+ *     description: Aggregated case counts by status and crime type. Same roles as dashboard; scoped by station for non-admin (see Cases controller).
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -86,7 +86,11 @@ router.get('/', ctrl.list);
  *       403:
  *         $ref: '#/components/responses/Forbidden'
  */
-router.get('/stats', authorize('admin', 'commander', 'cso'), ctrl.getStats);
+router.get(
+  '/stats',
+  authorize('admin', 'commander', 'officer', 'investigator', 'cso'),
+  ctrl.getStats
+);
 
 /**
  * @swagger

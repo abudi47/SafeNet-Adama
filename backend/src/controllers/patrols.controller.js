@@ -89,13 +89,22 @@ exports.getById = async (req, res, next) => {
 
 exports.start = async (req, res, next) => {
   try {
-    const { location, vehicleId } = req.body;
+    const { vehicleId } = req.body;
+    const nested = req.body.location;
+    const location =
+      nested?.lat != null && nested?.lng != null
+        ? { lat: Number(nested.lat), lng: Number(nested.lng) }
+        : req.body.lat != null && req.body.lng != null
+          ? { lat: Number(req.body.lat), lng: Number(req.body.lng) }
+          : null;
+    const hasValidLngLat =
+      location && Number.isFinite(location.lat) && Number.isFinite(location.lng);
 
     const patrol = await PatrolLog.create({
       officerId: req.user._id,
       stationId: req.user.stationId,
       vehicleId,
-      route: location ? [{ lat: location.lat, lng: location.lng, timestamp: new Date() }] : [],
+      route: hasValidLngLat ? [{ lat: location.lat, lng: location.lng, timestamp: new Date() }] : [],
       startTime: new Date(),
     });
 

@@ -11,6 +11,7 @@ import {
   Route,
   Loader2,
   Users,
+  Crosshair,
 } from "lucide-react"
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet"
 import L from "leaflet"
@@ -86,6 +87,26 @@ function getDuration(start: string, end?: string): string {
 }
 
 const ADAMA_CENTER: [number, number] = [8.54, 39.27]
+
+const GEO_OPTS: PositionOptions = {
+  enableHighAccuracy: true,
+  maximumAge: 0,
+  timeout: 25_000,
+}
+
+function readCoordsFromNavigator(): Promise<{ lat: number; lng: number }> {
+  return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("UNSUPPORTED"))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(err),
+      GEO_OPTS,
+    )
+  })
+}
 
 const patrolIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -181,6 +202,9 @@ export default function PatrolsPage() {
 
   const [startOpen, setStartOpen] = useState(false)
   const [startForm, setStartForm] = useState({ vehicleId: "", lat: "", lng: "" })
+  const [pickedLocation, setPickedLocation] = useState<{ lat: number; lng: number } | null>(null)
+  const [manualCoords, setManualCoords] = useState(false)
+  const [fetchingFix, setFetchingFix] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [endingId, setEndingId] = useState<string | null>(null)
 
@@ -312,19 +336,77 @@ export default function PatrolsPage() {
     }
   }, [])
 
+  const resetStartDialog = useCallback(() => {
+    setStartForm({ vehicleId: "", lat: "", lng: "" })
+    setPickedLocation(null)
+    setManualCoords(false)
+    setFetchingFix(false)
+  }, [])
+
+  const requestDeviceFix = async () => {
+    setFetchingFix(true)
+    try {
+      const loc = await readCoordsFromNavigator()
+      setPickedLocation(loc)
+      toast({ title: t("patrols.locationAcquired"), variant: "success" })
+    } catch (_err: unknown) {
+      setPickedLocation(null)
+      toast({
+        title: t("patrols.locationFailed"),
+        description: t("patrols.locationPermissionHelp"),
+        variant: "destructive",
+      })
+    } finally {
+      setFetchingFix(false)
+    }
+  }
+
   const handleStart = async () => {
     setSubmitting(true)
     try {
-      const payload: Record<string, any> = {}
-      if (startForm.vehicleId) payload.vehicleId = startForm.vehicleId
-      if (startForm.lat && startForm.lng) {
-        payload.lat = parseFloat(startForm.lat)
-        payload.lng = parseFloat(startForm.lng)
+      let location: { lat: number; lng: number } | undefined
+      const manualFilled =
+        manualCoords &&
+        startForm.lat.trim().length > 0 &&
+        startForm.lng.trim().length > 0
+      if (manualFilled) {
+        const lat = parseFloat(startForm.lat)
+        const lng = parseFloat(startForm.lng)
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+          toast({
+            title: "Invalid coordinates",
+            description: "Latitude and longitude must be valid numbers.",
+            variant: "destructive",
+          })
+          setSubmitting(false)
+          return
+        }
+        location = { lat, lng }
+      } else if (pickedLocation) {
+        location = pickedLocation
+      } else {
+        try {
+          location = await readCoordsFromNavigator()
+          setPickedLocation(location)
+          toast({ title: t("patrols.locationAcquired"), variant: "success" })
+        } catch {
+          toast({
+            title: t("patrols.locationFailed"),
+            description: t("patrols.locationPermissionHelp"),
+            variant: "destructive",
+          })
+          setSubmitting(false)
+          return
+        }
       }
+
+      const payload: Record<string, any> = {}
+      if (startForm.vehicleId.trim()) payload.vehicleId = startForm.vehicleId.trim()
+      if (location) payload.location = location
       await patrolsAPI.start(payload)
       toast({ title: "Patrol started", variant: "success" })
       setStartOpen(false)
-      setStartForm({ vehicleId: "", lat: "", lng: "" })
+      resetStartDialog()
       fetchPatrols()
     } catch (err: any) {
       toast({
@@ -571,16 +653,20 @@ export default function PatrolsPage() {
       </div>
 
       {/* Start Patrol Dialog */}
-      <Dialog open={startOpen} onOpenChange={setStartOpen}>
+      <Dialog
+        open={startOpen}
+        onOpenChange={(open) => {
+          setStartOpen(open)
+          if (!open) resetStartDialog()
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Play className="h-5 w-5 text-primary" />
               Start New Patrol
             </DialogTitle>
-            <DialogDescription>
-              Begin a patrol shift. Your location will be tracked periodically.
-            </DialogDescription>
+            <DialogDescription>{t("patrols.startDialogDescription")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="space-y-2">
@@ -592,36 +678,92 @@ export default function PatrolsPage() {
                 onChange={(e) => setStartForm((f) => ({ ...f, vehicleId: e.target.value }))}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            {!manualCoords && (
               <div className="space-y-2">
-                <Label htmlFor="patrol-lat">Starting Latitude</Label>
-                <Input
-                  id="patrol-lat"
-                  type="number"
-                  step="any"
-                  placeholder="Optional"
-                  value={startForm.lat}
-                  onChange={(e) => setStartForm((f) => ({ ...f, lat: e.target.value }))}
-                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={requestDeviceFix}
+                  disabled={fetchingFix || submitting}
+                >
+                  {fetchingFix ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Crosshair className="h-4 w-4" />
+                  )}
+                  {t("patrols.useMyLocation")}
+                </Button>
+                {pickedLocation && (
+                  <p className="text-xs text-muted-foreground rounded-md border border-border bg-muted/40 px-2 py-1.5">
+                    {pickedLocation.lat.toFixed(6)}, {pickedLocation.lng.toFixed(6)}{" "}
+                    <span className="text-success">✓</span>
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto px-2 py-1 text-xs text-muted-foreground"
+                  onClick={() => {
+                    setManualCoords(true)
+                    setPickedLocation(null)
+                  }}
+                >
+                  {t("patrols.manualCoordsToggle")}
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="patrol-lng">Starting Longitude</Label>
-                <Input
-                  id="patrol-lng"
-                  type="number"
-                  step="any"
-                  placeholder="Optional"
-                  value={startForm.lng}
-                  onChange={(e) => setStartForm((f) => ({ ...f, lng: e.target.value }))}
-                />
+            )}
+            {manualCoords && (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto px-0 text-xs"
+                    onClick={() => setManualCoords(false)}
+                  >
+                    ← {t("patrols.useMyLocation")}
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="patrol-lat">{t("patrols.manualLat")}</Label>
+                  <Input
+                    id="patrol-lat"
+                    type="number"
+                    step="any"
+                    placeholder="Lat"
+                    value={startForm.lat}
+                    onChange={(e) => setStartForm((f) => ({ ...f, lat: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="patrol-lng">{t("patrols.manualLng")}</Label>
+                  <Input
+                    id="patrol-lng"
+                    type="number"
+                    step="any"
+                    placeholder="Lng"
+                    value={startForm.lng}
+                    onChange={(e) => setStartForm((f) => ({ ...f, lng: e.target.value }))}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setStartOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleStart} disabled={submitting}>
+            <Button
+              onClick={handleStart}
+              disabled={
+                submitting ||
+                fetchingFix ||
+                (manualCoords &&
+                  !(startForm.lat.trim() && startForm.lng.trim()))
+              }
+            >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Start Patrol
             </Button>

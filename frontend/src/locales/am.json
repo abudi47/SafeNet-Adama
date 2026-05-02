@@ -255,7 +255,16 @@
     "startPatrol": "ፓትሮል ጀምር",
     "endPatrol": "ፓትሮል አቁም",
     "noPatrols": "ምንም የፓትሮል መዝገቦች አልተገኙም",
-    "activePatrols": "ንቁ ፓትሮሎች"
+    "activePatrols": "ንቁ ፓትሮሎች",
+    "startDialogDescription": "የመጨረሻ ነጥብ ለመጠቀም የመሳሪያዎ አካባቢን እንጠቀማለን። ፓትሮል ንቁ ሲሆን የተከታተሉ ለውጦች ይቀጥላሉ (የመገኛ አካባቢ ፍቃድ ይስጡ።",
+    "useMyLocation": "ወቅታዊ ቦታዬን አጠቀም",
+    "acquiringLocation": "አካባቢ በመያዝ ላይ…",
+    "locationAcquired": "መነሻ ነጥብ ተያዘ",
+    "locationFailed": "GPS ማንበብ አልተቻለም",
+    "locationPermissionHelp": "ለዚህ ጣቢያ ቦታ ይስጡ፣ ወይም ከፍለን ድር ውስጥ ያለውን ያስገቡ።",
+    "manualCoordsToggle": "የመጠኖች እጅ እንዳስገቡ",
+    "manualLat": "ወዳጅነት ላይ (Latitude)",
+    "manualLng": "እስክንድርያ (Longitude)"
   },
   "users": {
     "title": "ተጠቃሚዎች",
