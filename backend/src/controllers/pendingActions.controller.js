@@ -258,26 +258,6 @@ async function getCSOActions(actions, stationId) {
     });
   }
 
-  // Rejected cases that need resubmission
-  const rejectedCases = await Case.countDocuments({
-    stationId,
-    status: 'rejected',
-    isDeleted: { $ne: true },
-  });
-
-  if (rejectedCases > 0) {
-    actions.items.push({
-      type: 'rejected_cases',
-      priority: 'normal',
-      title: `${rejectedCases} Cases Rejected`,
-      description: 'Review and resubmit',
-      count: rejectedCases,
-      actionLabel: 'Review',
-      actionUrl: '/cases?status=rejected',
-      icon: 'XCircle',
-    });
-  }
-
   // Cases needing more information (check notes for "need more info" pattern)
   const needInfoCases = await Case.countDocuments({
     stationId,

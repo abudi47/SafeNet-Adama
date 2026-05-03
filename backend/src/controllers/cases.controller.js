@@ -424,7 +424,8 @@ exports.linkSuspects = async (req, res, next) => {
 
 exports.getTimeline = async (req, res, next) => {
   try {
-    const caseDoc = await Case.findById(req.params.id)
+    const caseId = String(req.params.id);
+    const caseDoc = await Case.findById(caseId)
       .select('caseNumber notes createdAt updatedAt status assignedOfficerIds stationId createdBy')
       .populate('notes.addedBy', 'fullName badgeNumber');
 

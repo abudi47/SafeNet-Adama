@@ -182,7 +182,13 @@ export default function DashboardPage() {
   const isCommander = user?.role === "commander"
   const [scope, setScope] = useState<"own" | "all">("own")
   const scopeParams =
-    isCommander && scope === "all" ? { stationId: "all" } : undefined
+    isCommander
+      ? scope === "all"
+        ? { stationId: "all" }
+        : user?.stationId
+          ? { stationId: user.stationId }
+          : undefined
+      : undefined
 
   useEffect(() => {
     async function load() {

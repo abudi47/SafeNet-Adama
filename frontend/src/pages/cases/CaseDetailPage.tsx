@@ -133,6 +133,8 @@ function getTimelineIcon(type: string) {
   switch (type) {
     case "status_change":
       return RotateCcw
+    case "person_record":
+      return UserIcon
     case "note":
     case "general":
     case "investigation_update":
