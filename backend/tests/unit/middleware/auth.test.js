@@ -94,19 +94,24 @@ describe('auth middleware', () => {
     });
 
     it('rejects blacklisted access token', async () => {
-      const token = generateToken(user);
-      blacklistToken(token);
+      jest.useFakeTimers();
+      try {
+        const token = generateToken(user);
+        blacklistToken(token);
 
-      const req = { headers: { authorization: `Bearer ${token}` } };
-      const res = mockRes();
-      const next = jest.fn();
+        const req = { headers: { authorization: `Bearer ${token}` } };
+        const res = mockRes();
+        const next = jest.fn();
 
-      await authenticate(req, res, next);
+        await authenticate(req, res, next);
 
-      expect(res.status).toHaveBeenCalledWith(401);
-      expect(res.json).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'Token has been revoked' }),
-      );
+        expect(res.status).toHaveBeenCalledWith(401);
+        expect(res.json).toHaveBeenCalledWith(
+          expect.objectContaining({ message: 'Token has been revoked' }),
+        );
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 });
