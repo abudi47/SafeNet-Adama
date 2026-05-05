@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../../constants/colors';
 import { WantedStatusBadge } from '../common/StatusBadge';
+import { normalizeImageUri } from '../../lib/normalizeImageUri';
 import type { Citizen, WantedStatus } from '../../types';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function CitizenCard({ citizen, wantedStatus, onPress }: Props) {
+  const photoUri = normalizeImageUri(citizen.photo);
   const initials = citizen.fullName
     .split(' ')
     .slice(0, 2)
@@ -21,8 +23,8 @@ export default function CitizenCard({ citizen, wantedStatus, onPress }: Props) {
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
-      {citizen.photo ? (
-        <Image source={{ uri: citizen.photo }} style={styles.avatar} />
+      {photoUri ? (
+        <Image source={{ uri: photoUri }} style={styles.avatar} />
       ) : (
         <View style={[styles.avatar, styles.avatarFallback]}>
           <Text style={styles.initials}>{initials}</Text>
