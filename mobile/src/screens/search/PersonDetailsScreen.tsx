@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { faydaAPI, criminalRecordsAPI } from '../../lib/api';
+import { normalizeImageUri } from '../../lib/normalizeImageUri';
 import { Colors } from '../../constants/colors';
 import WantedBanner from '../../components/search/WantedBanner';
 import MissingBanner from '../../components/search/MissingBanner';
@@ -118,6 +119,7 @@ export default function PersonDetailsScreen({ route, navigation }: PersonDetails
 
   const { fayda, criminalRecord: recordSummary } = verifyData;
   const citizen = fayda.citizen;
+  const photoUri = normalizeImageUri(citizen.photo);
   const wantedStatus = criminalRecord?.wantedStatus ?? recordSummary?.wantedStatus ?? 'clear';
   const isVerified = fayda.verified;
 
@@ -142,8 +144,8 @@ export default function PersonDetailsScreen({ route, navigation }: PersonDetails
           wantedStatus === 'wanted' && styles.personHeaderDanger,
           wantedStatus === 'missing' && styles.personHeaderWarning,
         ]}>
-          {citizen.photo ? (
-            <Image source={{ uri: citizen.photo }} style={styles.photo} />
+          {photoUri ? (
+            <Image source={{ uri: photoUri }} style={styles.photo} />
           ) : (
             <View style={[styles.photo, styles.photoFallback]}>
               <Text style={styles.photoInitials}>{initials}</Text>
