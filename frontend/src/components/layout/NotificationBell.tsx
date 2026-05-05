@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Bell } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useNavigate } from 'react-router-dom';
 import api from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { getSocket } from '@/lib/socket';
 
 interface PendingAction {
   type: string;
@@ -31,15 +32,7 @@ export default function NotificationBell() {
   const [actions, setActions] = useState<PendingAction[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    loadNotifications();
-    
-    // Refresh every minute
-    const interval = setInterval(loadNotifications, 60 * 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     try {
       const res = await api.get('/pending-actions');
       const data = res.data.data;
@@ -48,7 +41,40 @@ export default function NotificationBell() {
     } catch (error) {
       console.error('Error loading notifications:', error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+
+    // Fallback refresh in case websocket is temporarily unavailable.
+    const interval = setInterval(loadNotifications, 60 * 1000);
+
+    const socket = getSocket();
+    if (!socket) {
+      return () => clearInterval(interval);
+    }
+
+    const handleRealtimeUpdate = () => {
+      loadNotifications();
+    };
+
+    socket.on('connect', handleRealtimeUpdate);
+    socket.on('case:updated', handleRealtimeUpdate);
+    socket.on('alert:new', handleRealtimeUpdate);
+    socket.on('alert:critical', handleRealtimeUpdate);
+    socket.on('alert:escalated', handleRealtimeUpdate);
+    socket.on('alert:escalation_occurred', handleRealtimeUpdate);
+
+    return () => {
+      clearInterval(interval);
+      socket.off('connect', handleRealtimeUpdate);
+      socket.off('case:updated', handleRealtimeUpdate);
+      socket.off('alert:new', handleRealtimeUpdate);
+      socket.off('alert:critical', handleRealtimeUpdate);
+      socket.off('alert:escalated', handleRealtimeUpdate);
+      socket.off('alert:escalation_occurred', handleRealtimeUpdate);
+    };
+  }, [loadNotifications]);
 
   const handleActionClick = (actionUrl: string) => {
     setIsOpen(false);
