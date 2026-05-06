@@ -36,16 +36,44 @@ function fromAddress() {
   return process.env.SMTP_FROM || `SafeNet <no-reply@${process.env.SMTP_HOST || 'localhost'}>`;
 }
 
+function humanizeStatus(status) {
+  if (!status) return 'Updated';
+  return String(status)
+    .split('_')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+async function sendEmail({ to, subject, text, html, logLabel }) {
+  const transport = getTransport();
+  if (!transport) {
+    console.warn(`[Email] ${logLabel} skipped — SMTP not configured`);
+    return { sent: false, reason: 'smtp-not-configured' };
+  }
+
+  try {
+    await transport.sendMail({
+      from: fromAddress(),
+      to,
+      subject,
+      text,
+      html,
+    });
+    return { sent: true };
+  } catch (err) {
+    console.error(`[Email] ${logLabel} failed:`, err.message);
+    return { sent: false, reason: 'send-failed' };
+  }
+}
+
 /**
  * Send a password reset email. Returns { sent: true } on success, { sent: false, reason }
  * when SMTP is not configured or the send fails. Callers MUST NOT change their response
  * based on the return value (we do not reveal whether email exists).
  */
 async function sendPasswordReset(to, resetUrl, fullName) {
-  const transport = getTransport();
-  if (!transport) {
-    console.warn(`[Email] sendPasswordReset skipped — SMTP not configured. URL for ${to}: ${resetUrl}`);
-    return { sent: false, reason: 'smtp-not-configured' };
+  if (!to) {
+    return { sent: false, reason: 'missing-recipient' };
   }
 
   const subject = 'SafeNet — Password reset request';
@@ -87,19 +115,118 @@ async function sendPasswordReset(to, resetUrl, fullName) {
     </div>
   `;
 
-  try {
-    await transport.sendMail({
-      from: fromAddress(),
-      to,
-      subject,
-      text,
-      html,
-    });
-    return { sent: true };
-  } catch (err) {
-    console.error('[Email] sendPasswordReset failed:', err.message);
-    return { sent: false, reason: 'send-failed' };
+  const outcome = await sendEmail({
+    to,
+    subject,
+    text,
+    html,
+    logLabel: 'sendPasswordReset',
+  });
+  if (!outcome.sent && outcome.reason === 'smtp-not-configured') {
+    console.warn(`[Email] sendPasswordReset URL for ${to}: ${resetUrl}`);
   }
+  return outcome;
 }
 
-module.exports = { sendPasswordReset, isConfigured };
+async function sendReportSubmissionConfirmation({ to, reporterName, caseNumber }) {
+  if (!to || !caseNumber) {
+    return { sent: false, reason: 'missing-recipient' };
+  }
+
+  const subject = `SafeNet — Report received (${caseNumber})`;
+  const greeting = reporterName ? `Hello ${reporterName},` : 'Hello,';
+  const text = [
+    greeting,
+    '',
+    'Your report has been submitted successfully.',
+    `Case number: ${caseNumber}`,
+    'Keep this case number so you can track progress from the report tracking page.',
+    '',
+    'You will receive another email if your case status changes.',
+    '',
+    '— SafeNet Adama',
+  ].join('\n');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #1f2937;">
+      <h2 style="color: #1f2937; margin-bottom: 8px;">Report submitted successfully</h2>
+      <p>${greeting}</p>
+      <p>Your report has been received by <strong>SafeNet</strong>.</p>
+      <p style="font-size: 16px;"><strong>Case Number:</strong> ${caseNumber}</p>
+      <p>Please keep this number to track your case from the public tracking page.</p>
+      <hr style="border:none; border-top:1px solid #e5e7eb; margin: 24px 0;" />
+      <p style="font-size: 12px; color:#6b7280;">
+        We will send another email update when your case status changes.
+      </p>
+      <p style="font-size: 12px; color:#9ca3af;">— SafeNet Adama</p>
+    </div>
+  `;
+
+  return sendEmail({
+    to,
+    subject,
+    text,
+    html,
+    logLabel: 'sendReportSubmissionConfirmation',
+  });
+}
+
+async function sendCaseStatusUpdate({
+  to,
+  reporterName,
+  caseNumber,
+  previousStatus,
+  newStatus,
+  reason,
+}) {
+  if (!to || !caseNumber || !newStatus) {
+    return { sent: false, reason: 'missing-recipient' };
+  }
+
+  const prevLabel = humanizeStatus(previousStatus);
+  const newLabel = humanizeStatus(newStatus);
+  const greeting = reporterName ? `Hello ${reporterName},` : 'Hello,';
+  const reasonLine = reason ? `Reason: ${reason}` : null;
+  const subject = `SafeNet — Case ${caseNumber} status updated`;
+
+  const textParts = [
+    greeting,
+    '',
+    `Your case status has changed for case ${caseNumber}.`,
+    `Previous status: ${prevLabel}`,
+    `Current status: ${newLabel}`,
+  ];
+  if (reasonLine) textParts.push(reasonLine);
+  textParts.push('', 'Track your case using your case number on the public tracking page.', '', '— SafeNet Adama');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #1f2937;">
+      <h2 style="color: #1f2937; margin-bottom: 8px;">Case status updated</h2>
+      <p>${greeting}</p>
+      <p>Your case <strong>${caseNumber}</strong> has a new status.</p>
+      <p><strong>Previous status:</strong> ${prevLabel}</p>
+      <p><strong>Current status:</strong> ${newLabel}</p>
+      ${reason ? `<p><strong>Reason:</strong> ${reason}</p>` : ''}
+      <hr style="border:none; border-top:1px solid #e5e7eb; margin: 24px 0;" />
+      <p style="font-size: 12px; color:#6b7280;">
+        You can track case progress from the public tracking page using your case number.
+      </p>
+      <p style="font-size: 12px; color:#9ca3af;">— SafeNet Adama</p>
+    </div>
+  `;
+
+  return sendEmail({
+    to,
+    subject,
+    text: textParts.join('\n'),
+    html,
+    logLabel: 'sendCaseStatusUpdate',
+  });
+}
+
+module.exports = {
+  sendPasswordReset,
+  sendReportSubmissionConfirmation,
+  sendCaseStatusUpdate,
+  isConfigured,
+};

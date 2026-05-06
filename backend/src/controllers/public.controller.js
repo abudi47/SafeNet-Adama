@@ -1,6 +1,7 @@
 const { Case, CriminalRecord, Hotspot, Person, Station } = require('../models');
 const { emitPublicReport } = require('../config/socket');
 const { uploadFile } = require('../services/cloudinary.service');
+const { sendReportSubmissionConfirmation } = require('../services/email.service');
 
 async function resolveNearestStation(lng, lat) {
   return Station.findOne({
@@ -102,6 +103,21 @@ exports.submitReport = async (req, res, next) => {
     }
 
     emitPublicReport(newCase);
+
+    if (reporterInfo?.email) {
+      const emailResult = await sendReportSubmissionConfirmation({
+        to: reporterInfo.email,
+        reporterName: reporterInfo.name,
+        caseNumber: newCase.caseNumber,
+      });
+      if (!emailResult.sent) {
+        console.warn(
+          `[Email] report confirmation not sent for ${newCase.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+        );
+      } else {
+        console.log(`[Email] report confirmation sent for ${newCase.caseNumber} to ${reporterInfo.email}`);
+      }
+    }
 
     res.status(201).json({
       success: true,

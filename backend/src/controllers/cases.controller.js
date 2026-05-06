@@ -1,6 +1,7 @@
 const { Case, CriminalRecord, AuditLog } = require('../models');
 const { logAudit } = require('../middleware/auditLogger');
 const { emitCaseUpdate } = require('../config/socket');
+const { sendCaseStatusUpdate } = require('../services/email.service');
 
 // Roles whose access is bounded to their own station. Admin is intentionally absent
 // (full cross-station access); officer/investigator have an additional assignment check.
@@ -279,6 +280,24 @@ exports.updateStatus = async (req, res, next) => {
 
     emitCaseUpdate(caseDoc, 'status_changed');
 
+    if (caseDoc.reporterInfo?.email) {
+      const emailResult = await sendCaseStatusUpdate({
+        to: caseDoc.reporterInfo.email,
+        reporterName: caseDoc.reporterInfo.name,
+        caseNumber: caseDoc.caseNumber,
+        previousStatus: prevStatus,
+        newStatus: status,
+        reason,
+      });
+      if (!emailResult.sent) {
+        console.warn(
+          `[Email] case status update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+        );
+      } else {
+        console.log(`[Email] case status update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
+      }
+    }
+
     res.json({ success: true, data: caseDoc });
   } catch (err) {
     next(err);
@@ -349,6 +368,24 @@ exports.assign = async (req, res, next) => {
     });
 
     emitCaseUpdate(caseDoc, 'assigned');
+
+    if (prevStatus !== caseDoc.status && caseDoc.reporterInfo?.email) {
+      const emailResult = await sendCaseStatusUpdate({
+        to: caseDoc.reporterInfo.email,
+        reporterName: caseDoc.reporterInfo.name,
+        caseNumber: caseDoc.caseNumber,
+        previousStatus: prevStatus,
+        newStatus: caseDoc.status,
+        reason: notes,
+      });
+      if (!emailResult.sent) {
+        console.warn(
+          `[Email] case assignment update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+        );
+      } else {
+        console.log(`[Email] case assignment update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
+      }
+    }
 
     res.json({ success: true, data: caseDoc });
   } catch (err) {
