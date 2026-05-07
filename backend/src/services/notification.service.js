@@ -147,9 +147,11 @@ async function sendAlertNotification(user, alert) {
   // Prepare message
   const message = `[SafeNet Alert] ${alert.title}\n${alert.message}`;
 
-  // Send SMS if user has phone number
-  if (user.phoneNumber) {
-    results.sms = await sendSMS(user.phoneNumber, message);
+  // Send SMS if user has a phone number. The User schema canonical field is
+  // `phone`; `phoneNumber` is kept for legacy data only.
+  const userPhone = user.phone || user.phoneNumber;
+  if (userPhone) {
+    results.sms = await sendSMS(userPhone, message);
   }
 
   // Send push notification if user has FCM token
@@ -203,8 +205,9 @@ async function sendCaseAssignmentNotification(user, caseDoc) {
 
   const results = { sms: null, push: null };
 
-  if (user.phoneNumber) {
-    results.sms = await sendSMS(user.phoneNumber, message);
+  const userPhone = user.phone || user.phoneNumber;
+  if (userPhone) {
+    results.sms = await sendSMS(userPhone, message);
   }
 
   if (user.fcmToken) {
@@ -234,8 +237,9 @@ async function sendHotspotWarning(user, hotspot) {
 
   // Only send for high/critical risk zones
   if (hotspot.riskLevel === 'high' || hotspot.riskLevel === 'critical') {
-    if (user.phoneNumber) {
-      results.sms = await sendSMS(user.phoneNumber, message);
+    const userPhone = user.phone || user.phoneNumber;
+    if (userPhone) {
+      results.sms = await sendSMS(userPhone, message);
     }
 
     if (user.fcmToken) {
@@ -265,8 +269,9 @@ async function sendPasswordResetNotification(user, resetToken) {
 
   const results = { sms: null };
 
-  if (user.phoneNumber) {
-    results.sms = await sendSMS(user.phoneNumber, message);
+  const userPhone = user.phone || user.phoneNumber;
+  if (userPhone) {
+    results.sms = await sendSMS(userPhone, message);
   }
 
   return results;

@@ -96,9 +96,10 @@ async function getAdminActions(actions) {
     });
   }
 
-  // Active critical alerts
+  // Active critical alerts. The Alert schema uses `priority` (not `severity`),
+  // and `'critical'` is the highest level — see backend/src/models/Alert.js.
   const criticalAlerts = await Alert.countDocuments({
-    severity: 'critical',
+    priority: 'critical',
     status: 'active',
   });
 

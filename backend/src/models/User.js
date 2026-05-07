@@ -63,6 +63,8 @@ const userSchema = new mongoose.Schema(
       },
       default: 'active',
     },
+    // Deprecated: use `phone` instead. Kept for backwards compatibility with
+    // legacy seed data; notification/geofencing services read `phone ?? phoneNumber`.
     phoneNumber: {
       type: String,
       trim: true,

@@ -174,8 +174,9 @@ async function checkHotspotEntry(patrol, location, officerId) {
  */
 async function triggerHotspotAlert(patrol, hotspot, location, officerId) {
   try {
-    // Get officer details
-    const officer = await User.findById(officerId).select('fullName badgeNumber stationId phoneNumber fcmToken');
+    // Get officer details. Both `phone` (canonical) and `phoneNumber` (legacy)
+    // are selected so notification.service can fall back if needed.
+    const officer = await User.findById(officerId).select('fullName badgeNumber stationId phone phoneNumber fcmToken');
     
     if (!officer) {
       console.error('[Geofencing] Officer not found:', officerId);

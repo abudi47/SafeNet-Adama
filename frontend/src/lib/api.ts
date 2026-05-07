@@ -207,7 +207,8 @@ export const auditLogsAPI = {
 
 // Fayda API
 export const faydaAPI = {
-  verify: (nationalId: string) => api.post('/fayda/verify', { nationalId }),
+  verify: (nationalId: string) =>
+    api.get(`/fayda/verify/${encodeURIComponent(nationalId)}`),
   search: (name: string) => api.get('/fayda/search', { params: { name } }),
 };
 

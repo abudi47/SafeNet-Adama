@@ -89,7 +89,7 @@ async function escalateAlert(alert) {
             role: 'commander',
             stationId: { $in: stationIds },
             status: 'active',
-          }).select('_id fullName badgeNumber phoneNumber fcmToken');
+          }).select('_id fullName badgeNumber phone phoneNumber fcmToken');
           
           escalationTargets = commanders.map(c => c._id);
           escalationDescription = `Escalated to station commander(s)`;

@@ -19,7 +19,7 @@ const acknowledgeEntrySchema = new mongoose.Schema(
 
 // --- Constants ---
 const ALERT_TYPES = ['crime', 'missing', 'wanted', 'emergency'];
-const ALERT_PRIORITIES = ['low', 'medium', 'high'];
+const ALERT_PRIORITIES = ['low', 'medium', 'high', 'critical'];
 
 // --- Main schema ---
 
