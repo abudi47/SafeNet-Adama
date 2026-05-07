@@ -17,6 +17,7 @@ import * as Device from 'expo-device';
 import { useAuth } from '../../contexts/AuthContext';
 import { authAPI } from '../../lib/api';
 import { secureStorage } from '../../lib/secureStorage';
+import { normalizeImageUri } from '../../lib/normalizeImageUri';
 import { Colors } from '../../constants/colors';
 import BiometricPasswordModal from '../../components/auth/BiometricPasswordModal';
 import type { ProfileScreenProps } from '../../navigation/types';
@@ -78,6 +79,7 @@ function SettingRow({
 
 export default function ProfileScreen({ navigation }: ProfileScreenProps) {
   const { user, logout } = useAuth();
+  const avatarUri = normalizeImageUri(user?.avatar);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [notifEnabled, setNotifEnabled] = useState(false);
@@ -202,8 +204,8 @@ export default function ProfileScreen({ navigation }: ProfileScreenProps) {
 
         {/* Avatar + name */}
         <View style={styles.avatarSection}>
-          {user?.avatar ? (
-            <Image source={{ uri: user.avatar }} style={styles.avatar} />
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={styles.avatar} />
           ) : (
             <View style={styles.avatarFallback}>
               <Text style={styles.avatarInitials}>{initials}</Text>
