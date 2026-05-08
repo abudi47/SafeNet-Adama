@@ -111,7 +111,7 @@ async function getAdminActions(actions) {
       description: 'Immediate attention required',
       count: criticalAlerts,
       actionLabel: 'View Alerts',
-      actionUrl: '/alerts?severity=critical',
+      actionUrl: '/alerts?priority=critical',
       icon: 'AlertCircle',
     });
   }

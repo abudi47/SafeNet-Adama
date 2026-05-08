@@ -236,6 +236,10 @@ exports.updateStatus = async (req, res, next) => {
       cso: {
         pending: ['registered', 'rejected'],
       },
+      officer: {
+        assigned: ['investigating'],
+        investigating: ['under_review'],
+      },
       investigator: {
         assigned: ['investigating'],
         investigating: ['under_review'],

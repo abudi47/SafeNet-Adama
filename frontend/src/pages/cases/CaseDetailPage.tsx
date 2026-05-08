@@ -104,6 +104,10 @@ const ROLE_ALLOWED_TRANSITIONS: Record<string, Record<string, string[]> | null> 
   cso: {
     pending: ["registered", "rejected"],
   },
+  officer: {
+    assigned: ["investigating"],
+    investigating: ["under_review"],
+  },
   investigator: {
     assigned: ["investigating"],
     investigating: ["under_review"],
@@ -200,7 +204,7 @@ export default function CaseDetailPage() {
   )
   const canManage =
     user?.role === "admin" || user?.role === "commander" || user?.role === "cso" ||
-    (user?.role === "investigator" && isAssigned)
+    ((user?.role === "investigator" || user?.role === "officer") && isAssigned)
   const canAssign = user?.role === "admin" || user?.role === "commander"
 
   const fetchCase = useCallback(async () => {

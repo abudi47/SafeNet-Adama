@@ -278,7 +278,7 @@ router.put('/:id', authorize('cso', 'admin', 'investigator'), ctrl.update);
  */
 router.put(
   '/:id/status',
-  authorize('cso', 'admin', 'commander', 'investigator'),
+  authorize('cso', 'admin', 'commander', 'investigator', 'officer'),
   [body('status').notEmpty().withMessage('Status is required')],
   validate,
   ctrl.updateStatus
