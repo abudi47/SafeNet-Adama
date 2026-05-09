@@ -2,6 +2,7 @@ const { Case, CriminalRecord, AuditLog } = require('../models');
 const { logAudit } = require('../middleware/auditLogger');
 const { emitCaseUpdate } = require('../config/socket');
 const { sendCaseStatusUpdate } = require('../services/email.service');
+const { notifyStaffAssignment, notifyStaffStatusChange } = require('../services/caseStaffEmail.service');
 
 // Roles whose access is bounded to their own station. Admin is intentionally absent
 // (full cross-station access); officer/investigator have an additional assignment check.
@@ -302,6 +303,13 @@ exports.updateStatus = async (req, res, next) => {
       }
     }
 
+    await notifyStaffStatusChange(caseDoc, {
+      previousStatus: prevStatus,
+      newStatus: status,
+      reason,
+      actingUser: req.user,
+    });
+
     res.json({ success: true, data: caseDoc });
   } catch (err) {
     next(err);
@@ -390,6 +398,8 @@ exports.assign = async (req, res, next) => {
         console.log(`[Email] case assignment update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
       }
     }
+
+    await notifyStaffAssignment(caseDoc, officerIds, notes, req.user);
 
     res.json({ success: true, data: caseDoc });
   } catch (err) {

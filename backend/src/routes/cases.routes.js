@@ -13,9 +13,9 @@ router.use(authenticate);
  *     tags: [Cases]
  *     summary: List cases (filtered by role)
  *     description: |
- *       - **admin/commander**: see all cases
- *       - **cso**: cases from own station
- *       - **officer/investigator**: assigned cases only
+ *       - **admin**: all stations (optional `station` query filters one station)
+ *       - **commander** / **cso**: all non-deleted cases at own station
+ *       - **officer** / **investigator**: assigned cases at own station only
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -34,9 +34,10 @@ router.use(authenticate);
  *           type: string
  *           enum: [low, medium, high, critical]
  *       - in: query
- *         name: stationId
+ *         name: station
  *         schema:
  *           type: string
+ *         description: Admin only — filter list to this station ObjectId
  *       - in: query
  *         name: search
  *         schema:

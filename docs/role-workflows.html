@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeNet UPIIS — Role workflows (reporting → closure)</title>
+<style>
+  :root {
+    --bg: #0a0b10;
+    --surface: #12141d;
+    --card: #181b27;
+    --border: #252839;
+    --text: #e4e7f1;
+    --muted: #7b7f95;
+    --accent: #3b82f6;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+    --teal: #14b8a6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(18, 20, 29, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .top-bar h1 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .top-bar .meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .top-bar a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+  .top-bar a:hover { text-decoration: underline; }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px 64px; }
+
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 40px 0 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  h2:first-of-type { margin-top: 8px; }
+  h3 { font-size: 15px; color: var(--amber); margin: 20px 0 10px; }
+  p { font-size: 14px; color: var(--muted); margin: 8px 0 14px; max-width: 900px; }
+  ul.src-list { font-size: 13px; color: var(--muted); margin: 8px 0 0 20px; }
+  ul.src-list a { color: var(--cyan); }
+
+  /* State machine */
+  .flow-wrap {
+    overflow-x: auto;
+    padding: 20px 0 8px;
+    margin: 16px 0;
+  }
+  .flow-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    min-width: min-content;
+    padding: 8px 0;
+  }
+  .node {
+    flex-shrink: 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: ui-monospace, monospace;
+    white-space: nowrap;
+  }
+  .node.intake { border-color: rgba(6, 182, 212, 0.45); }
+  .node.ops { border-color: rgba(59, 130, 246, 0.45); }
+  .node.term { border-color: rgba(239, 68, 68, 0.35); color: var(--red); }
+  .node.closed { border-color: rgba(34, 197, 94, 0.45); color: var(--green); }
+  .arrow {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 6px;
+    user-select: none;
+  }
+  .arrow.back { color: var(--amber); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0 20px;
+  }
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  code {
+    font-family: ui-monospace, 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--teal);
+  }
+
+  /* Role cards */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 16px 0 8px;
+  }
+  .role-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    border-top: 3px solid var(--role-color, var(--accent));
+  }
+  .role-card h4 {
+    font-size: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .role-card .badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--role-color);
+  }
+  .role-card ul {
+    list-style: none;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .role-card li {
+    padding: 5px 0 5px 16px;
+    position: relative;
+  }
+  .role-card li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--role-color);
+    font-weight: bold;
+  }
+
+  /* Timeline */
+  .timeline {
+    margin: 20px 0;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .timeline li {
+    position: relative;
+    padding: 14px 14px 14px 52px;
+    margin-bottom: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .timeline li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .timeline strong { color: var(--text); }
+
+  .callout {
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 16px 0;
+  }
+  .callout strong { color: var(--text); }
+
+  .method {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 800;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .m-post { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+  .m-put { background: rgba(245, 158, 11, 0.2); color: var(--amber); }
+
+  @media (max-width: 640px) {
+    .flow-row { flex-wrap: wrap; justify-content: flex-start; }
+    .arrow { transform: rotate(90deg); padding: 4px; }
+  }
+</style>
+</head>
+<body>
+  <header class="top-bar">
+    <h1>Role workflows — reporting → closure</h1>
+    <span class="meta">SafeNet UPIIS · aligns with <a href="ROLE-WORKFLOWS.md">ROLE-WORKFLOWS.md</a></span>
+  </header>
+
+  <main class="container">
+    <p>
+      How each role sees cases, what they can do, and how status moves from a public report or internal FIR through closure.
+      Implementation reference: <code>backend/src/controllers/cases.controller.js</code>,
+      <code>backend/src/routes/cases.routes.js</code>, <code>backend/src/models/Case.js</code>;
+      UI status buttons: <code>frontend/src/pages/cases/CaseDetailPage.tsx</code> (<code>ROLE_ALLOWED_TRANSITIONS</code>).
+    </p>
+
+    <h2>Case status state machine</h2>
+    <p>Enforced by <code>Case.VALID_TRANSITIONS</code>. Terminal: <code>closed</code>, <code>rejected</code>.</p>
+
+    <div class="flow-wrap">
+      <div class="flow-label">Main path (happy path)</div>
+      <div class="flow-row">
+        <span class="node intake">pending</span>
+        <span class="arrow">→</span>
+        <span class="node intake">registered</span>
+        <span class="arrow">→</span>
+        <span class="node ops">assigned</span>
+        <span class="arrow">→</span>
+        <span class="node ops">investigating</span>
+        <span class="arrow">→</span>
+        <span class="node ops">under_review</span>
+        <span class="arrow">→</span>
+        <span class="node ops">pending_closure</span>
+        <span class="arrow">→</span>
+        <span class="node closed">closed</span>
+      </div>
+    </div>
+    <div class="flow-wrap">
+      <div class="flow-label">Branches</div>
+      <div class="flow-row">
+        <span class="node intake">pending</span>
+        <span class="arrow">→</span>
+        <span class="node term">rejected</span>
+        <span class="arrow" style="opacity:0.35;padding:0 20px">·</span>
+        <span class="node ops">under_review</span>
+        <span class="arrow back" title="commander sends back">⇄</span>
+        <span class="node ops">investigating</span>
+      </div>
+    </div>
+    <p style="font-size:12px;margin-top:4px"><strong>Note:</strong> <code>pending</code> may go to <code>rejected</code> instead of <code>registered</code>. <code>registered</code> → <code>assigned</code> is done via <strong>assignment</strong> (<code>PUT /api/cases/:id/assign</code>). <code>under_review</code> ⇄ <code>investigating</code> is commander/admin review loop.</p>
+
+    <h2>How a case enters the system</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Path</th>
+          <th>Who</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Public report</strong></td>
+          <td>Citizen (no login)<br><span class="method m-post">POST</span><code>/api/public/report</code></td>
+          <td>Status <code>pending</code>; station from picker or geo routing; optional confirmation email.</td>
+        </tr>
+        <tr>
+          <td><strong>Internal FIR</strong></td>
+          <td><code>cso</code>, <code>admin</code>, or <code>commander</code><br><span class="method m-post">POST</span><code>/api/cases</code></td>
+          <td>Status <code>registered</code> immediately (official walk-in / desk FIR).</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>pending</strong> = online queue awaiting validation.
+      <strong>registered</strong> = FIR already accepted.
+    </div>
+
+    <h2>Who sees which cases? (<code>GET /api/cases</code>)</h2>
+    <table>
+      <thead>
+        <tr><th>Role</th><th>Scope</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>admin</strong></td>
+          <td>All stations. Optional query <code>station</code> filters to one station.</td>
+        </tr>
+        <tr>
+          <td><strong>commander</strong>, <strong>cso</strong></td>
+          <td>Own station only — all non-deleted cases at that station.</td>
+        </tr>
+        <tr>
+          <td><strong>investigator</strong>, <strong>officer</strong></td>
+          <td>Own station and only if listed in <code>assignedOfficerIds</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>Single-case fetch uses the same rules; officers and investigators must be assigned.</p>
+
+    <h2>Who can change status?</h2>
+    <p><strong>admin</strong> may perform any transition allowed by <code>VALID_TRANSITIONS</code>. Others are limited as below.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>From</th>
+          <th>To</th>
+          <th>Roles (non-admin)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>pending</code></td>
+          <td><code>registered</code> or <code>rejected</code></td>
+          <td><strong>cso</strong></td>
+        </tr>
+        <tr>
+          <td><code>registered</code></td>
+          <td><code>assigned</code></td>
+          <td>Use <span class="method m-put">PUT</span><code>/api/cases/:id/assign</code> — <strong>commander</strong> or <strong>admin</strong> (sets staff + status).</td>
+        </tr>
+        <tr>
+          <td><code>assigned</code></td>
+          <td><code>investigating</code></td>
+          <td><strong>officer</strong> or <strong>investigator</strong> whose id is in <code>assignedOfficerIds</code> (same rules for both)</td>
+        </tr>
+        <tr>
+          <td><code>investigating</code></td>
+          <td><code>under_review</code></td>
+          <td><strong>officer</strong> or <strong>investigator</strong> whose id is in <code>assignedOfficerIds</code> (same rules for both)</td>
+        </tr>
+        <tr>
+          <td><code>under_review</code></td>
+          <td><code>pending_closure</code> or <code>investigating</code></td>
+          <td><strong>commander</strong></td>
+        </tr>
+        <tr>
+          <td><code>pending_closure</code></td>
+          <td><code>closed</code></td>
+          <td><strong>commander</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Assignment rules:</strong> Commanders may only assign users from the <strong>same station</strong> as the case. Admins may assign across stations.
+    </div>
+    <div class="callout">
+      <strong>Officer + investigator on one case:</strong> The app does not designate a “lead.” If both are in <code>assignedOfficerIds</code>, <em>either</em> may run <code>assigned</code> → <code>investigating</code> and <em>either</em> may run <code>investigating</code> → <code>under_review</code>. If the officer already moved the case to <code>investigating</code>, the investigator can still move it to <code>under_review</code> when ready. Audit/timeline show who changed status; your station can agree on a local convention (e.g. investigator owns status moves).
+    </div>
+
+    <h2>Role cards</h2>
+    <div class="role-grid">
+      <article class="role-card" style="--role-color: var(--purple)">
+        <h4><span class="badge">Admin</span> City-wide</h4>
+        <ul>
+          <li>See all cases; filter by <code>station</code>.</li>
+          <li>Create FIR, edit fields, assign, any status, user/station management.</li>
+          <li>Broadcast <strong>alerts</strong> city-wide or per station; resolve/escalate/delete.</li>
+        </ul>
+      </article>
+      <article class="role-card" style="--role-color: var(--amber)">
+        <h4><span class="badge">Commander</span> Station</h4>
+        <ul>
+          <li>All cases at <strong>own station</strong>.</li>
+          <li>Create FIR, <strong>assign</strong> staff, review (<code>under_review</code> ↔ <code>investigating</code>, → <code>pending_closure</code>), <strong>close</strong>.</li>
+          <li><strong>Alerts:</strong> broadcast to station staff; resolve, escalate, delete.</li>
+          <li>Cannot <code>PUT /api/cases/:id</code> for description/priority/crime type; cannot register <code>pending</code> (CSO/admin).</li>
+        </ul>
+      </article>
+      <article class="role-card" style="--role-color: var(--cyan)">
+        <h4><span class="badge">CSO</span> Station</h4>
+        <ul>
+          <li>All cases at own station.</li>
+          <li>Create FIR; <code>pending</code> → <code>registered</code> / <code>rejected</code>; edit case fields.</li>
+          <li>View station <strong>alerts</strong> list; cannot create broadcasts.</li>
+          <li>No <code>POST /api/evidence</code> (officer/investigator only).</li>
+        </ul>
+      </article>
+      <article class="role-card" style="--role-color: var(--green)">
+        <h4><span class="badge">Investigator</span> Assigned</h4>
+        <ul>
+          <li>Only <strong>assigned</strong> cases at own station.</li>
+          <li>Edit case when assigned; <code>assigned</code> → <code>investigating</code> → <code>under_review</code>; notes, suspects, evidence.</li>
+          <li><strong>Alerts:</strong> only if recipient; acknowledge.</li>
+        </ul>
+      </article>
+      <article class="role-card" style="--role-color: var(--accent)">
+        <h4><span class="badge">Officer</span> Assigned</h4>
+        <ul>
+          <li>Only <strong>assigned</strong> cases at own station.</li>
+          <li>Same status path as investigator; notes &amp; evidence; <strong>no</strong> <code>PUT /api/cases/:id</code> for core fields.</li>
+          <li><strong>Alerts:</strong> same as investigator (recipient + acknowledge).</li>
+        </ul>
+      </article>
+    </div>
+
+    <h2>End-to-end timeline</h2>
+    <ol class="timeline">
+      <li><strong>Report</strong> — Public report creates <code>pending</code> at routed station.</li>
+      <li><strong>FIR decision</strong> — CSO or admin → <code>registered</code> or <code>rejected</code>.</li>
+      <li><strong>Assignment</strong> — Commander or admin assigns → <code>assigned</code> + officer IDs.</li>
+      <li><strong>Investigation</strong> — Assigned staff: <code>assigned</code> → <code>investigating</code> → notes/evidence → <code>under_review</code>.</li>
+      <li><strong>Review</strong> — Commander or admin: back to <code>investigating</code> or → <code>pending_closure</code>.</li>
+      <li><strong>Closure</strong> — <code>pending_closure</code> → <code>closed</code>.</li>
+      <li><strong>Audit &amp; notify</strong> — Timeline notes, audit log, sockets, email to reporter if email on file.</li>
+    </ol>
+
+    <h2>Alerts vs cases</h2>
+    <p>
+      <strong>Cases</strong> are incident files with a status workflow. <strong>Alerts</strong> are fast broadcasts (wanted, missing, emergency, crime heads-up) from command/admin to chosen staff—not the same as creating a case.
+      An alert may optionally link to a case via <code>caseId</code>.
+    </p>
+    <table>
+      <thead>
+        <tr><th></th><th>Case</th><th>Alert</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Purpose</strong></td>
+          <td>Record and investigate an incident</td>
+          <td>Notify officers / investigators immediately</td>
+        </tr>
+        <tr>
+          <td><strong>Created by</strong></td>
+          <td>Public portal, CSO / admin / commander (FIR), etc.</td>
+          <td><strong>Admin</strong> or <strong>commander</strong> — <span class="method m-post">POST</span><code>/api/alerts</code></td>
+        </tr>
+        <tr>
+          <td><strong>Audience</strong></td>
+          <td><code>assignedOfficerIds</code> on the case</td>
+          <td>User IDs, <code>all</code>, or <code>station:&lt;id&gt;</code> (see API)</td>
+        </tr>
+        <tr>
+          <td><strong>Lifecycle</strong></td>
+          <td><code>pending</code> → … → <code>closed</code></td>
+          <td><code>active</code> → acknowledge → optional escalation → <strong>resolve</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Who sees them</strong></td>
+          <td>By role, station, and assignment (above)</td>
+          <td>Recipients see “my” alerts; commander/CSO see station feed; admin sees all</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Resolve &amp; delete:</strong> Only <strong>commander</strong> or <strong>admin</strong> may resolve an alert. Resolved alerts can be deleted; active ones cannot. New alerts default to a <strong>15-minute</strong> acknowledgment window; missed acknowledgments can trigger automatic escalation (station commander → broader → admin). Code: <code>backend/src/models/Alert.js</code>, <code>alerts.controller.js</code>, <code>alertEscalation.service.js</code>.
+    </div>
+  </main>
+</body>
+</html>

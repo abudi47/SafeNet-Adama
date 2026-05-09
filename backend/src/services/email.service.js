@@ -224,9 +224,160 @@ async function sendCaseStatusUpdate({
   });
 }
 
+function portalParagraph(link) {
+  if (!link) return '';
+  return `<p style="margin: 16px 0;"><a href="${link}" style="color:#2563eb; font-weight:600;">Open case in SafeNet</a></p>`;
+}
+
+function portalTextLine(link) {
+  if (!link) return '';
+  return ['', `Open in SafeNet: ${link}`, ''];
+}
+
+async function sendStaffCaseAssignedToOfficer({
+  to,
+  staffName,
+  caseNumber,
+  crimeType,
+  notes,
+  assignerLabel,
+  link,
+}) {
+  if (!to || !caseNumber) {
+    return { sent: false, reason: 'missing-recipient' };
+  }
+
+  const greeting = staffName ? `Hello ${staffName},` : 'Hello,';
+  const subject = `SafeNet — You were assigned case ${caseNumber}`;
+  const noteBlock = notes ? `Notes: ${notes}` : null;
+  const text = [
+    greeting,
+    '',
+    `${assignerLabel || 'A supervisor'} assigned you to case ${caseNumber}.`,
+    crimeType ? `Crime type: ${crimeType}` : null,
+    noteBlock,
+    ...portalTextLine(link),
+    '— SafeNet Adama',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #1f2937;">
+      <h2 style="color: #1f2937; margin-bottom: 8px;">New case assignment</h2>
+      <p>${greeting}</p>
+      <p><strong>${assignerLabel || 'A supervisor'}</strong> assigned you to case <strong>${caseNumber}</strong>.</p>
+      ${crimeType ? `<p><strong>Crime type:</strong> ${crimeType}</p>` : ''}
+      ${notes ? `<p><strong>Notes:</strong> ${notes}</p>` : ''}
+      ${portalParagraph(link)}
+      <p style="font-size: 12px; color:#9ca3af;">— SafeNet Adama</p>
+    </div>
+  `;
+
+  return sendEmail({ to, subject, text, html, logLabel: 'sendStaffCaseAssignedToOfficer' });
+}
+
+async function sendStaffCaseAssignmentNotice({
+  to,
+  staffName,
+  caseNumber,
+  crimeType,
+  assigneeSummary,
+  notes,
+  assignerLabel,
+  link,
+}) {
+  if (!to || !caseNumber) {
+    return { sent: false, reason: 'missing-recipient' };
+  }
+
+  const greeting = staffName ? `Hello ${staffName},` : 'Hello,';
+  const subject = `SafeNet — Case ${caseNumber} assigned`;
+  const text = [
+    greeting,
+    '',
+    `Case ${caseNumber} was assigned to: ${assigneeSummary || 'staff'}.`,
+    `${assignerLabel || 'A supervisor'} made this assignment.`,
+    crimeType ? `Crime type: ${crimeType}` : null,
+    notes ? `Notes: ${notes}` : null,
+    ...portalTextLine(link),
+    '— SafeNet Adama',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #1f2937;">
+      <h2 style="color: #1f2937; margin-bottom: 8px;">Case assignment</h2>
+      <p>${greeting}</p>
+      <p>Case <strong>${caseNumber}</strong> was assigned to: <strong>${assigneeSummary || 'staff'}</strong>.</p>
+      <p><strong>Assigned by:</strong> ${assignerLabel || 'A supervisor'}</p>
+      ${crimeType ? `<p><strong>Crime type:</strong> ${crimeType}</p>` : ''}
+      ${notes ? `<p><strong>Notes:</strong> ${notes}</p>` : ''}
+      ${portalParagraph(link)}
+      <p style="font-size: 12px; color:#9ca3af;">— SafeNet Adama</p>
+    </div>
+  `;
+
+  return sendEmail({ to, subject, text, html, logLabel: 'sendStaffCaseAssignmentNotice' });
+}
+
+async function sendStaffCaseStatusChanged({
+  to,
+  staffName,
+  caseNumber,
+  crimeType,
+  previousStatus,
+  newStatus,
+  reason,
+  link,
+}) {
+  if (!to || !caseNumber || !newStatus) {
+    return { sent: false, reason: 'missing-recipient' };
+  }
+
+  const prevLabel = humanizeStatus(previousStatus);
+  const newLabel = humanizeStatus(newStatus);
+  const greeting = staffName ? `Hello ${staffName},` : 'Hello,';
+  const subject = `SafeNet — Case ${caseNumber} status: ${newLabel}`;
+
+  const text = [
+    greeting,
+    '',
+    `Case ${caseNumber} status changed.`,
+    `Previous: ${prevLabel}`,
+    `Current: ${newLabel}`,
+    crimeType ? `Crime type: ${crimeType}` : null,
+    reason ? `Reason: ${reason}` : null,
+    ...portalTextLine(link),
+    '— SafeNet Adama',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: auto; padding: 24px; color: #1f2937;">
+      <h2 style="color: #1f2937; margin-bottom: 8px;">Case status updated</h2>
+      <p>${greeting}</p>
+      <p>Case <strong>${caseNumber}</strong> has a new status.</p>
+      <p><strong>Previous:</strong> ${prevLabel}</p>
+      <p><strong>Current:</strong> ${newLabel}</p>
+      ${crimeType ? `<p><strong>Crime type:</strong> ${crimeType}</p>` : ''}
+      ${reason ? `<p><strong>Reason:</strong> ${reason}</p>` : ''}
+      ${portalParagraph(link)}
+      <p style="font-size: 12px; color:#9ca3af;">— SafeNet Adama</p>
+    </div>
+  `;
+
+  return sendEmail({ to, subject, text, html, logLabel: 'sendStaffCaseStatusChanged' });
+}
+
 module.exports = {
   sendPasswordReset,
   sendReportSubmissionConfirmation,
   sendCaseStatusUpdate,
+  sendStaffCaseAssignedToOfficer,
+  sendStaffCaseAssignmentNotice,
+  sendStaffCaseStatusChanged,
   isConfigured,
 };
