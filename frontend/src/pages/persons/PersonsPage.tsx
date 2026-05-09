@@ -102,7 +102,8 @@ const emptyForm = {
   linkedCaseIds: [] as string[],
 }
 
-type PersonFormState = typeof emptyForm | (typeof emptyForm & { _id: string })
+/** `_id` present when editing; omitted for create-new flow */
+type PersonFormState = typeof emptyForm & { _id?: string }
 
 /** Must be declared outside `PersonsPage` — an inner component gets a new identity every render and remounts all inputs (focus loss after each key). */
 function PersonFormFields({
@@ -319,7 +320,7 @@ export default function PersonsPage() {
   const [casesLoading, setCasesLoading] = useState(false)
 
   const [editOpen, setEditOpen] = useState(false)
-  const [editForm, setEditForm] = useState({ ...emptyForm, _id: "" })
+  const [editForm, setEditForm] = useState<PersonFormState>({ ...emptyForm, _id: "" })
 
   const [deleteTarget, setDeleteTarget] = useState<Person | null>(null)
   const [deleting, setDeleting] = useState(false)

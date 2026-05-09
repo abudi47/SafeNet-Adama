@@ -54,6 +54,8 @@
   },
   "nav": {
     "dashboard": "ዳሽቦርድ",
+    "actions": "ተግባራት",
+    "commanderAssignments": "የአዛዥ ምደባዎች",
     "cases": "ጉዳዮች",
     "evidence": "ማስረጃ",
     "alerts": "ማንቂያዎች",

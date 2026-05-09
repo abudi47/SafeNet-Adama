@@ -12,8 +12,8 @@ import {
   Cloud, CloudRain, CloudLightning, Activity, Binary,
   Cpu, ShieldCheck, UserCheck, Brain, Network, Satellite,
   Heart, ShieldAlert, ShieldQuestion, ShieldPlus,
-  Fingerprint as FingerprintIcon, Key, ScanEye, Rocket,
-  Infinity, Target, TrendingUp, Building2, Car, Ambulance,
+  Fingerprint as FingerprintIcon, Key, ScanEye,   Rocket,
+  Target, TrendingUp, Building2, Car, Ambulance,
   Megaphone, RadioTower, Siren, TriangleAlert, Weight,
   Scale, Gavel, Handshake, HeartHandshake, HelpingHand
 } from "lucide-react"
