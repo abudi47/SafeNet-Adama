@@ -591,7 +591,7 @@ export default function LandingPage() {
                 <motion.img 
                   src="/logo.png" 
                   alt="SafeNet" 
-                  className="relative w-[56%] ml-20 mt-10 rounded-lg object-cover"
+                  className="relative block w-[min(72%,280px)] sm:w-[56%] mx-auto mt-10 rounded-lg object-cover lg:mx-0 lg:ml-20"
                   animate={{ 
                     y: [0, -20, 0],
                     rotate: [0, 5, -5, 0]
