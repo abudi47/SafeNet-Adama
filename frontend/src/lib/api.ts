@@ -1,8 +1,19 @@
 import axios from 'axios';
 import { requestCache } from './requestCache';
 
-// Falls back to same-origin API proxy when env var is not provided.
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+/**
+ * Backend mounts routes under `/api` (e.g. `/api/auth/login`).
+ * Accepts `https://host` or `https://host/api` in VITE_API_URL so production
+ * still works if the trailing `/api` was omitted in Vercel/Render env.
+ */
+function resolveApiBase(): string {
+  const raw = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '') ?? '';
+  if (!raw) return '/api';
+  if (raw.startsWith('/')) return raw.endsWith('/api') ? raw : `${raw}/api`;
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
+const API_BASE = resolveApiBase();
 
 const api = axios.create({
   baseURL: API_BASE,

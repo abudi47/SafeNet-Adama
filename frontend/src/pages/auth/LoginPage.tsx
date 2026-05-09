@@ -43,7 +43,8 @@ const STATION_TEST_CREDENTIALS = [
 ] as const
 
 export default function LoginPage() {
-  const [selectedStation, setSelectedStation] = useState<string>("")
+  /** `undefined` = no selection (Radix Select must not use "" ↔ controlled flip) */
+  const [selectedStation, setSelectedStation] = useState<string | undefined>(undefined)
   const [badgeNumber, setBadgeNumber] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
@@ -160,8 +161,8 @@ export default function LoginPage() {
               Quick Test Login
             </div>
             <Select
-              value={selectedStation || undefined}
-              onValueChange={(v) => setSelectedStation(v)}
+              value={selectedStation}
+              onValueChange={setSelectedStation}
               disabled={isLoading}
             >
               <SelectTrigger id="station-select" className="h-9 w-full bg-background text-sm">
@@ -237,7 +238,7 @@ export default function LoginPage() {
                 placeholder="e.g. CMD-01, CSO-01-01, INV-02-01"
                 value={badgeNumber}
                 onChange={(e) => {
-                  setSelectedStation("")
+                  setSelectedStation(undefined)
                   setBadgeNumber(e.target.value.toUpperCase())
                 }}
                 disabled={isLoading}
