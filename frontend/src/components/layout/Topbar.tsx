@@ -49,7 +49,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
   const stationLabel = stationScopeLabel(user?.stationId)
 
   return (
-    <header className="h-16 border-b border-border/50 bg-card/80 backdrop-blur-xl flex items-center justify-between px-4 lg:px-6 shrink-0 sticky top-0 z-30 shadow-sm">
+    <header className="z-30 flex h-16 shrink-0 items-center justify-between border-b border-border/50 bg-gradient-to-r from-primary/10 via-blue-500/10 to-primary/5 px-4 shadow-sm backdrop-blur-md dark:bg-card/80 lg:px-6">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" className="lg:hidden hover:bg-accent" onClick={onMenuClick}>
           <Menu className="w-5 h-5" />

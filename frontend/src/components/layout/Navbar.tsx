@@ -23,13 +23,20 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
     const location = useLocation();
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+        <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-primary/10 via-blue-500/10 to-primary/5 dark:bg-background/95 backdrop-blur-md border-b border-border">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     <Link to="/" className="flex items-center gap-2.5 group">
-                        <div className="relative">
+                        <div className="relative isolate">
                             <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md group-hover:bg-primary/30 transition-all duration-300" />
-                            <img src="/logo.png" alt="SafeNet" className="relative w-9 h-9 rounded-lg object-cover" />
+                            <img
+                                src="/logo.png"
+                                alt="SafeNet"
+                                width={488}
+                                height={511}
+                                decoding="async"
+                                className="relative h-9 w-9 shrink-0 rounded-lg object-contain [transform:translateZ(0)] [backface-visibility:hidden]"
+                            />
                         </div>
                         <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">
                             SafeNet
@@ -119,7 +126,7 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl"
+                        className="md:hidden border-t border-border/50 bg-gradient-to-r from-primary/10 via-blue-500/10 to-primary/5 dark:bg-background/95 backdrop-blur-xl"
                     >
                         <div className="px-4 py-4 space-y-1">
                             {scrollTo && location.pathname === "/" && ["features", "services", "about", "contact"].map((item) => (

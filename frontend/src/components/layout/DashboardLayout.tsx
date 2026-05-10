@@ -10,16 +10,16 @@ export default function DashboardLayout() {
   const location = useLocation()
 
   return (
-    <div className="h-screen flex overflow-hidden bg-gradient-to-br from-background via-background to-muted/20">
+    <div className="h-screen flex min-h-0 overflow-hidden bg-gradient-to-br from-background via-background to-muted/20">
       <Sidebar
         isOpen={mobileOpen}
         isCollapsed={collapsed}
         onToggleCollapse={() => setCollapsed(!collapsed)}
         onClose={() => setMobileOpen(false)}
       />
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar onMenuClick={() => setMobileOpen(true)} />
-        <main className="flex-1 overflow-y-auto bg-gradient-to-b from-transparent to-muted/10">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain bg-gradient-to-b from-transparent to-muted/10">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}

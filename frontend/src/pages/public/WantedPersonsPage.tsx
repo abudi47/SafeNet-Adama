@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertTriangle,
@@ -18,8 +19,11 @@ import {
   X,
   Fingerprint,
   FileText,
+  LayoutDashboard,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 // ============================================================================
 // Types & Constants
@@ -329,6 +333,8 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
 
 export default function WantedPersonsPage() {
   const { resolvedTheme, setTheme } = useTheme();
+  const { isAuthenticated } = useAuth();
+  const { t } = useTranslation();
   const [records, setRecords] = useState<WantedPerson[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -437,6 +443,27 @@ export default function WantedPersonsPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard"
+                  title={t("nav.dashboard")}
+                  aria-label={t("nav.dashboard")}
+                  className="flex items-center gap-2 rounded-xl border border-red-200/80 bg-white/90 px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm transition-all hover:bg-red-50 dark:border-red-900/50 dark:bg-gray-900/90 dark:text-gray-100 dark:hover:bg-gray-800"
+                >
+                  <LayoutDashboard className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  <span className="hidden sm:inline">{t("nav.dashboard")}</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/"
+                  title={t("common.backToHome")}
+                  aria-label={t("common.backToHome")}
+                  className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white/90 px-3 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-200 dark:hover:bg-gray-800"
+                >
+                  <ChevronLeft className="h-4 w-4 shrink-0" />
+                  <span className="hidden sm:inline">{t("common.backToHome")}</span>
+                </Link>
+              )}
               {/* Theme Toggle */}
               <button
                 onClick={toggleTheme}
