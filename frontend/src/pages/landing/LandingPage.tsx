@@ -1023,9 +1023,16 @@ export default function LandingPage() {
           <div className="grid md:grid-cols-4 gap-8">
             <div className="md:col-span-2">
               <div className="flex items-center gap-2.5 mb-4 group">
-                <div className="relative">
+                <div className="relative isolate">
                   <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md group-hover:bg-primary/30 transition-all duration-300" />
-                  <img src="/logo.png" alt="SafeNet" className="relative w-9 h-9 rounded-lg object-cover" />
+                  <img
+                    src="/logo.png"
+                    alt="SafeNet"
+                    width={488}
+                    height={511}
+                    decoding="async"
+                    className="relative h-9 w-9 shrink-0 rounded-lg object-contain [transform:translateZ(0)] [backface-visibility:hidden]"
+                  />
                 </div>
                 <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">SafeNet UPIIS</span>
               </div>

@@ -78,6 +78,12 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                         >
                             {t("landing.missing")}
                         </Link>
+                        <Link
+                            to="/safety"
+                            className="px-3 py-2 text-sm font-medium text-primary hover:text-primary/80 transition-all duration-300 rounded-lg hover:bg-primary/5 relative group"
+                        >
+                            {t("landing.safetyInfo")}
+                        </Link>
                     </div>
 
                     <div className="hidden md:flex items-center gap-3">
@@ -154,6 +160,13 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                                 className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-warning hover:bg-warning/5 transition-colors"
                             >
                                 {t("landing.missingPersons")}
+                            </Link>
+                            <Link
+                                to="/safety"
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-primary hover:bg-primary/5 transition-colors"
+                            >
+                                {t("landing.safetyInfo")}
                             </Link>
                             <div className="pt-3 flex gap-2">
                                 <LanguageSwitcher />

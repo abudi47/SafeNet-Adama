@@ -2,10 +2,11 @@ import { useState, useEffect, useMemo } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { useTranslation } from "react-i18next"
-import { Shield, ArrowLeft, Flame, MapPin, ShieldAlert, BarChart3, Sun, Moon } from "lucide-react"
+import { Shield, ArrowLeft, Flame, MapPin, ShieldAlert, BarChart3, Sun, Moon, Map as MapIcon, Satellite } from "lucide-react"
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/contexts/ThemeContext"
+import { useAuth } from "@/contexts/AuthContext"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -58,7 +59,9 @@ export default function SafetyMapPage() {
   const [hotspots, setHotspots] = useState<any[]>([])
   const [stats, setStats] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [mapType, setMapType] = useState<"street" | "satellite">("street")
   const { resolvedTheme, setTheme } = useTheme()
+  const { isAuthenticated } = useAuth()
   const { t } = useTranslation()
 
   useEffect(() => {
@@ -84,16 +87,25 @@ export default function SafetyMapPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar toggleTheme={toggleTheme} t={t} />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
-              <ShieldAlert className="w-6 h-6 text-primary" />
+          <div className="mb-6 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
+                <ShieldAlert className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight">{t("public.safetyTitle")}</h1>
+                <p className="text-muted-foreground">{t("public.safetySubtitle")}</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight">{t("public.safetyTitle")}</h1>
-              <p className="text-muted-foreground">{t("public.safetySubtitle")}</p>
-            </div>
+            <Link
+              to={isAuthenticated ? "/dashboard" : "/"}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">{isAuthenticated ? t("nav.dashboard") : t("common.backToHome")}</span>
+            </Link>
           </div>
 
           {/* Stats */}
@@ -135,20 +147,69 @@ export default function SafetyMapPage() {
 
           {/* Map */}
           <div className="mb-10">
-            <h2 className="text-xl font-bold mb-1">{t("public.safety.mapTitle")}</h2>
-            <p className="text-sm text-muted-foreground mb-4">{t("public.safety.mapDesc")}</p>
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 className="text-xl font-bold mb-1">{t("public.safety.mapTitle")}</h2>
+                <p className="text-sm text-muted-foreground">{t("public.safety.mapDesc")}</p>
+              </div>
+              <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMapType("street")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                    mapType === "street"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  aria-pressed={mapType === "street"}
+                >
+                  <MapIcon className="w-3.5 h-3.5" />
+                  Street
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMapType("satellite")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors",
+                    mapType === "satellite"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  aria-pressed={mapType === "satellite"}
+                >
+                  <Satellite className="w-3.5 h-3.5" />
+                  Satellite
+                </button>
+              </div>
+            </div>
             <div className="rounded-xl border border-border overflow-hidden" style={{ height: 420 }}>
               {loading ? (
                 <Skeleton className="h-full w-full" />
               ) : (
                 <MapContainer center={ADAMA_CENTER} zoom={13} className="h-full w-full" scrollWheelZoom>
-                  <TileLayer
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                    url={resolvedTheme === "dark"
-                      ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-                      : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    }
-                  />
+                  {mapType === "satellite" ? (
+                    <>
+                      <TileLayer
+                        attribution='Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+                        url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                        maxZoom={19}
+                      />
+                      <TileLayer
+                        attribution=''
+                        url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+                        maxZoom={19}
+                      />
+                    </>
+                  ) : (
+                    <TileLayer
+                      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                      url={resolvedTheme === "dark"
+                        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                        : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                      }
+                    />
+                  )}
                   <FitBounds positions={hotspots.map(getHotspotCoords).filter(Boolean) as [number, number][]} />
                   {hotspots.map((spot) => {
                     const pos = getHotspotCoords(spot)
