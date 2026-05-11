@@ -26,7 +26,12 @@ const app = express();
 const server = http.createServer(app);
 
 // --- Core Middleware ---
-app.use(helmet());
+// Allow cross-origin XHR/fetch from allowed CORS origins (default CORP is too strict for APIs).
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
 app.use(cors({ origin: corsOriginCallback, credentials: true }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '10mb' }));
