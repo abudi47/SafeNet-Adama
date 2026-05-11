@@ -18,9 +18,18 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
         }
     };
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    /** Scroll only after the mobile drawer finishes closing — otherwise layout/height exit wipes scroll on phones. */
+    const [scrollAfterMenuClose, setScrollAfterMenuClose] = useState<string | null>(null);
     const navigate = useNavigate();
 
     const location = useLocation();
+
+    const flushScrollAfterMenuClose = () => {
+        if (scrollAfterMenuClose && scrollTo) {
+            scrollTo(scrollAfterMenuClose);
+            setScrollAfterMenuClose(null);
+        }
+    };
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-primary/10 via-blue-500/10 to-primary/5 dark:bg-background/95 backdrop-blur-md border-b border-border">
@@ -125,20 +134,22 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                 </div>
             </div>
 
-            <AnimatePresence>
+            <AnimatePresence onExitComplete={flushScrollAfterMenuClose}>
                 {mobileMenuOpen && (
                     <motion.div
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.22, ease: "easeInOut" }}
                         className="md:hidden border-t border-border/50 bg-gradient-to-r from-primary/10 via-blue-500/10 to-primary/5 dark:bg-background/95 backdrop-blur-xl"
                     >
                         <div className="px-4 py-4 space-y-1">
                             {scrollTo && location.pathname === "/" && ["features", "services", "about", "contact"].map((item) => (
                                 <button
+                                    type="button"
                                     key={item}
                                     onClick={() => {
-                                        handleScrollTo(item);
+                                        setScrollAfterMenuClose(item);
                                         setMobileMenuOpen(false);
                                     }}
                                     className="block w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-muted transition-colors"
@@ -184,8 +195,8 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
                                         size="sm"
                                         className="flex-1"
                                         onClick={() => {
+                                            setScrollAfterMenuClose("track");
                                             setMobileMenuOpen(false);
-                                            handleScrollTo("track");
                                         }}
                                     >
                                         {t("landing.trackCase")}

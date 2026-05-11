@@ -338,7 +338,14 @@ export default function LandingPage() {
   }
 
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+    const el = document.getElementById(id)
+    if (!el) return
+    // Prefer measured offset: `scrollIntoView` + smooth scroll is flaky on mobile when layout
+    // just changed (e.g. drawer closing). `window.scrollTo` is more reliable with a fixed nav.
+    const nav = document.querySelector("nav.fixed")
+    const offset = nav instanceof HTMLElement ? nav.offsetHeight + 12 : 80
+    const top = el.getBoundingClientRect().top + window.scrollY - offset
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" })
   }
 
   return (
