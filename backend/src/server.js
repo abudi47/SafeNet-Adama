@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const swaggerUi = require('swagger-ui-express');
 const connectDB = require('./config/db');
+const { corsOriginCallback } = require('./config/corsOrigins');
 const { initSocket } = require('./config/socket');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const swaggerSpec = require('./config/swagger');
@@ -24,12 +25,9 @@ if (!fs.existsSync(photoDir)) {
 const app = express();
 const server = http.createServer(app);
 
-// Browsers send Origin without a trailing slash; CORS requires an exact match.
-const corsOrigin = (process.env.CORS_ORIGIN || '*').replace(/\/+$/, '');
-
 // --- Core Middleware ---
 app.use(helmet());
-app.use(cors({ origin: corsOrigin, credentials: true }));
+app.use(cors({ origin: corsOriginCallback, credentials: true }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));

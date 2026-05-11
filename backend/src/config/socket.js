@@ -1,17 +1,16 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { getCorsAllowedOrigins } = require('./corsOrigins');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'safenet-dev-secret';
 
 let io = null;
 
-const corsOrigin = (process.env.CORS_ORIGIN || '*').replace(/\/+$/, '');
-
 function initSocket(httpServer) {
   io = new Server(httpServer, {
     cors: {
-      origin: corsOrigin,
+      origin: getCorsAllowedOrigins(),
       methods: ['GET', 'POST'],
       credentials: true,
     },

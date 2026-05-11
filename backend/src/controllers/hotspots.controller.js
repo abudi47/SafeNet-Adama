@@ -1,6 +1,9 @@
 const { Hotspot } = require('../models');
 
-const ML_SERVICE_URL = process.env.ML_SERVICE_URL || 'http://localhost:5001';
+const ML_SERVICE_URL = (process.env.ML_SERVICE_URL || 'http://localhost:5001').replace(
+  /\/+$/,
+  ''
+);
 
 async function callML(path, options = {}) {
   const url = `${ML_SERVICE_URL}${path}`;
@@ -11,9 +14,31 @@ async function callML(path, options = {}) {
       body: options.body ? JSON.stringify(options.body) : undefined,
       signal: AbortSignal.timeout(30000),
     });
-    return await res.json();
+    let body;
+    try {
+      body = await res.json();
+    } catch {
+      return {
+        success: false,
+        mlOffline: true,
+        message: `ML service at ${url} returned non-JSON (HTTP ${res.status})`,
+      };
+    }
+    // Proxied errors (e.g. Render 502 while ML is waking) are not useful JSON from our Flask app.
+    if (!res.ok && res.status >= 502) {
+      return {
+        success: false,
+        mlOffline: true,
+        message: `ML service unavailable (HTTP ${res.status})`,
+      };
+    }
+    return body;
   } catch (err) {
-    return { success: false, mlOffline: true, message: `ML service unreachable at ${url}` };
+    return {
+      success: false,
+      mlOffline: true,
+      message: `ML service unreachable at ${url}: ${err.message}`,
+    };
   }
 }
 
