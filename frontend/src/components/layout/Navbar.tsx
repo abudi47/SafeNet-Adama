@@ -27,15 +27,14 @@ const Navbar: React.FC<NavbarProps> = ({ scrollTo, toggleTheme, t }) => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     <Link to="/" className="flex items-center gap-2.5 group">
-                        <div className="relative isolate">
-                            <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md group-hover:bg-primary/30 transition-all duration-300" />
+                        <div className="relative isolate shrink-0 rounded-lg bg-muted/40 ring-1 ring-border/60 shadow-sm transition-colors group-hover:bg-muted/60">
                             <img
                                 src="/logo.png"
                                 alt="SafeNet"
-                                width={488}
-                                height={511}
+                                width={36}
+                                height={38}
                                 decoding="async"
-                                className="relative h-9 w-9 shrink-0 rounded-lg object-contain [transform:translateZ(0)] [backface-visibility:hidden]"
+                                className="relative z-10 block h-9 w-9 rounded-lg object-contain"
                             />
                         </div>
                         <span className="text-lg font-bold tracking-tight bg-gradient-to-r from-foreground to-primary bg-clip-text text-transparent">

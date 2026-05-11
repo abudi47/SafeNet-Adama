@@ -117,9 +117,14 @@ exports.getModelStatus = async (req, res, next) => {
         success: true,
         data: {
           totalZones: count,
-          algorithms: ['K-Means', 'DBSCAN', 'Random Forest'],
+          algorithms: ['K-Means', 'Random Forest'],
           status: 'ml_service_offline',
-          note: 'Start the Flask ML service: cd ml-service && python app.py',
+          note:
+            'The API server could not reach the ML microservice. Running `python app.py` only helps if the API can open that URL.',
+          hint:
+            'Set ML_SERVICE_URL on the Node API host to the Flask base URL (e.g. http://127.0.0.1:5001). If the UI calls a remote API (Render) but ML runs on your PC, deploy ML or use a tunnel — remote servers cannot reach your laptop localhost.',
+          lastError: mlResult.message,
+          ...(process.env.NODE_ENV !== 'production' && { configuredMlBase: ML_SERVICE_URL }),
         },
       });
     }

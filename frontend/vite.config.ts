@@ -37,5 +37,38 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    build: {
+      // Keep the initial JS payload small. Public routes (landing/login) should
+      // not have to download Leaflet, Recharts, socket.io etc. up-front.
+      target: 'es2020',
+      cssCodeSplit: true,
+      sourcemap: false,
+      chunkSizeWarningLimit: 900,
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined
+            if (id.includes('react-router')) return 'vendor-react'
+            if (/[\\/]react[\\/]|[\\/]react-dom[\\/]|[\\/]scheduler[\\/]/.test(id)) return 'vendor-react'
+            if (id.includes('framer-motion')) return 'vendor-motion'
+            if (id.includes('i18next')) return 'vendor-i18n'
+            if (id.includes('lucide-react')) return 'vendor-icons'
+            if (id.includes('leaflet')) return 'vendor-map'
+            if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts'
+            if (id.includes('@radix-ui')) return 'vendor-radix'
+            if (id.includes('axios') || id.includes('socket.io')) return 'vendor-net'
+            if (
+              id.includes('clsx') ||
+              id.includes('class-variance-authority') ||
+              id.includes('tailwind-merge') ||
+              id.includes('date-fns')
+            ) {
+              return 'vendor-utils'
+            }
+            return undefined
+          },
+        },
+      },
+    },
   }
 })

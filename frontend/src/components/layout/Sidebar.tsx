@@ -101,9 +101,15 @@ export default function Sidebar({ isOpen, isCollapsed, onToggleCollapse, onClose
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className={cn("flex items-center gap-3 px-4 h-16 shrink-0 border-b border-sidebar-border/50", isCollapsed && "justify-center px-2")}>
-        <div className="relative">
-          <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md" />
-          <img src="/logo.png" alt="SafeNet" className="relative w-9 h-9 rounded-lg object-cover shrink-0" />
+        <div className="relative isolate shrink-0 rounded-lg bg-sidebar-accent/40 ring-1 ring-sidebar-border/50 shadow-sm">
+          <img
+            src="/logo.png"
+            alt="SafeNet"
+            width={36}
+            height={38}
+            decoding="async"
+            className="relative z-10 block h-9 w-9 rounded-lg object-contain"
+          />
         </div>
         {!isCollapsed && (
           <motion.span

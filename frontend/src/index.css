@@ -173,10 +173,46 @@
   @apply border-border;
 }
 
+html {
+  scroll-behavior: smooth;
+  /* Reserve room for the fixed navbar when using #anchor scrolling */
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
 body {
   @apply bg-background text-foreground antialiased;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  /* Prevents layout shifts during scroll/overscroll */
+  overscroll-behavior-y: none;
+}
+
+/* Honour the user's "reduce motion" OS setting — kills jank for sensitive users */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Skip painting + layout of offscreen marketing sections — huge scroll-perf win.
+   Each section we opt into gets contained rendering until it nears the viewport. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 600px;
+}
+
+/* GPU compositing hint for elements that animate transform/opacity */
+.gpu-layer {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* Custom scrollbar - more subtle */

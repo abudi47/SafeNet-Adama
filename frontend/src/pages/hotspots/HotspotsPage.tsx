@@ -73,6 +73,54 @@ const RISK_BADGE_COLORS: Record<string, string> = {
 
 const TREND_COLORS = ["#3b82f6", "#ef4444", "#f59e0b", "#10b981", "#8b5cf6", "#ec4899"]
 
+type TrendLongRow = { month?: string; crimeType?: string; count?: number }
+
+/** ML returns long-format rows; Recharts expects one object per month with numeric series per crime type. */
+function pivotMonthlyTrends(longRows: TrendLongRow[]): Record<string, string | number>[] {
+  const byMonth = new Map<string, Record<string, string | number>>()
+  for (const row of longRows) {
+    const month = row.month
+    if (!month) continue
+    const crime =
+      row.crimeType != null && String(row.crimeType).trim() !== ""
+        ? String(row.crimeType)
+        : "Unknown"
+    const n =
+      typeof row.count === "number" && !Number.isNaN(row.count)
+        ? row.count
+        : Number(row.count) || 0
+    let acc = byMonth.get(month)
+    if (!acc) {
+      acc = { month }
+      byMonth.set(month, acc)
+    }
+    const prev = typeof acc[crime] === "number" ? (acc[crime] as number) : 0
+    acc[crime] = prev + n
+  }
+  return Array.from(byMonth.values()).sort((a, b) => String(a.month).localeCompare(String(b.month)))
+}
+
+function normalizeTrendChartData(payload: unknown): Record<string, string | number>[] | null {
+  if (payload == null) return null
+  if (Array.isArray(payload)) {
+    if (payload.length === 0) return null
+    const first = payload[0] as Record<string, unknown>
+    if (first && ("crimeType" in first || "count" in first)) {
+      return pivotMonthlyTrends(payload as TrendLongRow[])
+    }
+    return payload as Record<string, string | number>[]
+  }
+  if (typeof payload !== "object") return null
+  const p = payload as { monthlyTrends?: TrendLongRow[]; trends?: TrendLongRow[] }
+  const long = Array.isArray(p.monthlyTrends)
+    ? p.monthlyTrends
+    : Array.isArray(p.trends)
+      ? p.trends
+      : []
+  if (long.length === 0) return null
+  return pivotMonthlyTrends(long)
+}
+
 const RISK_MAP_COLORS: Record<string, string> = {
   low: "#10b981",
   medium: "#f59e0b",
@@ -98,6 +146,11 @@ interface ModelStatus {
   lastUpdated?: string
   trainingStats?: Record<string, any>
   savedModels?: string[]
+  /** When offline: human-readable explanation from API */
+  note?: string
+  hint?: string
+  lastError?: string
+  configuredMlBase?: string
 }
 
 type MapFeature =
@@ -520,8 +573,8 @@ export default function HotspotsPage() {
   })
   const [predictResults, setPredictResults] = useState<Hotspot[] | null>(null)
 
-  const [riskFilter, setRiskFilter] = useState("")
-  const [crimeFilter, setCrimeFilter] = useState("")
+  const [riskFilter, setRiskFilter] = useState("all")
+  const [crimeFilter, setCrimeFilter] = useState("all")
   const [focusHotspotId, setFocusHotspotId] = useState<string | null>(null)
   const mapSectionRef = useRef<HTMLDivElement>(null)
 
@@ -545,17 +598,25 @@ export default function HotspotsPage() {
     try {
       const { data } = await hotspotsAPI.getModelStatus()
       const raw = data.data ?? data
+      const mlReachable = raw.status !== "ml_service_offline"
       setModelStatus({
-        online: true,
+        online: mlReachable,
         status: raw.status,
         algorithms: raw.algorithms,
-        totalZones: raw.trainingStats?.kmeansNClusters ?? 0,
+        totalZones: raw.trainingStats?.kmeansNClusters ?? raw.totalZones ?? 0,
         lastUpdated: raw.lastTrained ?? raw.trainingStats?.trainedAt,
         trainingStats: raw.trainingStats,
         savedModels: raw.savedModels,
+        note: raw.note,
+        hint: raw.hint,
+        lastError: raw.lastError,
+        configuredMlBase: raw.configuredMlBase,
       })
     } catch {
-      setModelStatus({ online: false })
+      setModelStatus({
+        online: false,
+        note: "Could not reach the API to load ML status.",
+      })
     } finally {
       setModelLoading(false)
     }
@@ -565,7 +626,9 @@ export default function HotspotsPage() {
     setTrendLoading(true)
     try {
       const { data } = await hotspotsAPI.getCrimeTrends(6)
-      setTrendData(data.data ?? data)
+      const raw = data.data ?? data
+      const chartRows = normalizeTrendChartData(raw)
+      setTrendData(chartRows && chartRows.length > 0 ? chartRows : null)
     } catch {
       setTrendData(null)
     } finally {
@@ -706,8 +769,21 @@ export default function HotspotsPage() {
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {modelStatus?.online
                     ? `${modelStatus.status === "trained" ? "Model trained" : "Model not yet trained"} · ${modelStatus.algorithms?.join(", ") ?? "N/A"}${modelStatus.trainingStats?.casesUsed ? ` · ${modelStatus.trainingStats.casesUsed} cases analyzed` : ""}`
-                    : "ML service unavailable. Showing cached data."}
+                    : (modelStatus?.note ?? "ML service unavailable. Showing cached data.")}
                 </p>
+                {!modelStatus?.online && (modelStatus?.hint || modelStatus?.lastError || modelStatus?.configuredMlBase) && (
+                  <div className="mt-2 space-y-1 rounded-md border border-amber-500/20 bg-amber-500/5 p-2 text-[11px] leading-snug text-muted-foreground">
+                    {modelStatus.hint && <p>{modelStatus.hint}</p>}
+                    {modelStatus.configuredMlBase && (
+                      <p className="font-mono text-[10px] text-amber-700/90 dark:text-amber-400/90">
+                        API ML_SERVICE_URL: {modelStatus.configuredMlBase}
+                      </p>
+                    )}
+                    {modelStatus.lastError && (
+                      <p className="font-mono text-[10px] opacity-90">{modelStatus.lastError}</p>
+                    )}
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -871,7 +947,7 @@ export default function HotspotsPage() {
                 </div>
                 <h3 className="mt-4 text-sm font-semibold">ML Service Offline</h3>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Crime trend analysis requires the ML service to be online.
+                  Crime trend analysis requires the API server to reach the ML service (same checks as model status above).
                 </p>
               </div>
             ) : trendLoading ? (
