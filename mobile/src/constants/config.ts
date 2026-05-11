@@ -4,8 +4,8 @@ const extra = (Constants.expoConfig?.extra ?? {}) as Record<string, string>;
 
 // Use your PC's LAN IP in app.json → extra.apiUrl (not localhost) when testing on a physical device.
 export const Config = {
-  API_URL: extra.apiUrl ?? 'http://10.66.237.225:5000/api',
-  SOCKET_URL: extra.socketUrl ?? 'http://10.66.237.225:5000',
+  API_URL: extra.apiUrl ?? 'https://safenet-adama.onrender.com/api',
+  SOCKET_URL: extra.socketUrl ?? 'https://safenet-adama.onrender.com',
 
   // SecureStore keys
   TOKEN_KEY: 'safenet_access_token',
