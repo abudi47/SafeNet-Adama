@@ -26,6 +26,33 @@ services:
       - key: CLOUDINARY_API_SECRET
         sync: false
 
+  # ─── Backend Keepalive Pinger (Cron) ───
+  - type: cron
+    name: safenet-backend-keepalive
+    runtime: docker
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    schedule: "*/10 * * * *"
+    envVars:
+      - key: BACKEND_HEALTH_URL
+        sync: false
+      - key: ML_HEALTH_URL
+        sync: false
+    dockerCommand: >
+      sh -lc 'if [ -z "$BACKEND_HEALTH_URL" ]; then
+        echo "BACKEND_HEALTH_URL is not set";
+        exit 1;
+      fi;
+      if [ -z "$ML_HEALTH_URL" ]; then
+        echo "ML_HEALTH_URL is not set";
+        exit 1;
+      fi;
+      curl -fsS --max-time 15 "$BACKEND_HEALTH_URL/api/health" >/dev/null &&
+      echo "Keepalive ping success: $BACKEND_HEALTH_URL/api/health";
+      curl -fsS --max-time 20 "$ML_HEALTH_URL/api/ml/health" >/dev/null &&
+      echo "Keepalive ping success: $ML_HEALTH_URL/api/ml/health"'
+
   # ─── Python ML Service (Docker) ───
   - type: web
     name: safenet-ml

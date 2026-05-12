@@ -80,7 +80,8 @@ export default function LoginPage() {
     <div className="min-h-screen flex">
       {/* Left panel - decorative */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-sidebar-background">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-primary/5" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.12] via-transparent to-primary/[0.08]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_100%_65%_at_18%_38%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent_58%)]" />
         <div className="absolute inset-0">
           {[...Array(5)].map((_, i) => (
             <motion.div
@@ -105,28 +106,37 @@ export default function LoginPage() {
             />
           ))}
         </div>
-        <div className="relative z-10 flex flex-col justify-end p-12 pb-16">
+
+        <div className="relative z-10 flex flex-1 flex-col justify-center px-10 xl:px-14 2xl:pl-16 2xl:pr-12 py-14">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            className="max-w-xl w-full"
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            transition={{ duration: 0.65, delay: 0.12 }}
           >
-            <div className="flex items-center gap-3 mb-8">
-              <img src="/logo.png" alt="SafeNet" className="w-12 h-12 rounded-xl object-cover" />
-              <span className="text-2xl font-bold text-sidebar-foreground tracking-tight">
+            <div className="mb-10 flex items-center gap-3.5">
+              <img
+                src="/logo.png"
+                alt=""
+                className="h-14 w-14 shrink-0 rounded-xl object-cover"
+              />
+              <span className="text-xl font-bold tracking-tight text-sidebar-foreground">
                 {t("common.appName")}
               </span>
             </div>
-            <h1 className="text-4xl xl:text-5xl font-bold text-sidebar-foreground leading-tight mb-4">
-              {t("auth.loginHero.title1")}
-              <br />
-              {t("auth.loginHero.title2")}
-              <br />
-              {t("auth.loginHero.title3")}
-            </h1>
-            <p className="text-sidebar-muted text-lg max-w-md">
-              {t("auth.loginHero.subtitle")}
-            </p>
+
+            <div className="border-l-[3px] border-primary/55 pl-7 xl:pl-8">
+              <h1 className="text-balance text-4xl font-bold tracking-tight text-sidebar-foreground xl:text-[2.65rem] xl:leading-[1.12]">
+                <span className="block">{t("auth.loginHero.title1")}</span>
+                <span className="mt-1 block">{t("auth.loginHero.title2")}</span>
+                <span className="mt-1 block bg-gradient-to-r from-primary via-primary to-primary/75 bg-clip-text text-transparent">
+                  {t("auth.loginHero.title3")}
+                </span>
+              </h1>
+              <p className="mt-6 max-w-[26rem] text-base leading-relaxed text-sidebar-muted xl:text-[17px]">
+                {t("auth.loginHero.subtitle")}
+              </p>
+            </div>
           </motion.div>
         </div>
       </div>
