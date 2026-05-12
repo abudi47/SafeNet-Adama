@@ -374,7 +374,7 @@ export default function MissingPersonsPage() {
             <div className="flex items-center gap-2">
               {isAuthenticated ? (
                 <Link
-                  to="/dashboard"
+                  to="/"
                   title={t("nav.dashboard")}
                   aria-label={t("nav.dashboard")}
                   className="flex items-center gap-2 rounded-xl border border-amber-200/80 bg-white/90 px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm transition-all hover:bg-amber-50 dark:border-amber-900/50 dark:bg-gray-900/90 dark:text-gray-100 dark:hover:bg-gray-800"
