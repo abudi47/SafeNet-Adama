@@ -285,24 +285,6 @@ exports.updateStatus = async (req, res, next) => {
 
     emitCaseUpdate(caseDoc, 'status_changed');
 
-    if (caseDoc.reporterInfo?.email) {
-      const emailResult = await sendCaseStatusUpdate({
-        to: caseDoc.reporterInfo.email,
-        reporterName: caseDoc.reporterInfo.name,
-        caseNumber: caseDoc.caseNumber,
-        previousStatus: prevStatus,
-        newStatus: status,
-        reason,
-      });
-      if (!emailResult.sent) {
-        console.warn(
-          `[Email] case status update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
-        );
-      } else {
-        console.log(`[Email] case status update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
-      }
-    }
-
     await notifyStaffStatusChange(caseDoc, {
       previousStatus: prevStatus,
       newStatus: status,
@@ -311,6 +293,30 @@ exports.updateStatus = async (req, res, next) => {
     });
 
     res.json({ success: true, data: caseDoc });
+
+    // Fire reporter email in background after response is sent
+    if (caseDoc.reporterInfo?.email) {
+      sendCaseStatusUpdate({
+        to: caseDoc.reporterInfo.email,
+        reporterName: caseDoc.reporterInfo.name,
+        caseNumber: caseDoc.caseNumber,
+        previousStatus: prevStatus,
+        newStatus: status,
+        reason,
+      })
+        .then((emailResult) => {
+          if (!emailResult.sent) {
+            console.warn(
+              `[Email] case status update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+            );
+          } else {
+            console.log(`[Email] case status update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
+          }
+        })
+        .catch((err) => {
+          console.error(`[Email] case status update error for ${caseDoc.caseNumber}:`, err.message);
+        });
+    }
   } catch (err) {
     next(err);
   }
@@ -381,27 +387,33 @@ exports.assign = async (req, res, next) => {
 
     emitCaseUpdate(caseDoc, 'assigned');
 
+    await notifyStaffAssignment(caseDoc, officerIds, notes, req.user);
+
+    res.json({ success: true, data: caseDoc });
+
+    // Fire reporter email in background after response is sent
     if (prevStatus !== caseDoc.status && caseDoc.reporterInfo?.email) {
-      const emailResult = await sendCaseStatusUpdate({
+      sendCaseStatusUpdate({
         to: caseDoc.reporterInfo.email,
         reporterName: caseDoc.reporterInfo.name,
         caseNumber: caseDoc.caseNumber,
         previousStatus: prevStatus,
         newStatus: caseDoc.status,
         reason: notes,
-      });
-      if (!emailResult.sent) {
-        console.warn(
-          `[Email] case assignment update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
-        );
-      } else {
-        console.log(`[Email] case assignment update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
-      }
+      })
+        .then((emailResult) => {
+          if (!emailResult.sent) {
+            console.warn(
+              `[Email] case assignment update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+            );
+          } else {
+            console.log(`[Email] case assignment update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
+          }
+        })
+        .catch((err) => {
+          console.error(`[Email] case assignment update error for ${caseDoc.caseNumber}:`, err.message);
+        });
     }
-
-    await notifyStaffAssignment(caseDoc, officerIds, notes, req.user);
-
-    res.json({ success: true, data: caseDoc });
   } catch (err) {
     next(err);
   }

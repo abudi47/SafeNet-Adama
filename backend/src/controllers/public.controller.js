@@ -104,21 +104,7 @@ exports.submitReport = async (req, res, next) => {
 
     emitPublicReport(newCase);
 
-    if (reporterInfo?.email) {
-      const emailResult = await sendReportSubmissionConfirmation({
-        to: reporterInfo.email,
-        reporterName: reporterInfo.name,
-        caseNumber: newCase.caseNumber,
-      });
-      if (!emailResult.sent) {
-        console.warn(
-          `[Email] report confirmation not sent for ${newCase.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
-        );
-      } else {
-        console.log(`[Email] report confirmation sent for ${newCase.caseNumber} to ${reporterInfo.email}`);
-      }
-    }
-
+    // Respond immediately so the user isn't blocked waiting for SMTP
     res.status(201).json({
       success: true,
       data: {
@@ -127,6 +113,27 @@ exports.submitReport = async (req, res, next) => {
         message: 'Report submitted successfully. Save your case number to track progress.',
       },
     });
+
+    // Fire confirmation email in the background after response is sent
+    if (reporterInfo?.email) {
+      sendReportSubmissionConfirmation({
+        to: reporterInfo.email,
+        reporterName: reporterInfo.name,
+        caseNumber: newCase.caseNumber,
+      })
+        .then((emailResult) => {
+          if (!emailResult.sent) {
+            console.warn(
+              `[Email] report confirmation not sent for ${newCase.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+            );
+          } else {
+            console.log(`[Email] report confirmation sent for ${newCase.caseNumber} to ${reporterInfo.email}`);
+          }
+        })
+        .catch((err) => {
+          console.error(`[Email] report confirmation error for ${newCase.caseNumber}:`, err.message);
+        });
+    }
   } catch (err) {
     next(err);
   }
