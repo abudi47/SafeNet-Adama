@@ -35,6 +35,9 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
+      # HTTPS transactional API — use on Render free tier (outbound SMTP 587/465 is blocked).
+      - key: BREVO_API_KEY
+        sync: false
       - key: FRONTEND_URL
         sync: false
       - key: APP_PUBLIC_URL

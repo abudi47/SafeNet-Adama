@@ -1,16 +1,21 @@
 const nodemailer = require('nodemailer');
 
-const isConfigured = !!(
+const isSmtpConfigured = !!(
   process.env.SMTP_HOST &&
   process.env.SMTP_PORT &&
   process.env.SMTP_USER &&
   process.env.SMTP_PASS
 );
 
+/** Brevo / Sendinblue HTTP API (port 443). Use on Render free tier — outbound SMTP 587/465 is blocked. */
+const brevoApiKey = process.env.BREVO_API_KEY?.trim();
+
+const isConfigured = !!(brevoApiKey || isSmtpConfigured);
+
 let cachedTransport = null;
 
 function getTransport() {
-  if (!isConfigured) return null;
+  if (!isSmtpConfigured) return null;
   if (cachedTransport) return cachedTransport;
   const port = parseInt(process.env.SMTP_PORT, 10);
   cachedTransport = nodemailer.createTransport({
@@ -30,14 +35,80 @@ function getTransport() {
   return cachedTransport;
 }
 
-if (isConfigured) {
+if (brevoApiKey) {
+  console.log('[Email] Brevo transactional API configured (HTTPS — works on hosts that block SMTP)');
+}
+if (isSmtpConfigured) {
   console.log(`[Email] SMTP configured (${process.env.SMTP_HOST}:${process.env.SMTP_PORT})`);
-} else {
-  console.log('[Email] SMTP not configured — password reset emails will be logged to console only');
+}
+if (!isConfigured) {
+  console.log('[Email] No email channel — set BREVO_API_KEY or full SMTP_* — password reset URLs may log to console only');
 }
 
 function fromAddress() {
   return process.env.SMTP_FROM || `SafeNet <no-reply@${process.env.SMTP_HOST || 'localhost'}>`;
+}
+
+/** Parse "Name <email@domain>" for Brevo REST sender object */
+function parseSenderForBrevo(fromStr) {
+  const s = String(fromStr || '').trim();
+  const inBrackets = s.match(/<\s*([^>\s]+)\s*>/);
+  const email = inBrackets
+    ? inBrackets[1]
+    : s.includes('@')
+      ? s.replace(/^["']|["']$/g, '').trim()
+      : null;
+  if (!email || !email.includes('@')) {
+    throw new Error('SMTP_FROM must be "Name <email@domain>" or a bare email for Brevo API');
+  }
+  const beforeLt = s.split('<')[0].trim().replace(/^["']|["']$/g, '').trim();
+  const name = beforeLt || 'SafeNet';
+  return { name, email };
+}
+
+async function sendViaBrevoApi({ to, subject, text, html, logLabel }) {
+  if (!brevoApiKey) {
+    return { sent: false, reason: 'brevo-api-not-configured' };
+  }
+  let sender;
+  try {
+    sender = parseSenderForBrevo(fromAddress());
+  } catch (err) {
+    console.error(`[Email] ${logLabel} Brevo sender:`, err.message);
+    return { sent: false, reason: 'invalid-from' };
+  }
+
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        'api-key': brevoApiKey,
+      },
+      body: JSON.stringify({
+        sender: { name: sender.name, email: sender.email },
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        textContent: text,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(t);
+    if (res.ok) {
+      return { sent: true };
+    }
+    const errBody = await res.text();
+    console.error(`[Email] ${logLabel} Brevo API HTTP ${res.status}:`, errBody.slice(0, 800));
+    return { sent: false, reason: 'send-failed' };
+  } catch (err) {
+    clearTimeout(t);
+    console.error(`[Email] ${logLabel} Brevo API failed:`, err.message);
+    return { sent: false, reason: 'send-failed' };
+  }
 }
 
 function humanizeStatus(status) {
@@ -49,9 +120,13 @@ function humanizeStatus(status) {
 }
 
 async function sendEmail({ to, subject, text, html, logLabel }) {
+  if (brevoApiKey) {
+    return sendViaBrevoApi({ to, subject, text, html, logLabel });
+  }
+
   const transport = getTransport();
   if (!transport) {
-    console.warn(`[Email] ${logLabel} skipped — SMTP not configured`);
+    console.warn(`[Email] ${logLabel} skipped — no BREVO_API_KEY and SMTP not fully configured`);
     return { sent: false, reason: 'smtp-not-configured' };
   }
 
@@ -126,7 +201,12 @@ async function sendPasswordReset(to, resetUrl, fullName) {
     html,
     logLabel: 'sendPasswordReset',
   });
-  if (!outcome.sent && outcome.reason === 'smtp-not-configured') {
+  if (
+    !outcome.sent &&
+    (outcome.reason === 'smtp-not-configured' ||
+      outcome.reason === 'brevo-api-not-configured' ||
+      outcome.reason === 'invalid-from')
+  ) {
     console.warn(`[Email] sendPasswordReset URL for ${to}: ${resetUrl}`);
   }
   return outcome;
