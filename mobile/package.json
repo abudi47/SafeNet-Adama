@@ -6,8 +6,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "type-check": "tsc --noEmit"
   },
