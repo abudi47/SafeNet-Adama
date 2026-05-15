@@ -1,0 +1,43 @@
+{
+    "expo": {
+        "name": "SafeNet Mobile",
+        "slug": "safenet-mobile",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": "./assets/icon.png",
+        "userInterfaceStyle": "light",
+        "splash": {
+            "image": "./assets/splash.png",
+            "resizeMode": "contain",
+            "backgroundColor": "#1e40af"
+        },
+        "ios": {
+            "supportsTablet": true,
+            "bundleIdentifier": "et.gov.police.safenet"
+        },
+        "android": {
+            "adaptiveIcon": {
+                "foregroundImage": "./assets/adaptive-icon.png",
+                "backgroundColor": "#1e40af"
+            },
+            "package": "et.gov.police.safenet",
+            "permissions": [
+                "ACCESS_FINE_LOCATION",
+                "ACCESS_COARSE_LOCATION",
+                "FOREGROUND_SERVICE"
+            ]
+        },
+        "plugins": [
+            [
+                "expo-location",
+                {
+                    "locationAlwaysAndWhenInUsePermission": "Allow SafeNet to track your patrol route."
+                }
+            ]
+        ],
+        "extra": {
+            "apiUrl": "http://localhost:5000/api",
+            "socketUrl": "http://localhost:5000"
+        }
+    }
+}
