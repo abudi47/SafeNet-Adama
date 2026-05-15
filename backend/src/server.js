@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const swaggerUi = require('swagger-ui-express');
 const connectDB = require('./config/db');
+const { corsOriginCallback } = require('./config/corsOrigins');
 const { initSocket } = require('./config/socket');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const swaggerSpec = require('./config/swagger');
@@ -25,8 +26,13 @@ const app = express();
 const server = http.createServer(app);
 
 // --- Core Middleware ---
-app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN || '*', credentials: true }));
+// Allow cross-origin XHR/fetch from allowed CORS origins (default CORP is too strict for APIs).
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
+app.use(cors({ origin: corsOriginCallback, credentials: true }));
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -62,6 +68,7 @@ const reportsRoutes = require('./routes/reports.routes');
 const personsRoutes = require('./routes/persons.routes');
 const auditLogsRoutes = require('./routes/auditLogs.routes');
 const faydaRoutes = require('./routes/fayda.routes');
+const pendingActionsRoutes = require('./routes/pendingActions.routes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/public', publicRoutes);
@@ -77,10 +84,15 @@ app.use('/api/reports', reportsRoutes);
 app.use('/api/persons', personsRoutes);
 app.use('/api/audit-logs', auditLogsRoutes);
 app.use('/api/fayda', faydaRoutes);
+app.use('/api/pending-actions', pendingActionsRoutes);
 
 // --- Health Check ---
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    service: 'safenet-backend',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // --- 404 ---
@@ -98,9 +110,14 @@ const PORT = process.env.PORT || 5000;
 connectDB().then(() => {
   initSocket(server);
 
+  // Start alert escalation checker
+  const { startEscalationChecker } = require('./services/alertEscalation.service');
+  startEscalationChecker();
+
   server.listen(PORT, () => {
     console.log(`SafeNet UPIIS API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
     console.log(`Socket.io ready for real-time connections`);
+    console.log(`Alert escalation checker started`);
   });
 });
 

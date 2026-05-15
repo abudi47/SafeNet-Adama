@@ -71,11 +71,53 @@ router.get('/active', authorize('admin', 'commander', 'officer'), ctrl.getActive
 
 /**
  * @swagger
+ * /api/patrols/start:
+ *   post:
+ *     tags: [Patrols]
+ *     summary: Start a patrol
+ *     description: Officer starts a GPS-tracked patrol. Emits real-time `patrol:event`.
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               vehicleId:
+ *                 type: string
+ *               location:
+ *                 type: object
+ *                 properties:
+ *                   lat: { type: number }
+ *                   lng: { type: number }
+ *                 description: Optional starting GPS fix (browser geolocation recommended). Omit for empty route until first tracker update.
+ *               lat:
+ *                 type: number
+ *                 description: Deprecated but accepted; prefer `location.lat`
+ *               lng:
+ *                 type: number
+ *                 description: Deprecated but accepted; prefer `location.lng`
+ *               area:
+ *                 type: string
+ *                 example: Kebele 01 — Adama Central
+ *     responses:
+ *       201:
+ *         description: Patrol started
+ *       400:
+ *         description: Officer already has an active patrol
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ */
+router.post('/start', authorize('officer'), ctrl.start);
+
+/**
+ * @swagger
  * /api/patrols/{id}:
  *   get:
  *     tags: [Patrols]
  *     summary: Get patrol by ID
- *     description: Returns full patrol data including route history.
+ *     description: Returns full patrol data including route history. The literal "start" is reserved for `POST /api/patrols/start` and rejected here.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -90,41 +132,12 @@ router.get('/active', authorize('admin', 'commander', 'officer'), ctrl.getActive
  *       404:
  *         $ref: '#/components/responses/NotFound'
  */
-router.get('/:id', ctrl.getById);
-
-/**
- * @swagger
- * /api/patrols/start:
- *   post:
- *     tags: [Patrols]
- *     summary: Start a patrol
- *     description: Officer starts a GPS-tracked patrol. Emits real-time `patrol:event`.
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               lat:
- *                 type: number
- *                 example: 8.5469
- *               lng:
- *                 type: number
- *                 example: 39.2671
- *               area:
- *                 type: string
- *                 example: Kebele 01 — Adama Central
- *     responses:
- *       201:
- *         description: Patrol started
- *       400:
- *         description: Officer already has an active patrol
- *       403:
- *         $ref: '#/components/responses/Forbidden'
- */
-router.post('/start', authorize('officer'), ctrl.start);
+router.get('/:id', (req, res, next) => {
+  if (req.params.id === 'start') {
+    return res.status(404).json({ success: false, message: 'Patrol not found' });
+  }
+  return ctrl.getById(req, res, next);
+});
 
 /**
  * @swagger

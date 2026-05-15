@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react"
-import { motion, useSpring, useTransform } from "framer-motion"
+import {
+  motion,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion"
 import {
   BarChart,
   Bar,
@@ -19,7 +24,8 @@ import {
   ShieldAlert,
   Radio,
   Calendar,
-  ArrowUpRight,
+  Building2,
+  Globe2,
 } from "lucide-react"
 import { format } from "date-fns"
 import { useTranslation } from "react-i18next"
@@ -29,6 +35,7 @@ import { reportsAPI, casesAPI } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { cn, formatRelativeTime } from "@/lib/utils"
 import type { DashboardStats, Case } from "@/types"
 
@@ -74,61 +81,6 @@ function AnimatedCounter({ value }: { value: number }) {
   }, [spring, value])
 
   return <motion.span>{display}</motion.span>
-}
-
-function ProgressRing({
-  value,
-  max,
-  size = 52,
-  strokeWidth = 5,
-  gradientId,
-  fromColor,
-  toColor,
-}: {
-  value: number
-  max: number
-  size?: number
-  strokeWidth?: number
-  gradientId: string
-  fromColor: string
-  toColor: string
-}) {
-  const radius = (size - strokeWidth) / 2
-  const circumference = 2 * Math.PI * radius
-  const pct = max > 0 ? Math.min(value / max, 1) : 0
-
-  return (
-    <svg width={size} height={size} className="-rotate-90">
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={strokeWidth}
-        className="text-muted-foreground/10"
-      />
-      <motion.circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke={`url(#${gradientId})`}
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-        strokeDasharray={circumference}
-        initial={{ strokeDashoffset: circumference }}
-        animate={{ strokeDashoffset: circumference * (1 - pct) }}
-        transition={{ duration: 1.2, ease: "easeOut" }}
-      />
-      <defs>
-        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor={fromColor} />
-          <stop offset="100%" stopColor={toColor} />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
 }
 
 interface ChartTooltipProps {
@@ -224,13 +176,32 @@ export default function DashboardPage() {
   } | null>(null)
   const [recentCases, setRecentCases] = useState<Case[]>([])
   const [loading, setLoading] = useState(true)
+  const [recentCasesLoading, setRecentCasesLoading] = useState(true)
+  const reduceMotion = useReducedMotion()
+
+  const isCommander = user?.role === "commander"
+  const [scope, setScope] = useState<"own" | "all">("own")
+  const scopeParams =
+    isCommander
+      ? scope === "all"
+        ? { stationId: "all" }
+        : user?.stationId
+          ? { stationId: user.stationId }
+          : undefined
+      : undefined
 
   useEffect(() => {
     async function load() {
+      setLoading(true)
+      setRecentCasesLoading(true)
+      const listParams: Record<string, any> = { limit: 5, sort: "-createdAt" }
+      if (isCommander && scope === "all") {
+        // Commanders cannot list cases cross-station for actions; the toggle only
+        // affects read-only stats. Keep `recentCases` scoped to their own station.
+      }
       const results = await Promise.allSettled([
-        reportsAPI.getDashboard(),
-        casesAPI.getStats(),
-        casesAPI.list({ limit: 5, sort: "-createdAt" }),
+        reportsAPI.getDashboard(scopeParams),
+        casesAPI.getStats(scopeParams),
       ])
 
       if (results[0].status === "fulfilled") {
@@ -270,10 +241,6 @@ export default function DashboardPage() {
         setChartData({ byStatus, byType })
       }
 
-      if (results[2].status === "fulfilled") {
-        setRecentCases(results[2].value.data.data ?? [])
-      }
-
       const anyFailed = results.some((r) => r.status === "rejected")
       if (anyFailed) {
         toast({
@@ -284,9 +251,22 @@ export default function DashboardPage() {
       }
 
       setLoading(false)
+
+      // Load timeline separately so top KPI/charts render faster.
+      const recentResult = await Promise.allSettled([casesAPI.list(listParams)])
+      if (recentResult[0].status === "fulfilled") {
+        setRecentCases(recentResult[0].value.data.data ?? [])
+      } else {
+        toast({
+          variant: "warning",
+          title: t("dashboard.partialLoad"),
+          description: t("dashboard.partialLoadDesc"),
+        })
+      }
+      setRecentCasesLoading(false)
     }
     load()
-  }, [t, toast])
+  }, [t, toast, isCommander, scope])
 
   const donutTotal =
     chartData?.byType?.reduce((sum, d) => sum + d.value, 0) ?? 0
@@ -305,15 +285,43 @@ export default function DashboardPage() {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
+        className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
       >
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-          {greeting},{" "}
-          {user?.fullName?.split(" ")[0] ?? "Officer"}
-        </h1>
-        <p className="mt-1 flex items-center gap-2 text-muted-foreground">
-          <Calendar className="h-4 w-4" />
-          {format(new Date(), "EEEE, MMMM d, yyyy")}
-        </p>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            {greeting},{" "}
+            {user?.fullName?.split(" ")[0] ?? "Officer"}
+          </h1>
+          <p className="mt-1 flex items-center gap-2 text-muted-foreground">
+            <Calendar className="h-4 w-4" />
+            {format(new Date(), "EEEE, MMMM d, yyyy")}
+          </p>
+        </div>
+
+        {isCommander && (
+          <div className="space-y-1">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+              Stats scope
+            </p>
+            <Tabs value={scope} onValueChange={(v) => setScope(v as "own" | "all")}>
+              <TabsList>
+                <TabsTrigger value="own" className="gap-1.5">
+                  <Building2 className="h-3.5 w-3.5" />
+                  My station
+                </TabsTrigger>
+                <TabsTrigger value="all" className="gap-1.5">
+                  <Globe2 className="h-3.5 w-3.5" />
+                  All stations
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {scope === "all" && (
+              <p className="text-[11px] text-muted-foreground">
+                Cross-station view is read-only. Case actions still require your station.
+              </p>
+            )}
+          </div>
+        )}
       </motion.div>
 
       {loading ? (
@@ -328,199 +336,188 @@ export default function DashboardPage() {
       ) : (
         stats && (
           <motion.div
-            className="space-y-4"
+            className="space-y-6"
             variants={container}
             initial="hidden"
             animate="show"
           >
+            {/* Quick Stats Grid - Modern Cards */}
             <motion.div variants={cardItem}>
-              <Card className="relative overflow-hidden border-0 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
-                <CardContent className="relative flex items-center justify-between p-6 md:p-8">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-                      {t("dashboard.totalCases")}
-                    </p>
-                    <p className="mt-3 text-5xl font-extrabold tracking-tight md:text-6xl">
-                      <AnimatedCounter value={stats.totalCases} />
-                    </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                      <span className="flex items-center gap-1.5 text-success">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span className="font-medium">
-                          {stats.closedThisMonth}
-                        </span>
-                        <span className="text-slate-500">closed this month</span>
-                      </span>
-                      <span className="hidden h-3 w-px bg-slate-700 sm:block" />
-                      <span className="flex items-center gap-1.5 text-warning">
-                        <FolderOpen className="h-3.5 w-3.5" />
-                        <span className="font-medium">{stats.openCases}</span>
-                        <span className="text-slate-500">open</span>
-                      </span>
-                    </div>
-                  </div>
-                  <div className="hidden md:block">
-                    <div className="rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/[0.08]">
-                      <Briefcase className="h-10 w-10 text-primary" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="flex h-full items-center gap-4 p-5">
-                    <ProgressRing
-                      value={stats.openCases}
-                      max={stats.totalCases}
-                      gradientId="open-ring"
-                      fromColor="#f59e0b"
-                      toColor="#ef4444"
-                    />
-                    <div>
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.openCases")}
-                      </p>
-                      <p className="mt-1 text-2xl font-bold tracking-tight">
-                        <AnimatedCounter value={stats.openCases} />
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {stats.totalCases > 0
-                          ? Math.round(
-                              (stats.openCases / stats.totalCases) * 100
-                            )
-                          : 0}
-                        % {t("dashboard.ofTotal")}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="flex h-full flex-col justify-between p-5">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-xs font-medium text-muted-foreground">
-                          {t("dashboard.closedThisMonth")}
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {/* Total Cases - Gradient Card */}
+                <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-primary/90 to-primary shadow-lg shadow-primary/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-primary-foreground/80 uppercase tracking-wider">
+                          Total Cases
                         </p>
-                        <div className="rounded-lg bg-muted p-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                        <p className="text-4xl font-bold text-primary-foreground">
+                          <AnimatedCounter value={stats.totalCases} />
+                        </p>
+                        <div className="flex items-center gap-2 text-xs text-primary-foreground/90">
+                          <FolderOpen className="h-3.5 w-3.5" />
+                          <span>{stats.openCases} open</span>
                         </div>
                       </div>
-                      <p className="mt-2 text-2xl font-bold tracking-tight">
-                        <AnimatedCounter value={stats.closedThisMonth} />
-                      </p>
-                    </div>
-                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <motion.div
-                        className="h-full rounded-full bg-success"
-                        initial={{ width: 0 }}
-                        animate={{
-                          width: `${Math.min(
-                            (stats.closedThisMonth /
-                              Math.max(stats.totalCases, 1)) *
-                              100,
-                            100
-                          )}%`,
-                        }}
-                        transition={{ duration: 1, ease: "easeOut", delay: 0.3 }}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.activeOfficers")}
-                      </p>
-                      <div className="rounded-lg bg-muted p-1.5">
-                        <Users className="h-3.5 w-3.5 text-primary" />
+                      <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+                        <Briefcase className="h-6 w-6 text-primary-foreground" />
                       </div>
                     </div>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <p className="text-2xl font-bold tracking-tight">
-                        <AnimatedCounter value={stats.activeOfficers} />
-                      </p>
-                      {stats.activeOfficers > 0 && (
-                        <span className="flex items-center gap-0.5 text-[11px] font-medium text-success">
-                          <ArrowUpRight className="h-3 w-3" />
-                          {t("dashboard.onDuty")}
-                        </span>
-                      )}
-                    </div>
                   </CardContent>
+                  <div className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
                 </Card>
-              </motion.div>
 
-              <motion.div variants={cardItem}>
-                <Card className="h-full overflow-hidden">
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.activePatrols")}
-                      </p>
-                      <div className="relative">
-                        <div className="rounded-lg bg-muted p-1.5">
-                          <Radio className="h-3.5 w-3.5 text-primary" />
+                {/* Closed This Month - Success Card */}
+                <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-white/80 uppercase tracking-wider">
+                          Closed This Month
+                        </p>
+                        <p className="text-4xl font-bold text-white">
+                          <AnimatedCounter value={stats.closedThisMonth} />
+                        </p>
+                        <div className="flex items-center gap-1 text-xs text-white/90">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          <span>
+                            {stats.totalCases > 0
+                              ? Math.round((stats.closedThisMonth / stats.totalCases) * 100)
+                              : 0}
+                            % completion
+                          </span>
                         </div>
-                        {stats.activePatrols > 0 && (
-                          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 animate-pulse rounded-full bg-primary" />
-                        )}
+                      </div>
+                      <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+                        <CheckCircle2 className="h-6 w-6 text-white" />
                       </div>
                     </div>
-                    <p className="mt-2 text-2xl font-bold tracking-tight">
-                      <AnimatedCounter value={stats.activePatrols} />
-                    </p>
                   </CardContent>
+                  <div className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
                 </Card>
-              </motion.div>
 
-              <motion.div
-                variants={cardItem}
-                className="col-span-2 md:col-span-1"
-              >
+                {/* Active Officers - Info Card */}
+                <Card className="relative overflow-hidden border-0 bg-gradient-to-br from-blue-500 to-cyan-600 shadow-lg shadow-blue-500/20">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-white/80 uppercase tracking-wider">
+                          Active Officers
+                        </p>
+                        <p className="text-4xl font-bold text-white">
+                          <AnimatedCounter value={stats.activeOfficers} />
+                        </p>
+                        <div className="flex items-center gap-1 text-xs text-white/90">
+                          <Users className="h-3.5 w-3.5" />
+                          <span>On duty</span>
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+                        <Users className="h-6 w-6 text-white" />
+                      </div>
+                    </div>
+                  </CardContent>
+                  <div className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
+                </Card>
+
+                {/* Active Alerts - Warning Card */}
                 <Card
                   className={cn(
-                    "h-full overflow-hidden",
-                    stats.activeAlerts > 0 ? "ring-1 ring-destructive/20" : ""
+                    "relative overflow-hidden border-0 shadow-lg",
+                    stats.activeAlerts > 0
+                      ? "bg-gradient-to-br from-red-500 to-orange-600 shadow-red-500/20"
+                      : "bg-gradient-to-br from-slate-500 to-slate-600 shadow-slate-500/20"
                   )}
                 >
-                  <CardContent className="p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium text-muted-foreground">
-                        {t("dashboard.activeAlerts")}
-                      </p>
-                      <div className="rounded-lg bg-muted p-1.5">
-                        <ShieldAlert
-                          className={cn(
-                            "h-3.5 w-3.5",
-                            stats.activeAlerts > 0
-                              ? "text-destructive"
-                              : "text-destructive/70"
-                          )}
-                        />
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-white/80 uppercase tracking-wider">
+                          Active Alerts
+                        </p>
+                        <p className="text-4xl font-bold text-white">
+                          <AnimatedCounter value={stats.activeAlerts} />
+                        </p>
+                        <div className="flex items-center gap-1 text-xs text-white/90">
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                          <span>
+                            {stats.activeAlerts > 0 ? "Requires attention" : "All clear"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/10 p-3 backdrop-blur-sm">
+                        <ShieldAlert className="h-6 w-6 text-white" />
                       </div>
                     </div>
-                    <p className="mt-2 text-2xl font-bold tracking-tight">
-                      <AnimatedCounter value={stats.activeAlerts} />
-                    </p>
-                    {stats.activeAlerts > 0 && (
-                      <p className="mt-1 text-[11px] font-medium text-destructive/80">
-                        {t("dashboard.requiresAttention")}
+                  </CardContent>
+                  {stats.activeAlerts > 0 && (
+                    <motion.div
+                      className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-white/10"
+                      animate={{
+                        scale: [1, 1.2, 1],
+                        opacity: [0.3, 0.5, 0.3],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
+                </Card>
+              </div>
+            </motion.div>
+
+            {/* Secondary Stats - Compact Row */}
+            <motion.div variants={cardItem}>
+              <div className="grid gap-4 md:grid-cols-3">
+                <Card>
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-lg bg-primary/10 p-3">
+                      <Radio className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">
+                        <AnimatedCounter value={stats.activePatrols} />
                       </p>
-                    )}
+                      <p className="text-xs text-muted-foreground">Active Patrols</p>
+                    </div>
                   </CardContent>
                 </Card>
-              </motion.div>
-            </div>
+
+                <Card>
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-lg bg-orange-500/10 p-3">
+                      <FolderOpen className="h-5 w-5 text-orange-600" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">
+                        <AnimatedCounter value={stats.openCases} />
+                      </p>
+                      <p className="text-xs text-muted-foreground">Open Cases</p>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-lg bg-green-500/10 p-3">
+                      <CheckCircle2 className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="text-2xl font-bold">
+                        {stats.totalCases > 0
+                          ? Math.round((stats.closedThisMonth / stats.totalCases) * 100)
+                          : 0}
+                        %
+                      </p>
+                      <p className="text-xs text-muted-foreground">Completion Rate</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </motion.div>
           </motion.div>
         )
       )}
@@ -676,7 +673,7 @@ export default function DashboardPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {loading ? (
+            {recentCasesLoading ? (
               <div className="space-y-6">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div key={i} className="flex gap-4">

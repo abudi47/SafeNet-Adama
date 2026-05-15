@@ -30,7 +30,7 @@ router.use(authenticate);
  *         name: status
  *         schema:
  *           type: string
- *           enum: [collected, in_transit, stored, in_analysis, analyzed, presented, archived, disposed]
+ *           enum: [collected, in_transit, received, in_analysis, in_storage, in_court, disposed, archived]
  *       - in: query
  *         name: page
  *         schema:
@@ -232,7 +232,7 @@ router.put(
  *             properties:
  *               status:
  *                 type: string
- *                 enum: [collected, in_transit, stored, in_analysis, analyzed, presented, archived, disposed]
+ *                 enum: [collected, in_transit, received, in_analysis, in_storage, in_court, disposed, archived]
  *     responses:
  *       200:
  *         description: Evidence status updated

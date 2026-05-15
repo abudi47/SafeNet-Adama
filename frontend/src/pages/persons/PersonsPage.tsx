@@ -1,26 +1,22 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, type Dispatch, type SetStateAction } from "react"
 import { useTranslation } from "react-i18next"
-import { Link } from "react-router-dom"
 import { motion, AnimatePresence } from "framer-motion"
 import {
-
   Plus,
   Search,
   ChevronLeft,
   ChevronRight,
   FileX2,
   Phone,
-  MapPin,
-  FileText,
   Loader2,
   Edit,
   IdCard,
   MessageSquare,
   AlertTriangle,
-  ExternalLink,
   Upload,
+  Trash2,
 } from "lucide-react"
-import { personsAPI } from "@/lib/api"
+import { personsAPI, casesAPI } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthContext"
 import { formatDate, getInitials } from "@/lib/utils"
 import { useToast } from "@/components/ui/use-toast"
@@ -57,6 +53,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import type { Person, Case } from "@/types"
 
 const PAGE_SIZE = 15
@@ -84,6 +90,8 @@ const TYPE_STYLES: Record<string, string> = {
 
 const PERSON_TYPES = ["victim", "witness", "complainant", "relative"] as const
 
+type CasePickRow = { _id: string; caseNumber: string; crimeType: string; status: string }
+
 const emptyForm = {
   fullName: "",
   nationalId: "",
@@ -91,7 +99,199 @@ const emptyForm = {
   phone: "",
   address: "",
   statement: "",
-  caseIds: "",
+  linkedCaseIds: [] as string[],
+}
+
+/** `_id` present when editing; omitted for create-new flow */
+type PersonFormState = typeof emptyForm & { _id?: string }
+
+/** Must be declared outside `PersonsPage` — an inner component gets a new identity every render and remounts all inputs (focus loss after each key). */
+function PersonFormFields({
+  form,
+  setForm,
+  photo,
+  onPhotoChange,
+  cases,
+  casesLoading,
+  photoInputId = "person-photo-upload",
+}: {
+  form: PersonFormState
+  setForm: Dispatch<SetStateAction<PersonFormState>>
+  photo?: File | null
+  onPhotoChange?: (file: File | null) => void
+  cases: CasePickRow[]
+  casesLoading: boolean
+  photoInputId?: string
+}) {
+  const [caseToAdd, setCaseToAdd] = useState<string | undefined>(undefined)
+  const availableCases = cases.filter((c) => !form.linkedCaseIds.includes(c._id))
+
+  return (
+    <div className="grid gap-4 py-4">
+      <div className="grid gap-2">
+        <Label>Full Name *</Label>
+        <Input
+          placeholder="Enter full name"
+          value={form.fullName}
+          onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
+        />
+      </div>
+      {onPhotoChange && (
+        <div className="grid gap-2">
+          <Label>Photo</Label>
+          <div className="rounded-lg border-2 border-dashed border-border p-4 text-center hover:border-primary/50 transition-colors">
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              id={photoInputId}
+              onChange={(e) => onPhotoChange(e.target.files?.[0] || null)}
+            />
+            {photo ? (
+              <div className="flex items-center justify-center gap-3">
+                <img src={URL.createObjectURL(photo)} className="h-20 w-20 object-cover rounded-lg border" />
+                <Button type="button" variant="ghost" size="sm" onClick={() => onPhotoChange(null)}>
+                  Remove
+                </Button>
+              </div>
+            ) : (
+              <label htmlFor={photoInputId} className="cursor-pointer">
+                <Upload className="h-6 w-6 mx-auto text-muted-foreground mb-1" />
+                <p className="text-sm text-muted-foreground">Click to upload photo</p>
+                <p className="text-xs text-muted-foreground mt-1">JPEG, PNG, WebP · 5MB max</p>
+              </label>
+            )}
+          </div>
+        </div>
+      )}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <Label>National ID</Label>
+          <Input
+            placeholder="Optional"
+            value={form.nationalId}
+            onChange={(e) => setForm((f) => ({ ...f, nationalId: e.target.value }))}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label>Type *</Label>
+          <Select value={form.type} onValueChange={(v) => setForm((f) => ({ ...f, type: v }))}>
+            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent className="z-[100]">
+              {PERSON_TYPES.map((t) => (
+                <SelectItem key={t} value={t}>{label(t)}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <Label>Phone</Label>
+          <Input
+            placeholder="Phone number"
+            value={form.phone}
+            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label>Address</Label>
+          <Input
+            placeholder="Address"
+            value={form.address}
+            onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+          />
+        </div>
+      </div>
+      <div className="grid gap-2">
+        <Label>Statement</Label>
+        <Textarea
+          placeholder="Person's statement or notes..."
+          value={form.statement}
+          onChange={(e) => setForm((f) => ({ ...f, statement: e.target.value }))}
+          rows={3}
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label>Link to case(s)</Label>
+        <p className="text-xs text-muted-foreground">
+          Choose one or more cases this person is tied to (FIR). The list shows cases you are allowed to see.
+        </p>
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
+          <div className="grid min-w-0 flex-1 gap-1.5">
+            <Select
+              value={caseToAdd}
+              onValueChange={setCaseToAdd}
+              disabled={casesLoading || availableCases.length === 0}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue
+                  placeholder={
+                    casesLoading
+                      ? "Loading cases…"
+                      : availableCases.length === 0
+                        ? "No more cases to link"
+                        : "Select a case…"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent className="z-[100] max-h-64" position="popper">
+                {availableCases.map((c) => (
+                  <SelectItem key={c._id} value={c._id}>
+                    <span className="font-mono text-xs">{c.caseNumber}</span>
+                    <span className="mx-1.5 text-muted-foreground">·</span>
+                    <span className="capitalize">{c.crimeType.replace(/_/g, " ")}</span>
+                    <span className="ml-1 text-xs text-muted-foreground">({c.status})</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full shrink-0 sm:w-auto"
+            disabled={!caseToAdd || casesLoading}
+            onClick={() => {
+              if (!caseToAdd || form.linkedCaseIds.includes(caseToAdd)) return
+              setForm((f) => ({
+                ...f,
+                linkedCaseIds: [...f.linkedCaseIds, caseToAdd],
+              }))
+              setCaseToAdd(undefined)
+            }}
+          >
+            Add link
+          </Button>
+        </div>
+        {form.linkedCaseIds.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {form.linkedCaseIds.map((id) => {
+              const row = cases.find((c) => c._id === id)
+              return (
+                <Badge key={id} variant="secondary" className="gap-1 pr-1 font-normal">
+                  <span className="font-mono text-xs">{row?.caseNumber ?? id.slice(-8)}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${row?.caseNumber ?? "case"} link`}
+                    className="rounded-sm p-0.5 hover:bg-muted hover:text-destructive"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        linkedCaseIds: f.linkedCaseIds.filter((x) => x !== id),
+                      }))
+                    }
+                  >
+                    ×
+                  </button>
+                </Badge>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
 }
 
 export default function PersonsPage() {
@@ -116,9 +316,15 @@ export default function PersonsPage() {
   const [addForm, setAddForm] = useState({ ...emptyForm })
   const [saving, setSaving] = useState(false)
   const [personPhoto, setPersonPhoto] = useState<File | null>(null)
+  const [caseRows, setCaseRows] = useState<CasePickRow[]>([])
+  const [casesLoading, setCasesLoading] = useState(false)
 
   const [editOpen, setEditOpen] = useState(false)
-  const [editForm, setEditForm] = useState({ ...emptyForm, _id: "" })
+  const [editForm, setEditForm] = useState<PersonFormState>({ ...emptyForm, _id: "" })
+
+  const [deleteTarget, setDeleteTarget] = useState<Person | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const canDelete = ["admin", "commander"].includes(user?.role || "")
 
   const typeFilter = activeTab === "all" ? "" : activeTab
 
@@ -144,6 +350,35 @@ export default function PersonsPage() {
 
   useEffect(() => { fetchPersons() }, [fetchPersons])
   useEffect(() => { setPage(1) }, [search, activeTab])
+
+  useEffect(() => {
+    if (!addOpen && !editOpen) return
+    let cancelled = false
+    setCasesLoading(true)
+    casesAPI
+      .list({ limit: 150, sort: "-createdAt" })
+      .then((res) => {
+        if (cancelled) return
+        const rows = Array.isArray(res.data?.data) ? res.data.data : []
+        setCaseRows(
+          rows.map((c: Case) => ({
+            _id: c._id,
+            caseNumber: c.caseNumber,
+            crimeType: c.crimeType,
+            status: c.status,
+          })),
+        )
+      })
+      .catch(() => {
+        if (!cancelled) setCaseRows([])
+      })
+      .finally(() => {
+        if (!cancelled) setCasesLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [addOpen, editOpen])
 
   async function handleLookup() {
     if (!lookupId.trim()) return
@@ -179,9 +414,8 @@ export default function PersonsPage() {
         if (addForm.phone.trim()) formData.append('phone', addForm.phone.trim())
         if (addForm.address.trim()) formData.append('address', addForm.address.trim())
         if (addForm.statement.trim()) formData.append('statement', addForm.statement.trim())
-        if (addForm.caseIds.trim()) {
-          const ids = addForm.caseIds.split(",").map((s: string) => s.trim()).filter(Boolean)
-          ids.forEach(id => formData.append('caseIds', id))
+        if (addForm.linkedCaseIds.length > 0) {
+          formData.append("caseIds", addForm.linkedCaseIds.join(","))
         }
         formData.append('photo', personPhoto)
         await personsAPI.create(formData)
@@ -194,9 +428,7 @@ export default function PersonsPage() {
         if (addForm.phone.trim()) payload.phone = addForm.phone.trim()
         if (addForm.address.trim()) payload.address = addForm.address.trim()
         if (addForm.statement.trim()) payload.statement = addForm.statement.trim()
-        if (addForm.caseIds.trim()) {
-          payload.caseIds = addForm.caseIds.split(",").map((s: string) => s.trim()).filter(Boolean)
-        }
+        if (addForm.linkedCaseIds.length > 0) payload.caseIds = [...addForm.linkedCaseIds]
         await personsAPI.create(payload)
       }
       toast({ title: "Person added", variant: "success" })
@@ -223,9 +455,7 @@ export default function PersonsPage() {
       if (editForm.phone.trim()) payload.phone = editForm.phone.trim()
       if (editForm.address.trim()) payload.address = editForm.address.trim()
       if (editForm.statement.trim()) payload.statement = editForm.statement.trim()
-      if (editForm.caseIds.trim()) {
-        payload.caseIds = editForm.caseIds.split(",").map((s: string) => s.trim()).filter(Boolean)
-      }
+      payload.caseIds = [...editForm.linkedCaseIds]
       await personsAPI.update(editForm._id, payload)
       toast({ title: "Person updated", variant: "success" })
       setEditOpen(false)
@@ -237,8 +467,29 @@ export default function PersonsPage() {
     }
   }
 
+  async function handleDelete() {
+    if (!deleteTarget) return
+    setDeleting(true)
+    try {
+      await personsAPI.remove(deleteTarget._id)
+      toast({ title: "Person deleted", variant: "success" })
+      setDeleteTarget(null)
+      fetchPersons()
+    } catch (err: any) {
+      toast({
+        title: "Failed to delete",
+        description: err?.response?.data?.message || "An error occurred.",
+        variant: "destructive",
+      })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   function openEdit(p: Person) {
-    const caseIdStrings = (p.caseIds ?? []).map((c) => (typeof c === "string" ? c : (c as Case)._id)).join(", ")
+    const linkedCaseIds = (p.caseIds ?? []).map((c) =>
+      typeof c === "string" ? c : (c as Case)._id,
+    )
     setEditForm({
       _id: p._id,
       fullName: p.fullName,
@@ -247,113 +498,13 @@ export default function PersonsPage() {
       phone: p.phone ?? "",
       address: p.address ?? "",
       statement: p.statement ?? "",
-      caseIds: caseIdStrings,
+      linkedCaseIds,
     })
     setEditOpen(true)
   }
 
   function getCaseCount(p: Person) {
     return p.caseIds?.length ?? 0
-  }
-
-  function PersonFormFields({ form, setForm, photo, onPhotoChange }: { form: typeof emptyForm; setForm: (fn: (prev: any) => any) => void; photo?: File | null; onPhotoChange?: (file: File | null) => void }) {
-    return (
-      <div className="grid gap-4 py-4">
-        <div className="grid gap-2">
-          <Label>Full Name *</Label>
-          <Input
-            placeholder="Enter full name"
-            value={form.fullName}
-            onChange={(e) => setForm((f: any) => ({ ...f, fullName: e.target.value }))}
-          />
-        </div>
-        {onPhotoChange && (
-          <div className="grid gap-2">
-            <Label>Photo</Label>
-            <div className="rounded-lg border-2 border-dashed border-border p-4 text-center hover:border-primary/50 transition-colors">
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                id="person-photo-upload"
-                onChange={(e) => onPhotoChange(e.target.files?.[0] || null)}
-              />
-              {photo ? (
-                <div className="flex items-center justify-center gap-3">
-                  <img src={URL.createObjectURL(photo)} className="h-20 w-20 object-cover rounded-lg border" />
-                  <Button type="button" variant="ghost" size="sm" onClick={() => onPhotoChange(null)}>
-                    Remove
-                  </Button>
-                </div>
-              ) : (
-                <label htmlFor="person-photo-upload" className="cursor-pointer">
-                  <Upload className="h-6 w-6 mx-auto text-muted-foreground mb-1" />
-                  <p className="text-sm text-muted-foreground">Click to upload photo</p>
-                  <p className="text-xs text-muted-foreground mt-1">JPEG, PNG, WebP · 5MB max</p>
-                </label>
-              )}
-            </div>
-          </div>
-        )}
-        <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label>National ID</Label>
-            <Input
-              placeholder="Optional"
-              value={form.nationalId}
-              onChange={(e) => setForm((f: any) => ({ ...f, nationalId: e.target.value }))}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label>Type *</Label>
-            <Select value={form.type} onValueChange={(v) => setForm((f: any) => ({ ...f, type: v }))}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {PERSON_TYPES.map((t) => (
-                  <SelectItem key={t} value={t}>{label(t)}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="grid gap-2">
-            <Label>Phone</Label>
-            <Input
-              placeholder="Phone number"
-              value={form.phone}
-              onChange={(e) => setForm((f: any) => ({ ...f, phone: e.target.value }))}
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label>Address</Label>
-            <Input
-              placeholder="Address"
-              value={form.address}
-              onChange={(e) => setForm((f: any) => ({ ...f, address: e.target.value }))}
-            />
-          </div>
-        </div>
-        <div className="grid gap-2">
-          <Label>Statement</Label>
-          <Textarea
-            placeholder="Person's statement or notes..."
-            value={form.statement}
-            onChange={(e) => setForm((f: any) => ({ ...f, statement: e.target.value }))}
-            rows={3}
-          />
-        </div>
-        <div className="grid gap-2">
-          <Label>Linked Case IDs</Label>
-          <Input
-            placeholder="Comma-separated case IDs"
-            value={form.caseIds}
-            onChange={(e) => setForm((f: any) => ({ ...f, caseIds: e.target.value }))}
-          />
-          <p className="text-xs text-muted-foreground">Separate multiple case IDs with commas.</p>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -379,12 +530,26 @@ export default function PersonsPage() {
               {t("persons.addPerson")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-lg">
+          <DialogContent
+            className="sm:max-w-lg"
+            onPointerDownOutside={(e) => {
+              const t = e.target as HTMLElement | null
+              if (t?.closest?.("[role=\"listbox\"]")) e.preventDefault()
+            }}
+          >
             <DialogHeader>
               <DialogTitle>Add Person</DialogTitle>
               <DialogDescription>Register a new person in the system.</DialogDescription>
             </DialogHeader>
-            <PersonFormFields form={addForm} setForm={setAddForm} photo={personPhoto} onPhotoChange={setPersonPhoto} />
+            <PersonFormFields
+              form={addForm}
+              setForm={setAddForm}
+              photo={personPhoto}
+              onPhotoChange={setPersonPhoto}
+              cases={caseRows}
+              casesLoading={casesLoading}
+              photoInputId="person-photo-add"
+            />
             <DialogFooter>
               <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
               <Button onClick={handleAdd} disabled={saving}>
@@ -568,9 +733,22 @@ export default function PersonsPage() {
                               )}
                             </TableCell>
                             <TableCell className="text-right">
-                              <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
-                                <Edit className="h-3.5 w-3.5" />
-                              </Button>
+                              <div className="flex items-center justify-end gap-1">
+                                <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
+                                  <Edit className="h-3.5 w-3.5" />
+                                </Button>
+                                {canDelete && (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                                    onClick={() => setDeleteTarget(p)}
+                                    title="Delete person"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </Button>
+                                )}
+                              </div>
                             </TableCell>
                           </motion.tr>
                         ))}
@@ -609,14 +787,53 @@ export default function PersonsPage() {
         </div>
       )}
 
+      {/* Delete confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this person record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget ? (
+                <>
+                  This will hide <strong>{deleteTarget.fullName}</strong> from listings and lookups.
+                  The record is retained for audit history and can be restored by an administrator.
+                </>
+              ) : null}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleDelete() }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Edit Person Dialog */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent
+          className="sm:max-w-lg"
+          onPointerDownOutside={(e) => {
+            const t = e.target as HTMLElement | null
+            if (t?.closest?.("[role=\"listbox\"]")) e.preventDefault()
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Edit Person</DialogTitle>
             <DialogDescription>Update this person's information.</DialogDescription>
           </DialogHeader>
-          <PersonFormFields form={editForm} setForm={setEditForm} />
+          <PersonFormFields
+            form={editForm}
+            setForm={setEditForm}
+            cases={caseRows}
+            casesLoading={casesLoading}
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
             <Button onClick={handleEdit} disabled={saving}>

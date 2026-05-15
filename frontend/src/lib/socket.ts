@@ -20,16 +20,10 @@ export function connectSocket(token: string) {
 
   socket.on('connect', () => {
     suppressErrors = false;
-    console.log('[Socket] Connected:', socket?.id);
   });
 
-  socket.on('disconnect', (reason) => {
-    console.log('[Socket] Disconnected:', reason);
-  });
-
-  socket.on('connect_error', (err) => {
+  socket.on('connect_error', () => {
     if (!suppressErrors) {
-      console.warn('[Socket] Connection error:', err.message, '— retrying silently');
       suppressErrors = true;
     }
   });

@@ -1,10 +1,10 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { useTranslation } from "react-i18next"
 import {
   Shield, ArrowLeft, Loader2, CheckCircle2, Copy, AlertTriangle,
-  Sun, Moon, Upload,
+  Sun, Moon, Upload, MapPin, Navigation,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/contexts/ThemeContext"
@@ -27,6 +27,14 @@ const CRIME_TYPES = [
   "domestic_violence", "vandalism", "other",
 ]
 
+interface PublicStation {
+  _id: string
+  stationCode: string
+  name: string
+  district: string
+  coordinates?: { type?: string; coordinates?: [number, number] }
+}
+
 export default function ReportCrimePage() {
   const [isLoading, setIsLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -36,10 +44,17 @@ export default function ReportCrimePage() {
   const { resolvedTheme, setTheme } = useTheme()
   const { t } = useTranslation()
 
+  const [stations, setStations] = useState<PublicStation[]>([])
+  const [stationsLoading, setStationsLoading] = useState(true)
+  const [locating, setLocating] = useState(false)
+  const [suggestedStationId, setSuggestedStationId] = useState<string>("")
+  const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null)
+
   const [form, setForm] = useState({
     crimeType: "",
     description: "",
     location: "",
+    stationId: "",
     reporterName: "",
     reporterPhone: "",
     reporterEmail: "",
@@ -48,10 +63,80 @@ export default function ReportCrimePage() {
 
   const update = (field: string, value: string | boolean) =>
     setForm((prev) => ({ ...prev, [field]: value }))
-  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
-  const scrollTo = (id: string) => {
 
+  useEffect(() => {
+    let cancelled = false
+    publicAPI
+      .listStations()
+      .then((res) => {
+        if (cancelled) return
+        const list: PublicStation[] = res.data?.data || []
+        setStations(list)
+      })
+      .catch(() => {
+        toast({
+          title: "Could not load stations",
+          description: "Please refresh and try again.",
+          variant: "destructive",
+        })
+      })
+      .finally(() => {
+        if (!cancelled) setStationsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [toast])
+
+  const useMyLocation = () => {
+    if (!("geolocation" in navigator)) {
+      toast({
+        title: "Location not supported",
+        description: "Your browser doesn't support geolocation. Please pick a station manually.",
+        variant: "destructive",
+      })
+      return
+    }
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const lng = pos.coords.longitude
+        const lat = pos.coords.latitude
+        setCoords({ lng, lat })
+        try {
+          const res = await publicAPI.getNearestStation(lng, lat)
+          const nearest: PublicStation | undefined = res.data?.data
+          if (nearest?._id) {
+            setSuggestedStationId(nearest._id)
+            setForm((prev) => ({ ...prev, stationId: nearest._id }))
+            toast({
+              title: "Nearest station found",
+              description: `Suggested: ${nearest.name}. You can change it below if needed.`,
+              variant: "success",
+            })
+          }
+        } catch {
+          toast({
+            title: "Could not auto-suggest",
+            description: "Please pick a station manually.",
+            variant: "destructive",
+          })
+        } finally {
+          setLocating(false)
+        }
+      },
+      () => {
+        setLocating(false)
+        toast({
+          title: "Location denied",
+          description: "Allow location access or pick a station manually.",
+          variant: "destructive",
+        })
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    )
   }
+  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.crimeType || !form.description) {
@@ -60,6 +145,14 @@ export default function ReportCrimePage() {
     }
     if (form.description.trim().length < 20) {
       toast({ title: "Description too short", description: "Please provide at least 20 characters describing what happened.", variant: "destructive" })
+      return
+    }
+    if (!form.stationId) {
+      toast({
+        title: "Station required",
+        description: "Pick a station so your report reaches the right officers, or use your location to auto-detect.",
+        variant: "destructive",
+      })
       return
     }
     if (!form.isAnonymous && (!form.reporterName.trim() || !form.reporterPhone.trim())) {
@@ -73,7 +166,12 @@ export default function ReportCrimePage() {
         const formData = new FormData()
         formData.append('crimeType', form.crimeType)
         formData.append('description', form.description)
+        formData.append('stationId', form.stationId)
         if (form.location) formData.append('location[address]', form.location)
+        if (coords) {
+          formData.append('coordinates[lng]', String(coords.lng))
+          formData.append('coordinates[lat]', String(coords.lat))
+        }
         if (!form.isAnonymous) {
           if (form.reporterName) formData.append('reporterInfo[name]', form.reporterName)
           if (form.reporterPhone) formData.append('reporterInfo[phone]', form.reporterPhone)
@@ -85,8 +183,10 @@ export default function ReportCrimePage() {
         const payload: any = {
           crimeType: form.crimeType,
           description: form.description,
+          stationId: form.stationId,
           location: form.location ? { address: form.location } : undefined,
         }
+        if (coords) payload.coordinates = coords
         if (!form.isAnonymous) {
           payload.reporterInfo = {
             name: form.reporterName || undefined,
@@ -121,9 +221,9 @@ export default function ReportCrimePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <Navbar scrollTo={scrollTo} toggleTheme={toggleTheme} t={t} />
+      <Navbar toggleTheme={toggleTheme} t={t} />
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 pt-24">
         {!submitted ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <div className="mb-8">
@@ -220,6 +320,51 @@ export default function ReportCrimePage() {
                   onChange={(e) => update("location", e.target.value)}
                   className="h-11"
                 />
+              </div>
+
+              {/* Station picker */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <Label className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5" />
+                    Police Station *
+                  </Label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 gap-1.5 text-xs"
+                    onClick={useMyLocation}
+                    disabled={locating || stationsLoading}
+                  >
+                    {locating ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Navigation className="h-3.5 w-3.5" />
+                    )}
+                    Use my location
+                  </Button>
+                </div>
+                <Select
+                  value={form.stationId}
+                  onValueChange={(v) => update("stationId", v)}
+                  disabled={stationsLoading}
+                >
+                  <SelectTrigger className="h-11">
+                    <SelectValue placeholder={stationsLoading ? "Loading stations..." : "Select the station for this report"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {stations.map((s) => (
+                      <SelectItem key={s._id} value={s._id}>
+                        {s.name}
+                        {s._id === suggestedStationId ? " (nearest)" : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Your report goes only to the officers of the station you choose. Admins always see every report.
+                </p>
               </div>
 
               {/* Anonymous toggle */}

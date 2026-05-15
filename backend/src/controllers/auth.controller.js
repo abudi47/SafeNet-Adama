@@ -7,6 +7,8 @@ const {
   blacklistToken,
 } = require('../middleware/auth');
 const { logAudit } = require('../middleware/auditLogger');
+const { sendPasswordReset } = require('../services/email.service');
+const { registerFCMToken, removeFCMToken } = require('../services/notification.service');
 
 exports.login = async (req, res, next) => {
   try {
@@ -14,7 +16,7 @@ exports.login = async (req, res, next) => {
 
     const user = await User.findOne({ badgeNumber: badgeNumber.toUpperCase() })
       .select('+passwordHash')
-      .populate('stationId', 'name stationCode');
+      .populate('stationId', 'name stationCode district');
 
     if (!user || !(await user.comparePassword(password))) {
       await logAudit({
@@ -56,7 +58,7 @@ exports.login = async (req, res, next) => {
           fullName: user.fullName,
           email: user.email,
           role: user.role,
-          station: user.stationId,
+          stationId: user.stationId,
           rank: user.rank,
           phone: user.phone,
         },
@@ -70,6 +72,25 @@ exports.login = async (req, res, next) => {
 exports.register = async (req, res, next) => {
   try {
     const { badgeNumber, fullName, email, password, role, stationId, phone, rank } = req.body;
+
+    // Commanders may only create users within their own station and may not create admins.
+    if (req.user.role === 'commander') {
+      const userStationId = req.user.stationId
+        ? (req.user.stationId._id || req.user.stationId).toString()
+        : null;
+      if (!userStationId || stationId?.toString() !== userStationId) {
+        return res.status(403).json({
+          success: false,
+          message: 'Commanders can only register users within their own station.',
+        });
+      }
+      if (role === 'admin') {
+        return res.status(403).json({
+          success: false,
+          message: 'Commanders cannot create admin accounts.',
+        });
+      }
+    }
 
     const user = await User.create({
       badgeNumber: badgeNumber.toUpperCase(),
@@ -160,12 +181,20 @@ exports.forgotPassword = async (req, res, next) => {
       req,
     });
 
-    // In production, send email with resetToken. For dev, return the token in the response.
-    const resetUrl = `${req.protocol}://${req.get('host')}/api/auth/reset-password/${resetToken}`;
+    // Frontend reset page — APP_PUBLIC_URL points at the SPA, not the API.
+    const appBase = process.env.APP_PUBLIC_URL || process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
+    const resetUrl = `${appBase.replace(/\/+$/, '')}/reset-password/${resetToken}`;
+
+    // Best-effort email delivery. Failure must not change the user-facing response
+    // because we don't want to reveal whether the email is registered.
+    sendPasswordReset(user.email, resetUrl, user.fullName).catch((err) => {
+      console.error('[Auth] sendPasswordReset error:', err.message);
+    });
 
     res.json({
       success: true,
       message: 'If that email is registered, a reset link has been sent.',
+      // Dev-only convenience: surface the token so devs can test without SMTP.
       ...(process.env.NODE_ENV !== 'production' && { resetToken, resetUrl }),
     });
   } catch (err) {
@@ -263,6 +292,56 @@ exports.logout = async (req, res, next) => {
     });
 
     res.json({ success: true, message: 'Logged out successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.registerFCMToken = async (req, res, next) => {
+  try {
+    const { fcmToken } = req.body;
+
+    if (!fcmToken) {
+      return res.status(400).json({ success: false, message: 'FCM token is required' });
+    }
+
+    const success = await registerFCMToken(req.user._id, fcmToken);
+
+    if (success) {
+      await logAudit({
+        userId: req.user._id,
+        action: 'FCM_TOKEN_REGISTERED',
+        entityType: 'user',
+        entityId: req.user._id,
+        req,
+      });
+
+      res.json({ success: true, message: 'FCM token registered successfully' });
+    } else {
+      res.status(500).json({ success: false, message: 'Failed to register FCM token' });
+    }
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.unregisterFCMToken = async (req, res, next) => {
+  try {
+    const success = await removeFCMToken(req.user._id);
+
+    if (success) {
+      await logAudit({
+        userId: req.user._id,
+        action: 'FCM_TOKEN_REMOVED',
+        entityType: 'user',
+        entityId: req.user._id,
+        req,
+      });
+
+      res.json({ success: true, message: 'FCM token removed successfully' });
+    } else {
+      res.status(500).json({ success: false, message: 'Failed to remove FCM token' });
+    }
   } catch (err) {
     next(err);
   }

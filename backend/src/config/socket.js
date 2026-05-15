@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { getCorsAllowedOrigins } = require('./corsOrigins');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'safenet-dev-secret';
 
@@ -9,7 +10,7 @@ let io = null;
 function initSocket(httpServer) {
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.CORS_ORIGIN || '*',
+      origin: getCorsAllowedOrigins(),
       methods: ['GET', 'POST'],
       credentials: true,
     },
@@ -164,7 +165,9 @@ function emitPatrolEvent(patrol, event) {
 }
 
 /**
- * Notify CSOs and admins about a new public crime report.
+ * Notify the case's station (CSO/officers/investigators/commander) and global admins
+ * about a new public crime report. Routing is strictly per-station — admins always
+ * see everything; other stations never see this case.
  */
 function emitPublicReport(caseDoc) {
   const payload = {
@@ -172,10 +175,17 @@ function emitPublicReport(caseDoc) {
     caseNumber: caseDoc.caseNumber,
     crimeType: caseDoc.crimeType,
     status: caseDoc.status,
+    stationId: caseDoc.stationId,
     createdAt: caseDoc.createdAt,
   };
 
-  getIO().to('role:cso').to('role:admin').emit('public:new_report', payload);
+  const io = getIO();
+
+  if (caseDoc.stationId) {
+    io.to(`station:${caseDoc.stationId.toString()}`).emit('public:new_report', payload);
+  }
+
+  io.to('role:admin').emit('public:new_report', payload);
 }
 
 module.exports = {

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
-import { Shield, ArrowLeft, Loader2, Mail } from "lucide-react"
+import { ArrowLeft, Loader2, Mail } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -79,10 +79,8 @@ export default function ForgotPasswordPage() {
             <div className="w-16 h-16 rounded-full bg-success/15 flex items-center justify-center mx-auto mb-4">
               <Mail className="w-8 h-8 text-success" />
             </div>
-            <h2 className="text-2xl font-bold tracking-tight mb-2">Check your email</h2>
-            <p className="text-muted-foreground">
-              If an account exists with that email, you'll receive a password reset link shortly.
-            </p>
+            <h2 className="text-2xl font-bold tracking-tight mb-2">{t("auth.forgotCheckEmailTitle")}</h2>
+            <p className="text-muted-foreground">{t("auth.forgotCheckEmailSubtitle")}</p>
           </div>
         )}
 

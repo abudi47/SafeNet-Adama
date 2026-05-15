@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, Fragment } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef, Fragment } from "react"
 import { useTranslation } from "react-i18next"
 import { motion } from "framer-motion"
 import {
@@ -11,12 +11,13 @@ import {
   Route,
   Loader2,
   Users,
+  Crosshair,
 } from "lucide-react"
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useAuth } from "@/contexts/AuthContext"
-import { patrolsAPI } from "@/lib/api"
+import { patrolsAPI, stationsAPI } from "@/lib/api"
 import { useToast } from "@/components/ui/use-toast"
 import { cn, formatDateTime } from "@/lib/utils"
 import type { PatrolLog, User, Station } from "@/types"
@@ -29,6 +30,13 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import {
   Dialog,
   DialogContent,
@@ -79,6 +87,26 @@ function getDuration(start: string, end?: string): string {
 }
 
 const ADAMA_CENTER: [number, number] = [8.54, 39.27]
+
+const GEO_OPTS: PositionOptions = {
+  enableHighAccuracy: true,
+  maximumAge: 0,
+  timeout: 25_000,
+}
+
+function readCoordsFromNavigator(): Promise<{ lat: number; lng: number }> {
+  return new Promise((resolve, reject) => {
+    if (!("geolocation" in navigator)) {
+      reject(new Error("UNSUPPORTED"))
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(err),
+      GEO_OPTS,
+    )
+  })
+}
 
 const patrolIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -174,19 +202,62 @@ export default function PatrolsPage() {
 
   const [startOpen, setStartOpen] = useState(false)
   const [startForm, setStartForm] = useState({ vehicleId: "", lat: "", lng: "" })
+  const [pickedLocation, setPickedLocation] = useState<{ lat: number; lng: number } | null>(null)
+  const [manualCoords, setManualCoords] = useState(false)
+  const [fetchingFix, setFetchingFix] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [endingId, setEndingId] = useState<string | null>(null)
 
   const isOfficer = user?.role === "officer"
+  const isAdminOnly = user?.role === "admin"
+  const [stations, setStations] = useState<Station[]>([])
+  const [stationFilter, setStationFilter] = useState<string>("")
+
+  useEffect(() => {
+    if (!isAdminOnly) return
+    let cancelled = false
+    stationsAPI
+      .list()
+      .then((res) => {
+        if (!cancelled) setStations(res.data?.data ?? [])
+      })
+      .catch(() => {
+        if (!cancelled) setStations([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAdminOnly])
+
+  const watchIdRef = useRef<number | null>(null)
+  const lastSentRef = useRef<number>(0)
+  const trackedPatrolIdRef = useRef<string | null>(null)
+  const [tracking, setTracking] = useState<{ patrolId: string | null; error: string | null }>({
+    patrolId: null,
+    error: null,
+  })
 
   const fetchPatrols = useCallback(async () => {
     setLoading(true)
     try {
+      const listParams: Record<string, any> = { limit: 50, sort: "-startTime" }
+      if (isAdminOnly && stationFilter && stationFilter !== "all") {
+        listParams.station = stationFilter
+      }
       const [activeRes, allRes] = await Promise.all([
         patrolsAPI.getActive(),
-        patrolsAPI.list({ limit: 50, sort: "-startTime" }),
+        patrolsAPI.list(listParams),
       ])
-      setActivePatrols(activeRes.data.data ?? activeRes.data)
+      const activeData = activeRes.data.data ?? activeRes.data
+      const filteredActive = isAdminOnly && stationFilter && stationFilter !== "all"
+        ? (Array.isArray(activeData) ? activeData : []).filter((p: PatrolLog) => {
+            const sid = typeof p.stationId === "object" && p.stationId !== null
+              ? (p.stationId as Station)._id
+              : p.stationId
+            return sid === stationFilter
+          })
+        : activeData
+      setActivePatrols(filteredActive)
       const allData = allRes.data.data ?? allRes.data
       setAllPatrols(Array.isArray(allData) ? allData : [])
     } catch {
@@ -194,25 +265,148 @@ export default function PatrolsPage() {
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [toast, isAdminOnly, stationFilter])
 
   useEffect(() => {
     fetchPatrols()
   }, [fetchPatrols])
 
+  const stopTracking = useCallback(() => {
+    if (watchIdRef.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current)
+    }
+    watchIdRef.current = null
+    trackedPatrolIdRef.current = null
+    lastSentRef.current = 0
+    setTracking({ patrolId: null, error: null })
+  }, [])
+
+  useEffect(() => {
+    if (!isOfficer) return
+    const myActive = activePatrols.find((p) => {
+      const oid = typeof p.officerId === "object" ? (p.officerId as User)._id : p.officerId
+      return oid === user?._id
+    })
+
+    if (!myActive) {
+      if (watchIdRef.current !== null) stopTracking()
+      return
+    }
+
+    if (trackedPatrolIdRef.current === myActive._id) return
+
+    if (!("geolocation" in navigator)) {
+      setTracking({ patrolId: null, error: "Geolocation not supported by this browser" })
+      return
+    }
+
+    trackedPatrolIdRef.current = myActive._id
+    setTracking({ patrolId: myActive._id, error: null })
+
+    const MIN_INTERVAL_MS = 15000
+
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        const now = Date.now()
+        if (now - lastSentRef.current < MIN_INTERVAL_MS) return
+        lastSentRef.current = now
+        const patrolId = trackedPatrolIdRef.current
+        if (!patrolId) return
+        patrolsAPI
+          .updateLocation(patrolId, pos.coords.latitude, pos.coords.longitude)
+          .catch(() => { /* network blip — keep watching */ })
+      },
+      (err) => {
+        setTracking({ patrolId: myActive._id, error: err.message })
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+    )
+    watchIdRef.current = id
+
+    return () => {
+      stopTracking()
+    }
+  }, [activePatrols, isOfficer, user?._id, stopTracking])
+
+  useEffect(() => {
+    return () => {
+      if (watchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current)
+      }
+    }
+  }, [])
+
+  const resetStartDialog = useCallback(() => {
+    setStartForm({ vehicleId: "", lat: "", lng: "" })
+    setPickedLocation(null)
+    setManualCoords(false)
+    setFetchingFix(false)
+  }, [])
+
+  const requestDeviceFix = async () => {
+    setFetchingFix(true)
+    try {
+      const loc = await readCoordsFromNavigator()
+      setPickedLocation(loc)
+      toast({ title: t("patrols.locationAcquired"), variant: "success" })
+    } catch (_err: unknown) {
+      setPickedLocation(null)
+      toast({
+        title: t("patrols.locationFailed"),
+        description: t("patrols.locationPermissionHelp"),
+        variant: "destructive",
+      })
+    } finally {
+      setFetchingFix(false)
+    }
+  }
+
   const handleStart = async () => {
     setSubmitting(true)
     try {
-      const payload: Record<string, any> = {}
-      if (startForm.vehicleId) payload.vehicleId = startForm.vehicleId
-      if (startForm.lat && startForm.lng) {
-        payload.lat = parseFloat(startForm.lat)
-        payload.lng = parseFloat(startForm.lng)
+      let location: { lat: number; lng: number } | undefined
+      const manualFilled =
+        manualCoords &&
+        startForm.lat.trim().length > 0 &&
+        startForm.lng.trim().length > 0
+      if (manualFilled) {
+        const lat = parseFloat(startForm.lat)
+        const lng = parseFloat(startForm.lng)
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+          toast({
+            title: "Invalid coordinates",
+            description: "Latitude and longitude must be valid numbers.",
+            variant: "destructive",
+          })
+          setSubmitting(false)
+          return
+        }
+        location = { lat, lng }
+      } else if (pickedLocation) {
+        location = pickedLocation
+      } else {
+        try {
+          location = await readCoordsFromNavigator()
+          setPickedLocation(location)
+          toast({ title: t("patrols.locationAcquired"), variant: "success" })
+        } catch {
+          toast({
+            title: t("patrols.locationFailed"),
+            description: t("patrols.locationPermissionHelp"),
+            variant: "destructive",
+          })
+          setSubmitting(false)
+          return
+        }
       }
+
+      const payload: Record<string, any> = {}
+      if (startForm.vehicleId.trim()) payload.vehicleId = startForm.vehicleId.trim()
+      if (location) payload.location = location
       await patrolsAPI.start(payload)
       toast({ title: "Patrol started", variant: "success" })
       setStartOpen(false)
-      setStartForm({ vehicleId: "", lat: "", lng: "" })
+      resetStartDialog()
       fetchPatrols()
     } catch (err: any) {
       toast({
@@ -324,11 +518,22 @@ export default function PatrolsPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{t("patrols.title")}</h1>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground mt-1">
             <span className="inline-flex items-center gap-1">
               <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
               {activePatrols.length} Active Patrol{activePatrols.length !== 1 ? "s" : ""}
             </span>
+            {tracking.patrolId && !tracking.error && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-600">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                Live GPS sharing
+              </span>
+            )}
+            {tracking.error && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-600">
+                GPS: {tracking.error}
+              </span>
+            )}
           </div>
         </div>
         {isOfficer && (
@@ -344,18 +549,35 @@ export default function PatrolsPage() {
         {/* Left: Patrol List */}
         <div className="lg:col-span-3">
           <Tabs value={tab} onValueChange={setTab}>
-            <TabsList>
-              <TabsTrigger value="active" className="gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-success" />
-                Active
-                {activePatrols.length > 0 && (
-                  <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5 text-[10px]">
-                    {activePatrols.length}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="all">All Patrols</TabsTrigger>
-            </TabsList>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <TabsList>
+                <TabsTrigger value="active" className="gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-success" />
+                  Active
+                  {activePatrols.length > 0 && (
+                    <Badge variant="secondary" className="ml-1 h-5 min-w-5 px-1.5 text-[10px]">
+                      {activePatrols.length}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="all">All Patrols</TabsTrigger>
+              </TabsList>
+              {isAdminOnly && (
+                <Select value={stationFilter} onValueChange={setStationFilter}>
+                  <SelectTrigger className="w-full sm:w-48">
+                    <SelectValue placeholder="All Stations" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Stations</SelectItem>
+                    {stations.map((s) => (
+                      <SelectItem key={s._id} value={s._id}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
 
             <TabsContent value={tab} className="mt-4">
               {loading ? (
@@ -431,16 +653,20 @@ export default function PatrolsPage() {
       </div>
 
       {/* Start Patrol Dialog */}
-      <Dialog open={startOpen} onOpenChange={setStartOpen}>
+      <Dialog
+        open={startOpen}
+        onOpenChange={(open) => {
+          setStartOpen(open)
+          if (!open) resetStartDialog()
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Play className="h-5 w-5 text-primary" />
               Start New Patrol
             </DialogTitle>
-            <DialogDescription>
-              Begin a patrol shift. Your location will be tracked periodically.
-            </DialogDescription>
+            <DialogDescription>{t("patrols.startDialogDescription")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2">
             <div className="space-y-2">
@@ -452,36 +678,92 @@ export default function PatrolsPage() {
                 onChange={(e) => setStartForm((f) => ({ ...f, vehicleId: e.target.value }))}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            {!manualCoords && (
               <div className="space-y-2">
-                <Label htmlFor="patrol-lat">Starting Latitude</Label>
-                <Input
-                  id="patrol-lat"
-                  type="number"
-                  step="any"
-                  placeholder="Optional"
-                  value={startForm.lat}
-                  onChange={(e) => setStartForm((f) => ({ ...f, lat: e.target.value }))}
-                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={requestDeviceFix}
+                  disabled={fetchingFix || submitting}
+                >
+                  {fetchingFix ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Crosshair className="h-4 w-4" />
+                  )}
+                  {t("patrols.useMyLocation")}
+                </Button>
+                {pickedLocation && (
+                  <p className="text-xs text-muted-foreground rounded-md border border-border bg-muted/40 px-2 py-1.5">
+                    {pickedLocation.lat.toFixed(6)}, {pickedLocation.lng.toFixed(6)}{" "}
+                    <span className="text-success">✓</span>
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-auto px-2 py-1 text-xs text-muted-foreground"
+                  onClick={() => {
+                    setManualCoords(true)
+                    setPickedLocation(null)
+                  }}
+                >
+                  {t("patrols.manualCoordsToggle")}
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="patrol-lng">Starting Longitude</Label>
-                <Input
-                  id="patrol-lng"
-                  type="number"
-                  step="any"
-                  placeholder="Optional"
-                  value={startForm.lng}
-                  onChange={(e) => setStartForm((f) => ({ ...f, lng: e.target.value }))}
-                />
+            )}
+            {manualCoords && (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="col-span-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-auto px-0 text-xs"
+                    onClick={() => setManualCoords(false)}
+                  >
+                    ← {t("patrols.useMyLocation")}
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="patrol-lat">{t("patrols.manualLat")}</Label>
+                  <Input
+                    id="patrol-lat"
+                    type="number"
+                    step="any"
+                    placeholder="Lat"
+                    value={startForm.lat}
+                    onChange={(e) => setStartForm((f) => ({ ...f, lat: e.target.value }))}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="patrol-lng">{t("patrols.manualLng")}</Label>
+                  <Input
+                    id="patrol-lng"
+                    type="number"
+                    step="any"
+                    placeholder="Lng"
+                    value={startForm.lng}
+                    onChange={(e) => setStartForm((f) => ({ ...f, lng: e.target.value }))}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setStartOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleStart} disabled={submitting}>
+            <Button
+              onClick={handleStart}
+              disabled={
+                submitting ||
+                fetchingFix ||
+                (manualCoords &&
+                  !(startForm.lat.trim() && startForm.lng.trim()))
+              }
+            >
               {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Start Patrol
             </Button>

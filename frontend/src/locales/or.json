@@ -67,7 +67,14 @@
     "auditLogs": "Galmee Odiitii",
     "profile": "Eenyummaa",
     "settings": "Qindaa'ina",
-    "logout": "Ba'i"
+    "logout": "Ba'i",
+    "sections": {
+      "overview": "Waliigaltee",
+      "operations": "Hojiiwwan",
+      "records": "Galmee",
+      "analytics": "Xiinxala",
+      "administration": "Bulchiinsa"
+    }
   },
   "auth": {
     "officerLogin": "Seensa Qondaala",
@@ -80,11 +87,41 @@
     "signingIn": "Seenaa jira...",
     "signIn": "Seeni",
     "testAccounts": "Herrega Yaalii",
+    "districtTestSection": "CSO sirrii (yaalii)",
+    "districtTestNotes": "Yaadannoo",
+    "selectDistrict": "Sirrii filadhu",
+    "districtTestHint": "Lakkoofsa baajii fi jecha icciitii buufata sanaaf guutee. Seensee booda tarreefi gabateen odeeffannoo sirrii sana qofa agarsiisa.",
+    "districtPasswordNote": "Herregoota yaalii sirrii hundaaf jecha icciitii: DistrictTest@2026",
+    "otherTestAccounts": "Hojiiwwan agarsiisaa biroo",
+    "fillAndSignIn": "Galchi herreega",
     "forgotTitle": "Jecha Icciitii Dagattan",
     "forgotSubtitle": "Geessituu haaromsaaf imeelii keessan galchaa",
+    "forgotCheckEmailTitle": "Imeelii keessan ilaalaa",
+    "forgotCheckEmailSubtitle": "Imeeliin kun yoo galmaa'ee jiraate, geessituu jecha icciitii haaromsuu yeroo gabaabaa keessatti ni argattu. Geessituun kun daqiiqaa 30 booda hin hojjetu.",
     "email": "Teessoo Imeelii",
     "sendResetLink": "Geessituu Ergi",
-    "backToLogin": "Gara seensaatti deebi'i"
+    "backToLogin": "Gara seensaatti deebi'i",
+    "loginHero": {
+      "title1": "Poolisii Magaalaa",
+      "title2": "Sirna Odeeffannoo",
+      "title3": "Walitti Hidhataa",
+      "subtitle": "Poolisii Magaalaa Adaamaa bulchiinsa yakka beekumsaa, hojii waliin qindeessuu yeroo qabxiin, fi murtii odeeffannoo irratti hundaa'een dandeesisuu."
+    },
+    "resetTitle": "Jecha Icciitii Haaromsi",
+    "resetSubtitle": "Herrega SafeNet keessan irratti jecha icciitii haaraa filadhaa.",
+    "newPassword": "Jecha Icciitii Haaraa",
+    "newPasswordPlaceholder": "Jecha icciitii haaraa galchaa",
+    "confirmPassword": "Jecha Icciitii Mirkaneessaa",
+    "confirmPasswordPlaceholder": "Jecha icciitii haaraa irra deebi'aa galchaa",
+    "resetSubmit": "Jecha Icciitii Haaromsi",
+    "resetSuccess": "Jecha icciitii ni haaromsame",
+    "resetSuccessTitle": "Jecha icciitii milkaa'inaan haaromsame",
+    "resetSuccessSubtitle": "Amma jecha icciitii haaraa keessanin seenuu dandeessu.",
+    "resetAllFieldsRequired": "Bakkawwan jecha icciitii hundi barbaachisoo dha",
+    "resetPasswordsDoNotMatch": "Jechi icciitii haaraan walqixa miti",
+    "resetPasswordTooShort": "Jechi icciitii xiqqaatti arfiilee 8 ta'uu qaba",
+    "resetInvalidToken": "Tookenii sirrii hin taane ykn hin jirre",
+    "resetFailed": "Jecha icciitii haaromsuun hin milkoofne. Geessituun yeroo isaa darbeera ta'a."
   },
   "landing": {
     "badge": "Waajjira Poolisii Magaalaa Adaamaa",
@@ -96,6 +133,7 @@
     "trackCase": "Dhimma Hordofi",
     "features": "Amaloota",
     "services": "Tajaajila",
+    "about": "Waa'ee Keenya",
     "contact": "Nu Quunnamaa",
     "safety": "Nageenya",
     "wanted": "Barbaadamaa",
@@ -217,7 +255,16 @@
     "startPatrol": "Paatiroolii Jalqabi",
     "endPatrol": "Paatiroolii Dhaabi",
     "noPatrols": "Galmeen paatiroolii hin argamne",
-    "activePatrols": "Paatiroolii Hojii Irra"
+    "activePatrols": "Paatiroolii Hojii Irra",
+    "startDialogDescription": "Bakka jalqabaaf bakka meeshaa keessanitti fayyadamna. Yeroo paatirooliin akka hojjetu GPS ammatti itti fufa (eebbii bakka kenaa).",
+    "useMyLocation": "Bakka ammaa fayyadami",
+    "acquiringLocation": "Bakka argachaa jira…",
+    "locationAcquired": "Bakka jalqabaa argameera",
+    "locationFailed": "GPS dubbisuu hin dandeessifamne",
+    "locationPermissionHelp": "Bakka marsariitii kanaaf hayyama kenaa yookiin kutaa gadi jiru keessatti lakkoofsota galchi.",
+    "manualCoordsToggle": "Lakkoofsota harkaan galchi",
+    "manualLat": "Latitude",
+    "manualLng": "Longitude"
   },
   "users": {
     "title": "Fayyadamtoota",
@@ -310,7 +357,24 @@
     "noWanted": "Yeroo ammaa namoota barbaadamaa hin jiru.",
     "noMissing": "Yeroo ammaa namoota badan hin jiru.",
     "tipHotline": "Sarara Odeeffannoo",
-    "callPolice": "Eenyullee yoo beektan bilbilaa"
+    "callPolice": "Eenyullee yoo beektan bilbilaa",
+    "safety": {
+      "statCasesResolved": "Dhimmoota Furaman",
+      "statActiveOfficers": "Qondaalota Ho'aa",
+      "statWantedPersons": "Namoota Barbaadamaa",
+      "statMissingPersons": "Namoota Badan",
+      "mapTitle": "Kaartaa Nageenyaa",
+      "mapDesc": "Kaartaa walqunnamtii naannoo iddoowwan yakkaa argisiisuu. Maraawwan gurguddaan balaa olaanaa argisiisu.",
+      "hotspotsTitle": "Iddoowwan Yakka",
+      "hotspotsDesc": "Naannoowwan AI'n keenya akka tarrii yakkaa olaanaa qaban adda baase. Naannoowwan kanatti of eeggannoo godhaa.",
+      "noHotspotsTitle": "Iddoo gabaafame hin jiru",
+      "noHotspotsSubtitle": "Magaalaan amma nageenya qabdi. Of eeggannoo cimsaa.",
+      "primaryCrime": "Inni guddaan",
+      "locationMapped": "Iddoo kaartaa irra jira",
+      "areaZone": "Naannoo aanaa",
+      "tipsTitle": "Gorsaalee Nageenyaa",
+      "riskLevel": "Sadarkaa Balaa"
+    }
   },
   "features": {
     "caseManagement": "Bulchiinsa Dhimmaa",

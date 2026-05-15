@@ -54,6 +54,8 @@
   },
   "nav": {
     "dashboard": "Dashboard",
+    "actions": "Action Center",
+    "commanderAssignments": "Case Assignments",
     "cases": "Cases",
     "evidence": "Evidence",
     "alerts": "Alerts",
@@ -67,7 +69,14 @@
     "auditLogs": "Audit Logs",
     "profile": "Profile",
     "settings": "Settings",
-    "logout": "Logout"
+    "logout": "Logout",
+    "sections": {
+      "overview": "Overview",
+      "operations": "Operations",
+      "records": "Records",
+      "analytics": "Analytics",
+      "administration": "Administration"
+    }
   },
   "auth": {
     "officerLogin": "Officer Login",
@@ -80,11 +89,41 @@
     "signingIn": "Authenticating...",
     "signIn": "Sign In",
     "testAccounts": "Dev / Test Accounts",
+    "districtTestSection": "District CSO (test)",
+    "districtTestNotes": "Notes",
+    "selectDistrict": "Select district",
+    "districtTestHint": "Prefills the badge and password for that station. After sign-in, lists and dashboards show only that district's data.",
+    "districtPasswordNote": "Password for all district testers: DistrictTest@2026",
+    "otherTestAccounts": "Other demo roles",
+    "fillAndSignIn": "Fill credentials",
     "forgotTitle": "Forgot Password",
     "forgotSubtitle": "Enter your email to receive a reset link",
+    "forgotCheckEmailTitle": "Check your email",
+    "forgotCheckEmailSubtitle": "If an account exists with that email, you'll receive a password reset link shortly. The link expires in 30 minutes.",
     "email": "Email Address",
     "sendResetLink": "Send Reset Link",
-    "backToLogin": "Back to Login"
+    "backToLogin": "Back to Login",
+    "loginHero": {
+      "title1": "Urban Police",
+      "title2": "Integrated Information",
+      "title3": "System",
+      "subtitle": "Empowering Adama City Police with intelligent crime management, real-time coordination, and data-driven decision making."
+    },
+    "resetTitle": "Reset Password",
+    "resetSubtitle": "Choose a new password for your SafeNet account.",
+    "newPassword": "New Password",
+    "newPasswordPlaceholder": "Enter a new password",
+    "confirmPassword": "Confirm Password",
+    "confirmPasswordPlaceholder": "Re-enter your new password",
+    "resetSubmit": "Reset Password",
+    "resetSuccess": "Password reset",
+    "resetSuccessTitle": "Password reset successful",
+    "resetSuccessSubtitle": "You can now sign in with your new password.",
+    "resetAllFieldsRequired": "All password fields are required",
+    "resetPasswordsDoNotMatch": "New passwords do not match",
+    "resetPasswordTooShort": "Password must be at least 8 characters",
+    "resetInvalidToken": "Invalid or missing reset token",
+    "resetFailed": "Failed to reset password. The link may have expired."
   },
   "landing": {
     "badge": "Adama City Police Department",
@@ -96,6 +135,7 @@
     "trackCase": "Track Case",
     "features": "Features",
     "services": "Services",
+    "about": "About",
     "contact": "Contact",
     "safety": "Safety",
     "wanted": "Wanted",
@@ -217,7 +257,16 @@
     "startPatrol": "Start Patrol",
     "endPatrol": "End Patrol",
     "noPatrols": "No patrol records found",
-    "activePatrols": "Active Patrols"
+    "activePatrols": "Active Patrols",
+    "startDialogDescription": "We use your device location for the starting point. Live GPS updates continue while patrol is active (allow location permission).",
+    "useMyLocation": "Use current location",
+    "acquiringLocation": "Getting location…",
+    "locationAcquired": "Starting point captured",
+    "locationFailed": "Could not read GPS",
+    "locationPermissionHelp": "Allow location for this site, or enter coordinates manually below.",
+    "manualCoordsToggle": "Enter coordinates manually",
+    "manualLat": "Latitude",
+    "manualLng": "Longitude"
   },
   "users": {
     "title": "Users",
@@ -310,7 +359,24 @@
     "noWanted": "No wanted persons listed at this time.",
     "noMissing": "No missing persons listed at this time.",
     "tipHotline": "Tip Hotline",
-    "callPolice": "If you recognize anyone, call"
+    "callPolice": "If you recognize anyone, call",
+    "safety": {
+      "statCasesResolved": "Cases Resolved",
+      "statActiveOfficers": "Active Officers",
+      "statWantedPersons": "Wanted Persons",
+      "statMissingPersons": "Missing Persons",
+      "mapTitle": "Safety Map",
+      "mapDesc": "Interactive map showing crime hotspot zones. Larger circles indicate higher risk.",
+      "hotspotsTitle": "Crime Hotspot Zones",
+      "hotspotsDesc": "Areas identified by our AI system as having elevated crime activity. Exercise caution in these zones.",
+      "noHotspotsTitle": "No hotspots reported",
+      "noHotspotsSubtitle": "The city is safe at the moment. Stay vigilant.",
+      "primaryCrime": "Primary",
+      "locationMapped": "Location mapped",
+      "areaZone": "Area zone",
+      "tipsTitle": "Safety Tips",
+      "riskLevel": "Risk Level"
+    }
   },
   "features": {
     "caseManagement": "Case Management",

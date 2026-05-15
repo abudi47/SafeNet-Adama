@@ -13,10 +13,12 @@ const AUDIT_ACTIONS = [
   'CASE_CREATED',
   'CASE_ASSIGNED',
   'CASE_STATUS_CHANGED',
+  'CASE_DELETED',
   'EVIDENCE_COLLECTED',
   'EVIDENCE_TRANSFERRED',
   'EVIDENCE_VIEWED',
   'EVIDENCE_STATUS_UPDATED',
+  'EVIDENCE_QR_SCANNED',
   'CRIMINAL_RECORD_CREATED',
   'CRIMINAL_RECORD_VIEWED',
   'CRIMINAL_RECORD_UPDATED',
@@ -27,6 +29,8 @@ const AUDIT_ACTIONS = [
   'ALERT_ACKNOWLEDGED',
   'ALERT_RESOLVED',
   'ALERT_DELETED',
+  'ALERT_ESCALATED',
+  'ALERT_MANUALLY_ESCALATED',
   'REPORT_GENERATED',
   'REPORT_EXPORTED',
   'STATION_CREATED',
@@ -34,8 +38,12 @@ const AUDIT_ACTIONS = [
   'STATION_DELETED',
   'PERSON_CREATED',
   'PERSON_UPDATED',
+  'PERSON_DELETED',
   'PATROL_STARTED',
   'PATROL_ENDED',
+  'PATROL_HOTSPOT_ENTRY',
+  'FCM_TOKEN_REGISTERED',
+  'FCM_TOKEN_REMOVED',
   'TAMPER_ATTEMPT',
 ];
 
@@ -98,6 +106,7 @@ auditLogSchema.index({ timestamp: -1 });
 auditLogSchema.index({ userId: 1 });
 auditLogSchema.index({ action: 1 });
 auditLogSchema.index({ entityType: 1, entityId: 1 });
+auditLogSchema.index({ entityType: 1, action: 1, 'details.affectedCaseIds': 1 });
 
 // --- IMMUTABILITY: Block all update and delete operations ---
 

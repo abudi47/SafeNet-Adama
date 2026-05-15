@@ -1,34 +1,241 @@
 crimeType,latitude,longitude,priority,status,createdAt,description,address,reporterName,reporterPhone
-theft,8.5480,39.2690,high,investigating,2025-09-10,Motorcycle stolen from Merkato parking area. Suspect fled on foot.,Kebele 03 near Merkato,Abebe Tesfaye,+251 911 234 567
-theft,8.5475,39.2685,medium,closed,2025-09-18,Mobile phone snatched near market entrance during evening hours.,Kebele 03 Merkato Gate,Fatuma Ali,+251 922 111 222
-theft,8.5490,39.2700,medium,closed,2025-10-05,Bag stolen from a parked vehicle outside a shop.,Kebele 03 Main Road,Daniel Girma,+251 933 222 333
-assault,8.5510,39.2720,high,closed,2025-10-12,Physical altercation outside a bar resulted in hospitalization.,Kebele 05 Main Road,Hana Bekele,+251 944 333 444
-assault,8.5515,39.2725,medium,investigating,2025-10-22,Domestic dispute escalated to physical violence. Victim treated at clinic.,Kebele 05 Residential,Sara Mulatu,+251 955 444 555
-robbery,8.5450,39.2600,critical,closed,2025-11-01,Armed robbery at a small grocery store. Cash and goods taken at knifepoint.,Kebele 01 Restaurant District,Samson Tesfaye,+251 966 555 666
-robbery,8.5455,39.2605,high,investigating,2025-11-15,Pedestrian robbed at gunpoint near bus terminal after dark.,Kebele 01 Bus Terminal,Yonas Alemu,+251 977 666 777
-burglary,8.5420,39.2550,medium,pending,2025-11-22,Residential break-in. Electronics and cash stolen while family was away.,Kebele 02 Residential Area,Tigist Hailu,+251 911 777 888
-burglary,8.5425,39.2555,medium,closed,2025-12-03,Shop broken into overnight. CCTV footage available.,Kebele 02 Commercial Zone,Bekele Mulatu,+251 922 888 999
-burglary,8.5430,39.2545,low,pending,2026-01-08,Attempted break-in at warehouse. Locks damaged but nothing taken.,Kebele 02 Industrial Area,Mulugeta Desta,+251 933 999 000
-vehicle_theft,8.5450,39.2600,high,closed,2025-12-10,Blue Toyota Corolla stolen from outside a restaurant at lunchtime.,Kebele 01 Restaurant District,Lemma Gebre,+251 944 000 111
-vehicle_theft,8.5460,39.2610,critical,investigating,2026-01-20,Commercial truck hijacked at intersection. Driver unharmed.,Kebele 01 Highway Junction,Ibrahim Hassan,+251 955 111 222
-drug_related,8.5400,39.2510,high,assigned,2026-01-03,Suspicious package found near school. Field test positive for narcotics.,Kebele 08 School Zone,,,
-drug_related,8.5405,39.2515,medium,investigating,2026-01-25,Resident reported frequent suspicious gatherings and drug deals.,Kebele 08 West Side,,,
-drug_related,8.5395,39.2505,high,pending,2026-02-10,Anonymous tip about drug storage in abandoned building.,Kebele 08 Industrial,,+251 966 222 333
-fraud,8.5500,39.2680,medium,investigating,2025-10-30,Victim defrauded via fake mobile money scheme. Lost 50000 ETB.,Kebele 04 Business Center,Meron Tadesse,+251 977 333 444
-fraud,8.5505,39.2685,low,closed,2026-02-05,Counterfeit currency passed at multiple shops in the area.,Kebele 04 Market Street,Dawit Mengistu,+251 911 444 555
-cybercrime,8.5520,39.2700,medium,pending,2026-02-20,Social media account hacked and used for financial scams.,Kebele 05 University Area,Selam Abera,+251 922 555 666
-weapons,8.5440,39.2580,critical,investigating,2025-11-30,Illegal firearm recovered during routine traffic stop.,Kebele 01 Checkpoint,,,
-weapons,8.5445,39.2585,high,closed,2026-01-15,Concealed knife confiscated during market patrol.,Kebele 01 Market Area,,,
-homicide,8.5530,39.2750,critical,investigating,2025-12-25,Fatal stabbing during a dispute over property. One suspect detained.,Kebele 06 Residential,Tsehay Gebre,+251 933 666 777
-domestic_violence,8.5515,39.2730,high,assigned,2026-02-14,Repeated domestic violence reported by neighbor. Victim afraid to come forward.,Kebele 05 Apartment Block,,,
-vandalism,8.5460,39.2620,low,closed,2025-12-18,Public property damaged. Graffiti and broken fixtures at park.,Kebele 01 City Park,Alemu Worku,+251 944 777 888
-vandalism,8.5465,39.2625,low,pending,2026-03-01,Vehicle windows smashed in parking lot overnight.,Kebele 01 Parking Area,Girma Tadesse,+251 955 888 999
-theft,8.5485,39.2695,medium,closed,2026-01-12,Shoplifting incident at electronics store. Suspect caught on CCTV.,Kebele 03 Electronics Mall,Worku Assefa,+251 966 999 000
-theft,8.5470,39.2680,high,investigating,2026-02-28,Organized pickpocketing ring operating near bus station.,Kebele 03 Bus Station,,,
-assault,8.5525,39.2740,medium,pending,2026-03-05,Bar fight resulted in minor injuries to two patrons.,Kebele 06 Entertainment Zone,Tesfaye Lemma,+251 977 000 111
-robbery,8.5435,39.2560,high,pending,2026-03-10,Taxi driver robbed at night. Vehicle recovered next morning.,Kebele 02 Taxi Stand,Mesfin Haile,+251 911 123 456
-burglary,8.5410,39.2530,medium,pending,2026-03-15,Construction site materials stolen over the weekend.,Kebele 08 Construction Site,Kidane Mariam,+251 922 234 567
-theft,8.5495,39.2705,medium,pending,2026-03-20,Bicycle stolen from outside a café during daytime.,Kebele 04 Café District,Aster Bekele,+251 933 345 678
-assault,8.5540,39.2760,high,pending,2026-03-25,Group assault on university student near campus gate.,Kebele 06 University Gate,Henok Abebe,+251 944 456 789
-drug_related,8.5398,39.2508,critical,pending,2026-03-28,Large quantity of khat seized during raid on suspected distribution hub.,Kebele 08 Distribution Area,,,
-robbery,8.5458,39.2608,high,pending,2026-04-01,Two armed men robbed a pharmacy. Staff tied up. No injuries.,Kebele 01 Pharmacy Street,Rahel Yohannes,+251 955 567 890
+burglary,8.57239,39.333749,low,registered,2025-10-22,Overnight break-in at closed shop under review.,Construction Area,Reporter_burglary_9,+251950814868
+vehicle_theft,8.503601,39.317223,high,closed,2025-12-14,Suspected carjacking reported at intersection.,Highway Junction,Reporter_vehicle_theft_1,+251955795954
+assault,8.561978,39.307482,high,assigned,2025-11-17,Physical assault reported after late-evening dispute.,Kebele 05 Residential,Reporter_assault_23,+251999103176
+drug_related,8.560672,39.273515,critical,investigating,2026-01-25,Suspicious substance trafficking tip received.,Checkpoint,Reporter_drug_related_7,+251936336592
+assault,8.557651,39.281397,high,under_review,2026-01-05,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_40,+251944337599
+assault,8.561078,39.279298,high,assigned,2025-10-17,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_3,+251976179367
+burglary,8.580102,39.332112,low,closed,2026-01-24,Forced entry discovered with property losses.,Shop Block,Reporter_burglary_22,+251935041041
+robbery,8.528725,39.279548,medium,assigned,2026-03-17,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_2,+251978093468
+vehicle_theft,8.522008,39.331028,medium,assigned,2025-10-05,Vehicle stolen from open parking area.,Parking Lot A,Reporter_vehicle_theft_7,+251959844050
+burglary,8.575285,39.34821,medium,registered,2026-03-12,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_37,+251966430483
+vehicle_theft,8.518897,39.330898,medium,closed,2025-09-02,Suspected carjacking reported at intersection.,Garage District,Reporter_vehicle_theft_19,+251960344825
+drug_related,8.554184,39.25,high,under_review,2025-09-06,Suspicious substance trafficking tip received.,West Side,Reporter_drug_related_28,+251954309681
+robbery,8.539268,39.281663,high,assigned,2025-11-10,Armed robbery targeted a small business after dark.,Pharmacy Street,Reporter_robbery_40,+251996448167
+theft,8.553784,39.278354,medium,pending,2025-12-21,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_21,+251942431832
+robbery,8.534675,39.289219,medium,under_review,2026-03-13,Two suspects stole cash and fled from scene.,Pharmacy Street,Reporter_robbery_10,+251914320456
+assault,8.572778,39.305196,medium,investigating,2026-01-02,Violent confrontation recorded near residential block.,Kebele 05 Residential,Reporter_assault_14,+251930999786
+drug_related,8.563637,39.25,medium,assigned,2025-09-21,Drug distribution activity flagged by local unit.,School Zone,Reporter_drug_related_20,+251928409051
+vehicle_theft,8.533251,39.337812,critical,closed,2026-03-06,Motorbike theft captured by nearby CCTV.,Bus Depot,Reporter_vehicle_theft_23,+251971453057
+theft,8.546959,39.283472,medium,pending,2025-09-11,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_20,+251912726519
+vehicle_theft,8.518507,39.326337,medium,assigned,2025-10-28,Suspected carjacking reported at intersection.,Highway Junction,Reporter_vehicle_theft_12,+251961073593
+drug_related,8.568958,39.277153,high,investigating,2025-12-26,Drug distribution activity flagged by local unit.,Industrial Zone,Reporter_drug_related_22,+251962508585
+theft,8.540781,39.274242,high,investigating,2025-10-06,Bag theft from parked vehicle under investigation.,Commercial Street,Reporter_theft_32,+251995127094
+theft,8.543543,39.272587,high,investigating,2025-11-20,Bag theft from parked vehicle under investigation.,Kebele 03 Market,Reporter_theft_25,+251923706801
+burglary,8.579021,39.31465,high,closed,2025-11-29,Residential burglary reported while occupants absent.,Construction Area,Reporter_burglary_11,+251916645765
+robbery,8.530797,39.290286,medium,pending,2025-10-11,Armed robbery targeted a small business after dark.,Industrial Edge,Reporter_robbery_11,+251913652045
+theft,8.549492,39.260741,high,assigned,2026-03-04,Bag theft from parked vehicle under investigation.,Merkato Area,Reporter_theft_38,+251946050204
+robbery,8.53023,39.284745,high,pending,2025-12-25,Victim was robbed near transit point at night.,Kebele 01 Junction,Reporter_robbery_6,+251923050829
+drug_related,8.566353,39.266688,high,under_review,2025-12-12,Drug distribution activity flagged by local unit.,Industrial Zone,Reporter_drug_related_3,+251918286840
+vehicle_theft,8.508547,39.320113,critical,pending,2026-01-20,Vehicle stolen from open parking area.,Garage District,Reporter_vehicle_theft_16,+251987283248
+burglary,8.570835,39.338183,high,investigating,2025-10-31,Forced entry discovered with property losses.,Construction Area,Reporter_burglary_6,+251997611089
+vehicle_theft,8.508703,39.333142,critical,assigned,2025-11-08,Vehicle stolen from open parking area.,Bus Depot,Reporter_vehicle_theft_6,+251989846623
+assault,8.54549,39.296372,critical,investigating,2025-11-15,Street altercation caused minor injuries and panic.,Main Road,Reporter_assault_13,+251923388022
+burglary,8.581393,39.334643,high,registered,2026-04-06,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_18,+251961722232
+theft,8.542571,39.267775,high,assigned,2025-09-05,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_34,+251947690540
+robbery,8.544151,39.292199,high,pending,2026-02-11,Two suspects stole cash and fled from scene.,Kebele 01 Junction,Reporter_robbery_35,+251967250240
+vehicle_theft,8.523003,39.334587,high,assigned,2025-12-19,Suspected carjacking reported at intersection.,Highway Junction,Reporter_vehicle_theft_24,+251990515725
+theft,8.556973,39.280814,low,investigating,2025-11-08,Bag theft from parked vehicle under investigation.,Kebele 03 Market,Reporter_theft_6,+251966298059
+theft,8.553795,39.285958,low,pending,2026-01-29,Pickpocket case reported during peak traffic hours.,Bus Terminal,Reporter_theft_5,+251926590418
+robbery,8.519347,39.30294,critical,under_review,2025-12-11,Victim was robbed near transit point at night.,Taxi Stand,Reporter_robbery_16,+251996033616
+drug_related,8.560758,39.25,high,investigating,2026-03-02,Drug distribution activity flagged by local unit.,West Side,Reporter_drug_related_29,+251960149673
+vehicle_theft,8.515198,39.31565,critical,closed,2025-11-04,Motorbike theft captured by nearby CCTV.,Parking Lot A,Reporter_vehicle_theft_27,+251968402176
+theft,8.538316,39.265907,medium,assigned,2025-11-27,Bag theft from parked vehicle under investigation.,Kebele 03 Market,Reporter_theft_22,+251923414738
+burglary,8.574553,39.35,medium,registered,2025-10-05,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_21,+251999151362
+drug_related,8.557942,39.267218,critical,under_review,2026-01-03,Narcotics possession reported during routine patrol.,West Side,Reporter_drug_related_23,+251923681943
+burglary,8.574489,39.34342,medium,pending,2025-12-06,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_1,+251941461431
+assault,8.558498,39.309707,medium,investigating,2026-01-16,Physical assault reported after late-evening dispute.,Main Road,Reporter_assault_22,+251928643764
+robbery,8.535152,39.291828,high,under_review,2025-11-21,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_1,+251982020745
+theft,8.528901,39.26189,medium,pending,2026-01-05,Bag theft from parked vehicle under investigation.,Commercial Street,Reporter_theft_24,+251936545885
+burglary,8.572336,39.339932,high,investigating,2026-01-29,Overnight break-in at closed shop under review.,Kebele 07 Residential,Reporter_burglary_8,+251945389359
+robbery,8.523172,39.288697,high,investigating,2026-01-27,Two suspects stole cash and fled from scene.,Industrial Edge,Reporter_robbery_12,+251993224685
+theft,8.548196,39.269311,low,investigating,2026-02-07,Pickpocket case reported during peak traffic hours.,Commercial Street,Reporter_theft_11,+251961828576
+vehicle_theft,8.50892,39.316286,high,assigned,2025-12-22,Vehicle stolen from open parking area.,Parking Lot A,Reporter_vehicle_theft_38,+251991209940
+burglary,8.58435,39.348639,medium,pending,2025-12-23,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_28,+251910754479
+theft,8.549782,39.291014,medium,investigating,2025-10-19,Phone snatching incident reported near market entrance.,Kebele 03 Market,Reporter_theft_27,+251995940914
+theft,8.541965,39.25263,medium,pending,2025-10-24,Phone snatching incident reported near market entrance.,Bus Terminal,Reporter_theft_12,+251982991989
+assault,8.552632,39.290467,high,assigned,2025-12-25,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_33,+251941936051
+assault,8.567567,39.325669,medium,closed,2026-03-10,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_32,+251915182733
+burglary,8.574754,39.332187,low,pending,2026-03-13,Residential burglary reported while occupants absent.,Kebele 07 Residential,Reporter_burglary_23,+251918485090
+drug_related,8.567488,39.262566,medium,assigned,2025-11-09,Narcotics possession reported during routine patrol.,Checkpoint,Reporter_drug_related_11,+251936715617
+assault,8.550413,39.310885,critical,assigned,2025-12-29,Violent confrontation recorded near residential block.,Kebele 05 Residential,Reporter_assault_15,+251996303421
+drug_related,8.559995,39.25,medium,assigned,2026-04-03,Drug distribution activity flagged by local unit.,West Side,Reporter_drug_related_6,+251998039971
+vehicle_theft,8.518841,39.334006,high,pending,2025-12-09,Suspected carjacking reported at intersection.,Parking Lot A,Reporter_vehicle_theft_20,+251939039200
+vehicle_theft,8.512958,39.319717,high,closed,2026-01-03,Motorbike theft captured by nearby CCTV.,Parking Lot A,Reporter_vehicle_theft_26,+251966636338
+vehicle_theft,8.504959,39.32182,medium,pending,2026-02-20,Suspected carjacking reported at intersection.,Bus Depot,Reporter_vehicle_theft_33,+251987261046
+drug_related,8.568289,39.250166,high,investigating,2026-02-11,Narcotics possession reported during routine patrol.,School Zone,Reporter_drug_related_30,+251973790428
+burglary,8.569427,39.320916,medium,investigating,2025-11-03,Forced entry discovered with property losses.,Construction Area,Reporter_burglary_26,+251961199813
+drug_related,8.562345,39.266627,medium,assigned,2025-11-26,Narcotics possession reported during routine patrol.,West Side,Reporter_drug_related_25,+251937303748
+burglary,8.568844,39.30971,high,closed,2026-01-03,Forced entry discovered with property losses.,Warehouse Zone,Reporter_burglary_40,+251978382138
+drug_related,8.559785,39.254597,critical,investigating,2025-11-25,Drug distribution activity flagged by local unit.,Checkpoint,Reporter_drug_related_14,+251973968441
+assault,8.558657,39.321796,high,closed,2026-01-16,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_11,+251958642132
+vehicle_theft,8.515563,39.330268,high,investigating,2025-10-29,Suspected carjacking reported at intersection.,Garage District,Reporter_vehicle_theft_25,+251964870255
+drug_related,8.561225,39.25,medium,investigating,2025-10-30,Suspicious substance trafficking tip received.,West Side,Reporter_drug_related_34,+251917413072
+burglary,8.576156,39.326546,high,pending,2025-12-28,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_25,+251938021184
+vehicle_theft,8.515503,39.319014,high,assigned,2026-03-06,Motorbike theft captured by nearby CCTV.,Garage District,Reporter_vehicle_theft_37,+251917270800
+vehicle_theft,8.521384,39.327855,medium,pending,2025-09-09,Suspected carjacking reported at intersection.,Parking Lot A,Reporter_vehicle_theft_11,+251928636046
+assault,8.555115,39.314252,medium,closed,2025-10-14,Violent confrontation recorded near residential block.,University Gate,Reporter_assault_2,+251943360681
+burglary,8.561767,39.347835,high,closed,2025-09-26,Residential burglary reported while occupants absent.,Kebele 07 Residential,Reporter_burglary_14,+251965842581
+vehicle_theft,8.508095,39.313928,critical,closed,2026-03-06,Suspected carjacking reported at intersection.,Parking Lot A,Reporter_vehicle_theft_40,+251994514218
+burglary,8.572967,39.329371,medium,pending,2026-03-09,Forced entry discovered with property losses.,Warehouse Zone,Reporter_burglary_13,+251994090428
+burglary,8.576232,39.326299,medium,closed,2025-12-28,Residential burglary reported while occupants absent.,Construction Area,Reporter_burglary_29,+251930281825
+burglary,8.567847,39.324562,low,closed,2026-02-05,Residential burglary reported while occupants absent.,Construction Area,Reporter_burglary_3,+251935642484
+robbery,8.541831,39.271628,high,under_review,2026-01-11,Victim was robbed near transit point at night.,Taxi Stand,Reporter_robbery_3,+251924274555
+robbery,8.535299,39.288523,medium,pending,2026-01-30,Victim was robbed near transit point at night.,Kebele 01 Junction,Reporter_robbery_28,+251918012399
+drug_related,8.566607,39.25691,high,under_review,2025-09-30,Narcotics possession reported during routine patrol.,West Side,Reporter_drug_related_1,+251966714758
+vehicle_theft,8.514387,39.329416,critical,pending,2025-10-09,Motorbike theft captured by nearby CCTV.,Bus Depot,Reporter_vehicle_theft_32,+251985306188
+robbery,8.535172,39.274465,medium,investigating,2025-10-21,Two suspects stole cash and fled from scene.,Industrial Edge,Reporter_robbery_21,+251969692023
+robbery,8.532228,39.280274,critical,assigned,2025-11-27,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_29,+251939460722
+burglary,8.564501,39.326123,medium,pending,2026-01-20,Residential burglary reported while occupants absent.,Kebele 07 Residential,Reporter_burglary_24,+251931166507
+drug_related,8.563799,39.268347,critical,under_review,2025-11-08,Narcotics possession reported during routine patrol.,West Side,Reporter_drug_related_17,+251997240277
+theft,8.539169,39.284729,low,closed,2025-12-13,Bag theft from parked vehicle under investigation.,Merkato Area,Reporter_theft_9,+251925626847
+assault,8.564897,39.289161,high,closed,2025-10-23,Physical assault reported after late-evening dispute.,Kebele 05 Residential,Reporter_assault_38,+251939895699
+drug_related,8.571331,39.254677,high,closed,2025-11-02,Drug distribution activity flagged by local unit.,Checkpoint,Reporter_drug_related_10,+251987248103
+vehicle_theft,8.508574,39.338195,high,closed,2026-02-28,Motorbike theft captured by nearby CCTV.,Parking Lot A,Reporter_vehicle_theft_34,+251954228464
+drug_related,8.57377,39.265137,medium,closed,2026-03-09,Suspicious substance trafficking tip received.,Industrial Zone,Reporter_drug_related_16,+251949897332
+drug_related,8.55971,39.267861,critical,under_review,2025-09-05,Narcotics possession reported during routine patrol.,School Zone,Reporter_drug_related_35,+251931051690
+theft,8.55824,39.266909,medium,closed,2026-01-23,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_37,+251917499431
+drug_related,8.563787,39.254152,high,investigating,2026-03-26,Suspicious substance trafficking tip received.,School Zone,Reporter_drug_related_5,+251941270954
+assault,8.570329,39.313759,critical,under_review,2025-10-19,Street altercation caused minor injuries and panic.,Main Road,Reporter_assault_24,+251911763874
+theft,8.556492,39.279967,high,pending,2026-01-06,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_29,+251926131696
+theft,8.537946,39.284016,low,closed,2025-11-22,Bag theft from parked vehicle under investigation.,Bus Terminal,Reporter_theft_14,+251949179346
+vehicle_theft,8.523421,39.320729,high,investigating,2026-01-29,Vehicle stolen from open parking area.,Parking Lot A,Reporter_vehicle_theft_14,+251986316164
+robbery,8.546349,39.275741,medium,assigned,2026-02-15,Victim was robbed near transit point at night.,Pharmacy Street,Reporter_robbery_9,+251981385472
+burglary,8.572401,39.325852,medium,registered,2025-11-08,Residential burglary reported while occupants absent.,Warehouse Zone,Reporter_burglary_17,+251930665382
+robbery,8.544914,39.281399,high,assigned,2025-12-02,Armed robbery targeted a small business after dark.,Pharmacy Street,Reporter_robbery_33,+251916009566
+burglary,8.579318,39.339019,medium,investigating,2026-03-02,Residential burglary reported while occupants absent.,Shop Block,Reporter_burglary_38,+251956756741
+assault,8.560532,39.28991,high,under_review,2026-03-08,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_5,+251951972563
+burglary,8.568294,39.332071,medium,investigating,2026-02-04,Forced entry discovered with property losses.,Construction Area,Reporter_burglary_32,+251948782814
+vehicle_theft,8.518638,39.326805,critical,pending,2026-03-07,Suspected carjacking reported at intersection.,Garage District,Reporter_vehicle_theft_29,+251982850676
+assault,8.558125,39.30928,high,closed,2026-01-10,Violent confrontation recorded near residential block.,University Gate,Reporter_assault_26,+251910256005
+assault,8.555463,39.311387,medium,assigned,2025-11-29,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_21,+251935379206
+vehicle_theft,8.518852,39.329045,medium,closed,2025-09-29,Vehicle stolen from open parking area.,Parking Lot A,Reporter_vehicle_theft_35,+251970652341
+robbery,8.522125,39.290194,high,under_review,2026-02-22,Armed robbery targeted a small business after dark.,Pharmacy Street,Reporter_robbery_14,+251943759254
+theft,8.554019,39.288378,medium,assigned,2025-12-10,Phone snatching incident reported near market entrance.,Commercial Street,Reporter_theft_8,+251957433787
+theft,8.558948,39.273513,low,pending,2025-10-23,Phone snatching incident reported near market entrance.,Bus Terminal,Reporter_theft_31,+251968681694
+drug_related,8.578769,39.271296,critical,investigating,2026-02-06,Narcotics possession reported during routine patrol.,Industrial Zone,Reporter_drug_related_13,+251998011567
+drug_related,8.576018,39.266686,high,investigating,2025-11-03,Drug distribution activity flagged by local unit.,School Zone,Reporter_drug_related_18,+251956092121
+drug_related,8.548715,39.25,high,under_review,2026-02-15,Suspicious substance trafficking tip received.,School Zone,Reporter_drug_related_37,+251939647192
+theft,8.548943,39.261935,high,investigating,2026-02-11,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_30,+251938377473
+theft,8.550835,39.264811,medium,pending,2025-12-23,Pickpocket case reported during peak traffic hours.,Commercial Street,Reporter_theft_36,+251996525179
+theft,8.545425,39.283167,medium,investigating,2025-09-03,Phone snatching incident reported near market entrance.,Bus Terminal,Reporter_theft_1,+251925831530
+vehicle_theft,8.511616,39.31863,high,investigating,2026-02-22,Vehicle stolen from open parking area.,Bus Depot,Reporter_vehicle_theft_2,+251956170507
+assault,8.563012,39.322101,critical,under_review,2026-01-15,Street altercation caused minor injuries and panic.,Kebele 05 Residential,Reporter_assault_6,+251946535142
+vehicle_theft,8.513545,39.322684,high,investigating,2025-09-14,Motorbike theft captured by nearby CCTV.,Parking Lot A,Reporter_vehicle_theft_4,+251931913208
+assault,8.550349,39.310102,critical,closed,2025-12-31,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_1,+251937871738
+assault,8.560978,39.306195,medium,assigned,2025-12-29,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_20,+251911680440
+drug_related,8.557557,39.26063,high,assigned,2025-09-15,Suspicious substance trafficking tip received.,Industrial Zone,Reporter_drug_related_2,+251960895540
+assault,8.549837,39.30385,critical,closed,2025-11-09,Violent confrontation recorded near residential block.,Nightlife District,Reporter_assault_7,+251966485707
+drug_related,8.566881,39.25213,high,investigating,2026-01-09,Drug distribution activity flagged by local unit.,Industrial Zone,Reporter_drug_related_19,+251928047767
+vehicle_theft,8.516396,39.333593,high,pending,2025-11-06,Vehicle stolen from open parking area.,Bus Depot,Reporter_vehicle_theft_13,+251936894384
+robbery,8.542309,39.273283,medium,under_review,2025-12-06,Victim was robbed near transit point at night.,Kebele 01 Junction,Reporter_robbery_25,+251922093529
+theft,8.548898,39.260924,low,pending,2025-11-29,Pickpocket case reported during peak traffic hours.,Merkato Area,Reporter_theft_17,+251937392498
+drug_related,8.565286,39.269674,critical,closed,2025-12-09,Narcotics possession reported during routine patrol.,Industrial Zone,Reporter_drug_related_4,+251945229480
+vehicle_theft,8.508964,39.324148,high,assigned,2026-02-23,Vehicle stolen from open parking area.,Garage District,Reporter_vehicle_theft_10,+251946816408
+robbery,8.545696,39.266233,medium,under_review,2025-12-19,Armed robbery targeted a small business after dark.,Pharmacy Street,Reporter_robbery_37,+251959116969
+vehicle_theft,8.512903,39.324317,critical,pending,2025-11-28,Motorbike theft captured by nearby CCTV.,Parking Lot A,Reporter_vehicle_theft_39,+251970042592
+assault,8.565652,39.308798,medium,under_review,2025-12-02,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_35,+251969035682
+robbery,8.525586,39.305387,medium,under_review,2025-11-05,Armed robbery targeted a small business after dark.,Pharmacy Street,Reporter_robbery_31,+251938381482
+theft,8.545699,39.265406,medium,assigned,2026-02-19,Bag theft from parked vehicle under investigation.,Kebele 03 Market,Reporter_theft_39,+251952152103
+theft,8.54306,39.287919,medium,investigating,2025-11-04,Phone snatching incident reported near market entrance.,Bus Terminal,Reporter_theft_28,+251933846569
+burglary,8.583634,39.35,high,pending,2025-12-29,Overnight break-in at closed shop under review.,Construction Area,Reporter_burglary_2,+251923618497
+vehicle_theft,8.508614,39.314874,high,pending,2025-12-23,Motorbike theft captured by nearby CCTV.,Garage District,Reporter_vehicle_theft_28,+251984097613
+robbery,8.532973,39.295256,medium,under_review,2025-10-15,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_8,+251928613765
+theft,8.54757,39.264679,medium,investigating,2026-01-07,Pickpocket case reported during peak traffic hours.,Commercial Street,Reporter_theft_10,+251952148127
+theft,8.539388,39.282489,high,pending,2025-12-07,Bag theft from parked vehicle under investigation.,Kebele 03 Market,Reporter_theft_7,+251975767673
+vehicle_theft,8.522474,39.314885,medium,assigned,2025-10-02,Vehicle stolen from open parking area.,Bus Depot,Reporter_vehicle_theft_18,+251976044583
+burglary,8.581664,39.330036,low,registered,2026-04-08,Forced entry discovered with property losses.,Shop Block,Reporter_burglary_31,+251941126310
+burglary,8.576946,39.33201,high,investigating,2025-10-28,Forced entry discovered with property losses.,Shop Block,Reporter_burglary_33,+251937191653
+drug_related,8.559174,39.254283,high,assigned,2026-02-18,Suspicious substance trafficking tip received.,School Zone,Reporter_drug_related_36,+251938342263
+vehicle_theft,8.51641,39.325019,medium,assigned,2025-12-19,Vehicle stolen from open parking area.,Garage District,Reporter_vehicle_theft_8,+251976185541
+burglary,8.578222,39.334422,medium,pending,2026-03-05,Forced entry discovered with property losses.,Kebele 07 Residential,Reporter_burglary_30,+251992437445
+burglary,8.574883,39.33875,medium,pending,2025-09-04,Residential burglary reported while occupants absent.,Warehouse Zone,Reporter_burglary_20,+251932298057
+assault,8.555815,39.314002,medium,closed,2026-01-25,Street altercation caused minor injuries and panic.,Kebele 05 Residential,Reporter_assault_28,+251932332284
+theft,8.558724,39.26174,medium,assigned,2025-09-29,Bag theft from parked vehicle under investigation.,Kebele 03 Market,Reporter_theft_4,+251956634852
+robbery,8.539576,39.291861,medium,assigned,2025-12-23,Victim was robbed near transit point at night.,Pharmacy Street,Reporter_robbery_7,+251961752359
+vehicle_theft,8.517304,39.325765,critical,closed,2025-09-21,Suspected carjacking reported at intersection.,Garage District,Reporter_vehicle_theft_22,+251951491319
+assault,8.548788,39.306611,critical,under_review,2025-12-17,Physical assault reported after late-evening dispute.,Main Road,Reporter_assault_9,+251923799630
+robbery,8.530226,39.303505,medium,under_review,2026-03-12,Two suspects stole cash and fled from scene.,Taxi Stand,Reporter_robbery_38,+251983641797
+assault,8.564264,39.313403,high,investigating,2025-10-30,Violent confrontation recorded near residential block.,University Gate,Reporter_assault_12,+251970607232
+theft,8.543545,39.274961,high,assigned,2025-11-06,Bag theft from parked vehicle under investigation.,Merkato Area,Reporter_theft_2,+251990090341
+theft,8.550957,39.268105,high,closed,2025-11-04,Phone snatching incident reported near market entrance.,Commercial Street,Reporter_theft_19,+251922390701
+theft,8.547593,39.263026,medium,assigned,2025-11-03,Pickpocket case reported during peak traffic hours.,Merkato Area,Reporter_theft_13,+251945653899
+drug_related,8.554295,39.253518,medium,closed,2025-12-03,Drug distribution activity flagged by local unit.,West Side,Reporter_drug_related_12,+251988740505
+assault,8.544296,39.305856,medium,investigating,2026-03-22,Street altercation caused minor injuries and panic.,Nightlife District,Reporter_assault_17,+251991224651
+theft,8.553663,39.271795,low,assigned,2025-12-11,Phone snatching incident reported near market entrance.,Bus Terminal,Reporter_theft_26,+251926210885
+robbery,8.535781,39.294118,high,under_review,2025-12-16,Victim was robbed near transit point at night.,Taxi Stand,Reporter_robbery_22,+251998623921
+assault,8.559638,39.312686,high,closed,2026-02-12,Street altercation caused minor injuries and panic.,Nightlife District,Reporter_assault_4,+251992466573
+burglary,8.569654,39.318758,medium,investigating,2026-01-12,Residential burglary reported while occupants absent.,Kebele 07 Residential,Reporter_burglary_10,+251964205440
+robbery,8.517725,39.285653,medium,pending,2026-03-24,Two suspects stole cash and fled from scene.,Kebele 01 Junction,Reporter_robbery_24,+251964518688
+theft,8.549228,39.264177,medium,closed,2026-02-02,Pickpocket case reported during peak traffic hours.,Merkato Area,Reporter_theft_15,+251916331560
+burglary,8.572197,39.313437,low,registered,2026-01-15,Residential burglary reported while occupants absent.,Kebele 07 Residential,Reporter_burglary_15,+251958859622
+burglary,8.5754,39.341945,medium,registered,2025-09-06,Residential burglary reported while occupants absent.,Warehouse Zone,Reporter_burglary_35,+251990401017
+robbery,8.529295,39.274661,high,under_review,2025-10-15,Victim was robbed near transit point at night.,Pharmacy Street,Reporter_robbery_36,+251919466108
+drug_related,8.566925,39.261652,high,under_review,2026-03-06,Narcotics possession reported during routine patrol.,West Side,Reporter_drug_related_40,+251968650705
+assault,8.564184,39.296864,high,assigned,2025-11-27,Street altercation caused minor injuries and panic.,Nightlife District,Reporter_assault_31,+251954971549
+burglary,8.570817,39.333882,medium,pending,2025-09-16,Residential burglary reported while occupants absent.,Shop Block,Reporter_burglary_39,+251964541598
+vehicle_theft,8.517561,39.314212,critical,assigned,2025-11-15,Vehicle stolen from open parking area.,Highway Junction,Reporter_vehicle_theft_31,+251914800572
+theft,8.558637,39.287743,medium,pending,2026-02-21,Pickpocket case reported during peak traffic hours.,Kebele 03 Market,Reporter_theft_16,+251937252191
+burglary,8.569012,39.35,high,pending,2026-02-23,Residential burglary reported while occupants absent.,Shop Block,Reporter_burglary_27,+251942178321
+theft,8.553988,39.288044,medium,investigating,2026-02-02,Phone snatching incident reported near market entrance.,Commercial Street,Reporter_theft_23,+251943358604
+burglary,8.568707,39.333038,medium,registered,2025-09-27,Residential burglary reported while occupants absent.,Warehouse Zone,Reporter_burglary_19,+251972574409
+assault,8.560185,39.293444,medium,under_review,2025-12-29,Physical assault reported after late-evening dispute.,Main Road,Reporter_assault_19,+251999511894
+vehicle_theft,8.503786,39.319224,high,investigating,2025-12-14,Suspected carjacking reported at intersection.,Parking Lot A,Reporter_vehicle_theft_3,+251964487630
+assault,8.559497,39.304238,medium,closed,2026-01-05,Street altercation caused minor injuries and panic.,Main Road,Reporter_assault_36,+251939831694
+assault,8.546433,39.295719,high,under_review,2026-01-13,Physical assault reported after late-evening dispute.,Kebele 05 Residential,Reporter_assault_25,+251947203205
+assault,8.572193,39.290547,critical,investigating,2025-11-14,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_30,+251959174511
+drug_related,8.556855,39.260688,high,under_review,2026-01-21,Narcotics possession reported during routine patrol.,Checkpoint,Reporter_drug_related_32,+251947432722
+burglary,8.574946,39.338352,low,closed,2025-09-17,Overnight break-in at closed shop under review.,Shop Block,Reporter_burglary_12,+251964208353
+vehicle_theft,8.524703,39.322511,critical,assigned,2026-02-14,Suspected carjacking reported at intersection.,Highway Junction,Reporter_vehicle_theft_9,+251933676026
+assault,8.555862,39.291105,high,closed,2026-02-04,Violent confrontation recorded near residential block.,Nightlife District,Reporter_assault_37,+251933999293
+theft,8.55154,39.252628,low,pending,2026-01-26,Pickpocket case reported during peak traffic hours.,Commercial Street,Reporter_theft_35,+251982420581
+burglary,8.582623,39.334275,medium,registered,2026-01-11,Overnight break-in at closed shop under review.,Construction Area,Reporter_burglary_36,+251955717449
+robbery,8.535295,39.296516,high,pending,2025-10-27,Two suspects stole cash and fled from scene.,Industrial Edge,Reporter_robbery_15,+251945649118
+robbery,8.541071,39.296067,medium,pending,2026-02-27,Victim was robbed near transit point at night.,Taxi Stand,Reporter_robbery_39,+251974436653
+robbery,8.533002,39.286721,high,under_review,2026-04-06,Armed robbery targeted a small business after dark.,Kebele 01 Junction,Reporter_robbery_18,+251982866430
+robbery,8.533494,39.291973,high,investigating,2026-02-12,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_23,+251938302568
+vehicle_theft,8.515207,39.324498,medium,investigating,2026-01-11,Motorbike theft captured by nearby CCTV.,Garage District,Reporter_vehicle_theft_21,+251962668340
+robbery,8.540673,39.285161,medium,investigating,2026-02-07,Victim was robbed near transit point at night.,Kebele 01 Junction,Reporter_robbery_13,+251991887619
+burglary,8.579979,39.344821,medium,closed,2025-09-21,Forced entry discovered with property losses.,Construction Area,Reporter_burglary_5,+251922527175
+robbery,8.525059,39.306203,medium,investigating,2025-12-14,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_20,+251985173837
+robbery,8.530898,39.273975,medium,pending,2025-12-10,Armed robbery targeted a small business after dark.,Pharmacy Street,Reporter_robbery_26,+251951991850
+burglary,8.577636,39.322144,medium,closed,2025-09-27,Overnight break-in at closed shop under review.,Warehouse Zone,Reporter_burglary_16,+251981082206
+vehicle_theft,8.511338,39.305235,high,investigating,2026-02-07,Motorbike theft captured by nearby CCTV.,Bus Depot,Reporter_vehicle_theft_17,+251924441247
+vehicle_theft,8.51123,39.314158,medium,investigating,2025-12-30,Vehicle stolen from open parking area.,Parking Lot A,Reporter_vehicle_theft_30,+251926408442
+drug_related,8.549612,39.254068,high,assigned,2025-10-21,Narcotics possession reported during routine patrol.,Checkpoint,Reporter_drug_related_24,+251982611691
+drug_related,8.563219,39.264458,high,assigned,2026-03-09,Suspicious substance trafficking tip received.,Industrial Zone,Reporter_drug_related_8,+251974192770
+drug_related,8.559102,39.25469,high,under_review,2025-10-05,Suspicious substance trafficking tip received.,West Side,Reporter_drug_related_38,+251955730712
+theft,8.553946,39.259018,low,pending,2025-11-24,Phone snatching incident reported near market entrance.,Commercial Street,Reporter_theft_40,+251934241402
+robbery,8.528299,39.29648,critical,pending,2026-01-31,Armed robbery targeted a small business after dark.,Taxi Stand,Reporter_robbery_5,+251918237190
+theft,8.537318,39.282114,medium,assigned,2025-09-05,Phone snatching incident reported near market entrance.,Bus Terminal,Reporter_theft_3,+251976732033
+vehicle_theft,8.505685,39.327606,high,assigned,2025-10-16,Motorbike theft captured by nearby CCTV.,Garage District,Reporter_vehicle_theft_36,+251962864622
+assault,8.558815,39.305753,medium,closed,2026-04-03,Street altercation caused minor injuries and panic.,University Gate,Reporter_assault_16,+251933668829
+assault,8.552277,39.316928,high,assigned,2025-11-19,Physical assault reported after late-evening dispute.,Kebele 05 Residential,Reporter_assault_10,+251945168422
+assault,8.568275,39.318676,medium,investigating,2025-12-02,Violent confrontation recorded near residential block.,Nightlife District,Reporter_assault_29,+251997269142
+drug_related,8.563642,39.25,high,assigned,2025-10-17,Suspicious substance trafficking tip received.,Checkpoint,Reporter_drug_related_9,+251987761561
+drug_related,8.564804,39.250406,critical,under_review,2025-12-21,Narcotics possession reported during routine patrol.,School Zone,Reporter_drug_related_27,+251910280764
+vehicle_theft,8.511688,39.330548,high,closed,2026-02-18,Suspected carjacking reported at intersection.,Highway Junction,Reporter_vehicle_theft_5,+251997765047
+assault,8.547371,39.298382,high,closed,2025-11-08,Violent confrontation recorded near residential block.,University Gate,Reporter_assault_39,+251976701703
+drug_related,8.563892,39.261885,medium,assigned,2025-10-12,Drug distribution activity flagged by local unit.,West Side,Reporter_drug_related_33,+251966877862
+burglary,8.590294,39.316234,medium,closed,2026-03-06,Overnight break-in at closed shop under review.,Kebele 07 Residential,Reporter_burglary_34,+251966691481
+robbery,8.52654,39.26924,high,under_review,2025-11-12,Victim was robbed near transit point at night.,Industrial Edge,Reporter_robbery_32,+251986727089
+vehicle_theft,8.516777,39.31423,high,pending,2026-02-14,Vehicle stolen from open parking area.,Bus Depot,Reporter_vehicle_theft_15,+251950196432
+theft,8.550696,39.274073,low,assigned,2025-12-29,Phone snatching incident reported near market entrance.,Merkato Area,Reporter_theft_33,+251920626901
+assault,8.558142,39.311307,high,under_review,2025-10-24,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_34,+251998443685
+assault,8.542241,39.296183,critical,under_review,2025-11-17,Violent confrontation recorded near residential block.,Nightlife District,Reporter_assault_8,+251979680439
+drug_related,8.561676,39.255658,high,under_review,2025-11-23,Suspicious substance trafficking tip received.,West Side,Reporter_drug_related_39,+251986792795
+robbery,8.541519,39.293849,high,under_review,2026-01-09,Two suspects stole cash and fled from scene.,Pharmacy Street,Reporter_robbery_34,+251941373630
+robbery,8.533399,39.285817,high,assigned,2026-01-13,Two suspects stole cash and fled from scene.,Kebele 01 Junction,Reporter_robbery_17,+251988421596
+drug_related,8.549737,39.256225,critical,closed,2026-04-06,Narcotics possession reported during routine patrol.,West Side,Reporter_drug_related_26,+251955648126
+drug_related,8.55968,39.272474,high,under_review,2026-01-19,Suspicious substance trafficking tip received.,West Side,Reporter_drug_related_15,+251924494144
+assault,8.555338,39.285802,high,closed,2025-11-12,Violent confrontation recorded near residential block.,Main Road,Reporter_assault_18,+251966632460
+burglary,8.577827,39.330314,high,registered,2026-02-01,Residential burglary reported while occupants absent.,Warehouse Zone,Reporter_burglary_4,+251978766814
+robbery,8.529528,39.268899,high,assigned,2026-02-19,Two suspects stole cash and fled from scene.,Taxi Stand,Reporter_robbery_27,+251945845788
+robbery,8.531209,39.282998,medium,under_review,2026-01-30,Victim was robbed near transit point at night.,Kebele 01 Junction,Reporter_robbery_4,+251994266944
+theft,8.546414,39.261872,high,investigating,2025-10-27,Bag theft from parked vehicle under investigation.,Merkato Area,Reporter_theft_18,+251940377614
+drug_related,8.573386,39.286427,critical,under_review,2025-12-05,Narcotics possession reported during routine patrol.,Industrial Zone,Reporter_drug_related_31,+251940386854
+robbery,8.539711,39.301229,medium,assigned,2026-04-05,Victim was robbed near transit point at night.,Pharmacy Street,Reporter_robbery_19,+251997092597
+drug_related,8.554137,39.251885,critical,closed,2025-12-31,Drug distribution activity flagged by local unit.,Checkpoint,Reporter_drug_related_21,+251959452096
+assault,8.558775,39.309512,high,under_review,2026-02-10,Physical assault reported after late-evening dispute.,Main Road,Reporter_assault_27,+251975615682
+burglary,8.566651,39.341188,low,investigating,2025-12-07,Residential burglary reported while occupants absent.,Warehouse Zone,Reporter_burglary_7,+251957773901
+robbery,8.542056,39.286382,critical,assigned,2026-03-19,Two suspects stole cash and fled from scene.,Pharmacy Street,Reporter_robbery_30,+251983284857

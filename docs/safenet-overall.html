@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SafeNet Adama UPIIS — Defense Presentation</title>
+
+<!-- CDN Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+  /* ---------- Theme tokens ---------- */
+  :root {
+    --bg: #0b0d14;
+    --bg-2: #0f1117;
+    --surface: #161923;
+    --surface-2: #1c2030;
+    --border: #262a38;
+    --border-2: #313647;
+    --text: #e6e9f2;
+    --muted: #8b8fa3;
+    --accent: #3b82f6;
+    --accent-2: #60a5fa;
+    --accent-bg: rgba(59,130,246,.12);
+    --accent-glow: rgba(59,130,246,.35);
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+    --pink: #ec4899;
+    --shadow: 0 4px 24px rgba(0,0,0,.4);
+    --radius: 12px;
+  }
+
+  html[data-theme="light"] {
+    --bg: #f6f7fb;
+    --bg-2: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f1f3f9;
+    --border: #e2e6ee;
+    --border-2: #cdd3df;
+    --text: #1a1d29;
+    --muted: #5b6172;
+    --accent: #2563eb;
+    --accent-2: #3b82f6;
+    --accent-bg: rgba(37,99,235,.08);
+    --accent-glow: rgba(37,99,235,.18);
+    --shadow: 0 4px 18px rgba(15,23,42,.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre, .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+
+  /* ---------- Layout ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 56px 1fr;
+    grid-template-areas:
+      "sidebar topbar"
+      "sidebar main";
+    height: 100vh;
+  }
+
+  .topbar {
+    grid-area: topbar;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    z-index: 5;
+  }
+  .topbar-title { display: flex; align-items: center; gap: 12px; }
+  .topbar-title .logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 14px;
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+  .topbar-title h1 { font-size: 14px; font-weight: 700; letter-spacing: .3px; }
+  .topbar-title .sub { font-size: 12px; color: var(--muted); margin-left: 8px; }
+  .topbar-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; font-size: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); border-color: var(--accent); color: var(--accent-2); }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    grid-area: sidebar;
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 12px;
+  }
+  .sidebar-header {
+    padding: 6px 10px 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .sidebar-header .label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted);
+    font-weight: 700;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    color: var(--muted); font-size: 13px; font-weight: 500;
+    transition: all .15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-bg);
+    color: var(--accent-2);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .nav-item .num {
+    width: 22px; height: 22px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface); font-size: 11px; font-weight: 700; color: var(--muted);
+  }
+  .nav-item.active .num { background: var(--accent); color: #fff; }
+  .nav-item .icon { font-size: 15px; width: 18px; text-align: center; }
+  .nav-divider { height: 1px; background: var(--border); margin: 12px 4px; }
+
+  /* ---------- Main ---------- */
+  .main {
+    grid-area: main;
+    overflow-y: auto;
+    padding: 32px 48px 80px;
+  }
+  .section { display: none; animation: fadeIn .25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .section-header { margin-bottom: 28px; }
+  .section-header .crumb {
+    font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px;
+    font-weight: 700; margin-bottom: 8px;
+  }
+  .section-header h2 {
+    font-size: 30px; font-weight: 800; letter-spacing: -.5px;
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent-2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-header p { color: var(--muted); margin-top: 6px; max-width: 800px; }
+
+  /* ---------- Reusable ---------- */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: all .2s;
+  }
+  .card:hover { border-color: var(--border-2); }
+  .card h3 {
+    font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .card .muted { color: var(--muted); font-size: 13px; }
+
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 11px; font-weight: 600; color: var(--text);
+  }
+  .chip.accent { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-2); }
+  .chip.green  { background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.35); color: var(--green); }
+  .chip.amber  { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.35); color: var(--amber); }
+  .chip.red    { background: rgba(239,68,68,.12); border-color: rgba(239,68,68,.35); color: var(--red); }
+  .chip.purple { background: rgba(168,85,247,.12); border-color: rgba(168,85,247,.35); color: var(--purple); }
+  .chip.cyan   { background: rgba(6,182,212,.12); border-color: rgba(6,182,212,.35); color: var(--cyan); }
+  .chip.pink   { background: rgba(236,72,153,.12); border-color: rgba(236,72,153,.35); color: var(--pink); }
+
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-tile::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 80% at 50% 0%, var(--accent-bg) 0%, transparent 60%);
+  }
+  .stat-tile .num { font-size: 36px; font-weight: 800; color: var(--accent-2); position: relative; }
+  .stat-tile .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; margin-top: 4px; position: relative; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-2); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-size: 11px; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  td .yes { color: var(--green); font-weight: 700; }
+  td .no  { color: var(--red); opacity: .6; }
+  html[data-theme="light"] tr:hover td { background: rgba(0,0,0,.02); }
+
+  pre.code-block {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #c9d1e2;
+  }
+  html[data-theme="light"] pre.code-block { color: #2d3a4f; }
+  pre.code-block .k { color: #c084fc; }
+  pre.code-block .s { color: #86efac; }
+  pre.code-block .n { color: #fbbf24; }
+  pre.code-block .c { color: #6b7280; font-style: italic; }
+
+  .accordion .acc-item { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; background: var(--surface); }
+  .accordion .acc-head {
+    padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; font-weight: 600; user-select: none;
+    transition: background .15s;
+  }
+  .accordion .acc-head:hover { background: var(--surface-2); }
+  .accordion .acc-head .arrow { font-size: 12px; color: var(--muted); transition: transform .2s; }
+  .accordion .acc-item.open .arrow { transform: rotate(90deg); }
+  .accordion .acc-body { padding: 0 16px 14px; display: none; }
+  .accordion .acc-item.open .acc-body { display: block; }
+
+  .endpoint { font-family: "JetBrains Mono", monospace; font-size: 12px; padding: 6px 0; display: flex; gap: 10px; }
+  .endpoint .method {
+    font-weight: 800; min-width: 56px; padding: 2px 8px; border-radius: 4px;
+    text-align: center; font-size: 10px; letter-spacing: .5px;
+  }
+  .endpoint .method.GET    { background: rgba(34,197,94,.15); color: var(--green); }
+  .endpoint .method.POST   { background: rgba(59,130,246,.15); color: var(--accent); }
+  .endpoint .method.PUT    { background: rgba(245,158,11,.15); color: var(--amber); }
+  .endpoint .method.PATCH  { background: rgba(168,85,247,.15); color: var(--purple); }
+  .endpoint .method.DELETE { background: rgba(239,68,68,.15); color: var(--red); }
+  .endpoint .path  { color: var(--text); }
+  .endpoint .desc  { color: var(--muted); margin-left: auto; font-family: 'Inter', sans-serif; }
+
+  .role-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; transition: all .2s; cursor: default;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .role-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 8px 30px var(--accent-glow); }
+  .role-card .role-head { display: flex; align-items: center; gap: 12px; }
+  .role-card .role-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700;
+  }
+  .role-card h4 { font-size: 16px; }
+  .role-card .role-scope { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .role-card ul { list-style: none; font-size: 13px; color: var(--text); }
+  .role-card li { padding: 3px 0; padding-left: 18px; position: relative; }
+  .role-card li::before { content: "▸"; color: var(--accent-2); position: absolute; left: 0; }
+
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before { content: ""; position: absolute; left: 16px; top: 0; bottom: 0; width: 2px; background: var(--border-2); }
+  .timeline .step { position: relative; padding-bottom: 22px; }
+  .timeline .step::before {
+    content: ""; position: absolute; left: -32px; top: 4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg-2);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .timeline .step h5 { font-size: 14px; margin-bottom: 4px; }
+  .timeline .step .actor { font-size: 11px; color: var(--accent-2); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .timeline .step p { color: var(--muted); font-size: 13px; }
+
+  .tabs-h {
+    display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .tab-btn {
+    padding: 10px 16px; cursor: pointer; border: none; background: transparent;
+    color: var(--muted); font-size: 13px; font-weight: 600;
+    border-bottom: 2px solid transparent; transition: all .15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent-2); border-bottom-color: var(--accent); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+  .kpi {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; text-align: center;
+  }
+  .kpi .v { font-size: 22px; font-weight: 800; color: var(--accent-2); }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-top: 2px; }
+
+  .status-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--muted); margin-right: 6px;
+  }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .status-dot.bad { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+  .demo-btn {
+    padding: 10px 14px; border-radius: 8px;
+    border: 1px solid var(--accent); background: var(--accent-bg);
+    color: var(--accent-2); font-weight: 600; cursor: pointer; font-size: 13px;
+    transition: all .15s; font-family: inherit;
+  }
+  .demo-btn:hover { background: var(--accent); color: #fff; }
+  .demo-btn:active { transform: translateY(1px); }
+  .demo-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .json-viewer {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px; font-family: "JetBrains Mono", monospace; font-size: 12px;
+    max-height: 360px; overflow: auto; white-space: pre-wrap; word-wrap: break-word;
+    color: #c9d1e2;
+  }
+  html[data-theme="light"] .json-viewer { color: #2d3a4f; }
+  .json-viewer .jk { color: #60a5fa; }
+  .json-viewer .js { color: #86efac; }
+  .json-viewer .jn { color: #fbbf24; }
+  .json-viewer .jb { color: #f87171; }
+
+  #ml-map { width: 100%; height: 360px; border-radius: 8px; border: 1px solid var(--border); }
+
+  .matrix th:first-child, .matrix td:first-child { position: sticky; left: 0; background: var(--surface-2); z-index: 1; }
+  .matrix .yes { color: var(--green); font-size: 16px; }
+  .matrix .no  { color: var(--red); opacity: .35; }
+
+  /* ---------- Mermaid container ---------- */
+  .mermaid-wrap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; overflow: auto; text-align: center;
+  }
+  .mermaid svg { max-width: 100%; height: auto; }
+
+  /* ---------- Print ---------- */
+  @media print {
+    .app { display: block; height: auto; }
+    .topbar, .sidebar { display: none !important; }
+    .main { padding: 0; }
+    .section { display: block !important; page-break-after: always; padding: 20px; }
+    body { background: #fff; color: #000; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; grid-template-areas: "topbar" "main"; }
+    .sidebar { display: none; }
+    .main { padding: 20px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- ============== TOPBAR ============== -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <div class="logo">SN</div>
+      <div>
+        <h1>SafeNet Adama UPIIS</h1>
+        <span class="sub">Defense Presentation · v1.0</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-theme" title="Toggle theme (T)">◐</button>
+      <button class="icon-btn" id="btn-fullscreen" title="Fullscreen (F)">⛶</button>
+      <button class="icon-btn" id="btn-print" title="Print / Export PDF (P)">⎙</button>
+    </div>
+  </header>
+
+  <!-- ============== SIDEBAR ============== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="label">Sections</span>
+    </div>
+    <nav id="nav">
+      <div class="nav-item active" data-target="overview">    <span class="num">1</span><span class="icon">⌂</span>Overview</div>
+      <div class="nav-item" data-target="architecture">       <span class="num">2</span><span class="icon">⎙</span>Architecture</div>
+      <div class="nav-item" data-target="roles">              <span class="num">3</span><span class="icon">☷</span>User Roles</div>
+      <div class="nav-item" data-target="backend">            <span class="num">4</span><span class="icon">⚙</span>Backend</div>
+      <div class="nav-item" data-target="frontend">           <span class="num">5</span><span class="icon">◧</span>Frontend</div>
+      <div class="nav-divider"></div>
+      <div class="sidebar-header"><span class="label">AI / ML (Defense)</span></div>
+      <div class="nav-item" data-target="ml-exec">            <span class="num">6</span><span class="icon">★</span>AI Overview</div>
+      <div class="nav-item" data-target="ml-deep">            <span class="num">7</span><span class="icon">⚛</span>AI Deep Dive</div>
+      <div class="nav-item" data-target="ml-demo">            <span class="num">8</span><span class="icon">▶</span>Live Demo</div>
+      <div class="nav-divider"></div>
+      <div class="nav-item" data-target="database">           <span class="num">9</span><span class="icon">▤</span>Database</div>
+      <div class="nav-item" data-target="workflow">           <span class="num">0</span><span class="icon">⇄</span>Case Lifecycle</div>
+      <div class="nav-item" data-target="qa">                 <span class="num">?</span><span class="icon">✦</span>Q&amp;A</div>
+    </nav>
+  </aside>
+
+  <!-- ============== MAIN ============== -->
+  <main class="main" id="main">
+
+    <!-- =========================================== -->
+    <!-- SECTION 1: OVERVIEW                         -->
+    <!-- =========================================== -->
+    <section class="section active" id="overview">
+      <div class="section-header">
+        <div class="crumb">01 · Overview</div>
+        <h2>SafeNet Adama UPIIS</h2>
+        <p>Urban Police Integrated Information System for the Adama City Police Force — replacing paper-based processes with a modern, real-time, AI-augmented digital ecosystem.</p>
+      </div>
+
+      <div class="grid grid-4" style="margin-bottom: 28px;">
+        <div class="stat-tile"><div class="num">3</div><div class="lbl">Microservices</div></div>
+        <div class="stat-tile"><div class="num">6</div><div class="lbl">User Roles</div></div>
+        <div class="stat-tile"><div class="num">13</div><div class="lbl">API Modules</div></div>
+        <div class="stat-tile"><div class="num">11</div><div class="lbl">Data Models</div></div>
+        <div class="stat-tile"><div class="num">3</div><div class="lbl">ML Algorithms</div></div>
+        <div class="stat-tile"><div class="num">17</div><div class="lbl">UI Page Groups</div></div>
+      </div>
+
+      <h3 style="margin: 8px 0 14px;">Why SafeNet</h3>
+      <div class="grid grid-3" style="margin-bottom: 28px;">
+        <div class="card">
+          <h3><span class="chip accent">01</span> Paper → Digital</h3>
+          <p class="muted">Eliminates handwritten FIRs, evidence logs, and patrol books. Every record is searchable, traceable, and tamper-evident.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip green">02</span> Real-time Operations</h3>
+          <p class="muted">Socket.io powers instant alerts, live patrol GPS tracking, and live case updates across stations.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip purple">03</span> Predictive AI</h3>
+          <p class="muted">K-Means + DBSCAN + Random Forest forecast crime hotspots so commanders allocate patrols proactively.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip amber">04</span> Auditable</h3>
+          <p class="muted">Every action is recorded in an immutable audit log with user, timestamp, IP, and entity diff.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip cyan">05</span> Citizen Portal</h3>
+          <p class="muted">Public can submit reports, track case status, view wanted/missing registries, and check safety maps.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip pink">06</span> Role-Based Access</h3>
+          <p class="muted">Six distinct roles, each with granular permissions enforced both server-side (JWT + RBAC) and client-side.</p>
+        </div>
+      </div>
+
+      <h3 style="margin: 8px 0 14px;">Core Workflow at a Glance</h3>
+      <div class="card">
+        <pre class="code-block mono" style="margin: 0; white-space: pre-wrap;">
+Citizen Report  ──►  CSO Review  ──►  FIR Creation  ──►  Commander Dashboard
+       │                                                          │
+       └──────────────────  Public Status Tracking  ◄──────────────┘
+                                                                   ▼
+                                                    AI-Powered Assignment Suggestions
+                                                    (Workload · Expertise · Proximity)
+                                                                   │
+                                                                   ▼
+              Commander Approval  ◄──  Investigation  ──►  Evidence Collection
+                      │                       │
+                      ▼                       ▼
+                 Case Closure          Suspect Identification</pre>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 2: ARCHITECTURE                     -->
+    <!-- =========================================== -->
+    <section class="section" id="architecture">
+      <div class="section-header">
+        <div class="crumb">02 · Architecture</div>
+        <h2>System Architecture</h2>
+        <p>Three independent microservices communicating over HTTPS / WebSocket, sharing a single MongoDB data layer.</p>
+      </div>
+
+      <div class="mermaid-wrap" style="margin-bottom: 24px;">
+        <div class="mermaid">
+flowchart TB
+    subgraph clients [Clients]
+      WebUI[Web Portal<br/>React 19 + Vite]
+      Mobile[Mobile App<br/>React Native]
+      Public[Public Portal<br/>Citizen Access]
+    end
+
+    subgraph backend [Backend Service · Port 5000]
+      API[Express REST API<br/>13 Modules · JWT · RBAC]
+      Sockets[Socket.io Server<br/>Real-time Events]
+      Audit[Audit Log Middleware]
+    end
+
+    subgraph ml [ML Service · Port 5001]
+      Flask[Flask API]
+      Pipeline[HotspotPipeline<br/>K-Means · DBSCAN · RF]
+      Scheduler[APScheduler<br/>Auto-retrain · 3d]
+    end
+
+    subgraph data [Data Layer]
+      Mongo[("MongoDB<br/>11 Collections")]
+      Files[(File Storage<br/>Cloudinary + Local)]
+      Models[(Joblib Models<br/>kmeans · rf · scaler)]
+    end
+
+    WebUI -->|"HTTPS REST"| API
+    WebUI -->|"WebSocket"| Sockets
+    Mobile -->|"HTTPS REST"| API
+    Public -->|"HTTPS REST"| API
+
+    API --> Mongo
+    API --> Files
+    API -->|"HTTP"| Flask
+    Sockets --> Mongo
+    Audit --> Mongo
+
+    Flask --> Pipeline
+    Pipeline --> Mongo
+    Pipeline --> Models
+    Scheduler --> Pipeline
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <h3><span class="chip accent">Backend</span> Node.js · 5000</h3>
+          <p class="muted">Express REST API + Socket.io. Owns all business logic, authentication, RBAC, audit logging, file uploads, and ML orchestration.</p>
+          <div style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="chip">Express 4.21</span>
+            <span class="chip">Mongoose 8.9</span>
+            <span class="chip">JWT 9.0</span>
+            <span class="chip">Socket.io 4.8</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3><span class="chip green">Frontend</span> React 19 · 5173</h3>
+          <p class="muted">TypeScript SPA with Tailwind CSS, Radix UI primitives, Leaflet maps, and Recharts dashboards. Role-aware routing.</p>
+          <div style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="chip">React 19.2</span>
+            <span class="chip">Vite 8</span>
+            <span class="chip">Tailwind 4</span>
+            <span class="chip">Leaflet 1.9</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3><span class="chip purple">ML Service</span> Python · 5001</h3>
+          <p class="muted">Flask microservice running scikit-learn pipelines. Auto-retrains every 3 days. Persists models with joblib, hotspots in MongoDB.</p>
+          <div style="margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="chip">Flask 3.1</span>
+            <span class="chip">scikit-learn 1.6</span>
+            <span class="chip">APScheduler</span>
+            <span class="chip">PyMongo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h3>Why Microservices?</h3>
+        <ul style="font-size: 13px; padding-left: 18px; color: var(--text);">
+          <li><b>Polyglot:</b> JS for web concerns, Python for ML — each service uses the best ecosystem.</li>
+          <li><b>Independent scaling:</b> ML service can scale vertically (CPU-bound) while the API scales horizontally (I/O-bound).</li>
+          <li><b>Fault isolation:</b> A model retrain failure cannot crash the case-management API.</li>
+          <li><b>Deployment freedom:</b> Each service ships in its own container (see Dockerfiles in <code>backend/</code> and <code>ml-service/</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 3: USER ROLES                       -->
+    <!-- =========================================== -->
+    <section class="section" id="roles">
+      <div class="section-header">
+        <div class="crumb">03 · Access Control</div>
+        <h2>User Roles &amp; Permissions</h2>
+        <p>Six distinct roles, enforced server-side with JWT + RBAC middleware and mirrored client-side via role-aware routing.</p>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom: 28px;">
+        <div class="role-card">
+          <div class="role-head">
+            <div class="role-icon" style="background: rgba(6,182,212,.18); color: var(--cyan);">👤</div>
+            <div><h4>Public User</h4><div class="role-scope">Citizen · No Auth</div></div>
+          </div>
+          <ul>
+            <li>Submit crime reports</li>
+            <li>Track case by number</li>
+            <li>View wanted &amp; missing registries</li>
+            <li>View safety hotspot map</li>
+          </ul>
+        </div>
+        <div class="role-card">
+          <div class="role-head">
+            <div class="role-icon" style="background: rgba(34,197,94,.18); color: var(--green);">🎧</div>
+            <div><h4>CSO</h4><div class="role-scope">Customer Service Officer</div></div>
+          </div>
+          <ul>
+            <li>Review &amp; verify public reports</li>
+            <li>Create official FIRs</li>
+            <li>Add CSO notes</li>
+            <li>Forward cases to admins</li>
+          </ul>
+        </div>
+        <div class="role-card">
+          <div class="role-head">
+            <div class="role-icon" style="background: rgba(59,130,246,.18); color: var(--accent);">👮</div>
+            <div><h4>Officer</h4><div class="role-scope">Field · Patrol</div></div>
+          </div>
+          <ul>
+            <li>Patrol start/end + GPS</li>
+            <li>Field evidence collection</li>
+            <li>National ID verification</li>
+            <li>Acknowledge alerts</li>
+          </ul>
+        </div>
+        <div class="role-card">
+          <div class="role-head">
+            <div class="role-icon" style="background: rgba(168,85,247,.18); color: var(--purple);">🔍</div>
+            <div><h4>Investigator</h4><div class="role-scope">Case Owner</div></div>
+          </div>
+          <ul>
+            <li>Full case file access</li>
+            <li>Link suspects, persons, evidence</li>
+            <li>Update case status</li>
+            <li>Submit for review</li>
+          </ul>
+        </div>
+        <div class="role-card">
+          <div class="role-head">
+            <div class="role-icon" style="background: rgba(245,158,11,.18); color: var(--amber);">👔</div>
+            <div><h4>Administrator</h4><div class="role-scope">Operational Mgmt</div></div>
+          </div>
+          <ul>
+            <li>Assign cases to investigators</li>
+            <li>Manage users &amp; stations</li>
+            <li>Generate reports</li>
+            <li>Access audit logs</li>
+          </ul>
+        </div>
+        <div class="role-card">
+          <div class="role-head">
+            <div class="role-icon" style="background: rgba(236,72,153,.18); color: var(--pink);">⭐</div>
+            <div><h4>Commander</h4><div class="role-scope">Strategic · Final Authority</div></div>
+          </div>
+          <ul>
+            <li>Intelligent case assignment dashboard</li>
+            <li>AI-powered officer suggestions</li>
+            <li>City-wide alert broadcast</li>
+            <li>Approve case closures</li>
+            <li>Strategic analytics</li>
+            <li>Full system oversight</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin: 8px 0 14px;">Permission Matrix</h3>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Public</th><th>CSO</th><th>Officer</th><th>Investigator</th><th>Admin</th><th>Commander</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body">
+            <!-- Populated by JS to keep markup terse -->
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin: 28px 0 14px;">End-to-End Case Workflow by Role</h3>
+      <div class="card">
+        <div class="timeline">
+          <div class="step">
+            <div class="actor">Public</div>
+            <h5>Crime Report Submitted</h5>
+            <p>Citizen submits via public portal. Optional reporter info captured (national ID, name, phone, email).</p>
+          </div>
+          <div class="step">
+            <div class="actor">CSO</div>
+            <h5>Verification &amp; FIR Creation</h5>
+            <p>CSO contacts reporter, verifies details, and creates an official FIR (auto-generated <code>FIR-YYYY-####</code> number). Status: <code>pending → registered</code>.</p>
+          </div>
+          <div class="step">
+            <div class="actor">Commander</div>
+            <h5>Intelligent Case Assignment</h5>
+            <p>Commander views unassigned cases in dedicated dashboard. AI-powered assignment service scores officers (0-150 points) based on: current workload (50%), crime type expertise (30%), performance history (10%), and proximity to incident (10%). Commander reviews top 5 suggestions with visual indicators and assigns with one click. Status: <code>registered → assigned</code>.</p>
+          </div>
+          <div class="step">
+            <div class="actor">Officer</div>
+            <h5>Field Response</h5>
+            <p>Officers receive Socket.io alert, start patrol, collect physical/digital evidence (auto-stamped with QR code + GPS + chain-of-custody).</p>
+          </div>
+          <div class="step">
+            <div class="actor">Investigator</div>
+            <h5>Investigation</h5>
+            <p>Reviews evidence, interviews persons, links suspects from the criminal records database. Status: <code>assigned → investigating → under_review</code>.</p>
+          </div>
+          <div class="step">
+            <div class="actor">Commander</div>
+            <h5>Closure Approval</h5>
+            <p>Commander reviews investigation report and approves closure. Status: <code>under_review → pending_closure → closed</code>. Audit log immutable.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 4: BACKEND                          -->
+    <!-- =========================================== -->
+    <section class="section" id="backend">
+      <div class="section-header">
+        <div class="crumb">04 · Service</div>
+        <h2>Backend Service</h2>
+        <p>Node.js + Express REST API · MongoDB · Socket.io · 13 modules · JWT-secured · audit-logged.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
+        <span class="chip accent">Node.js</span>
+        <span class="chip accent">Express 4.21</span>
+        <span class="chip accent">MongoDB · Mongoose 8.9</span>
+        <span class="chip accent">JWT 9.0</span>
+        <span class="chip accent">Socket.io 4.8</span>
+        <span class="chip accent">Multer · Cloudinary</span>
+        <span class="chip accent">Helmet · CORS</span>
+        <span class="chip accent">Nodemailer</span>
+        <span class="chip accent">Swagger</span>
+        <span class="chip accent">express-validator</span>
+      </div>
+
+      <h3 style="margin-bottom: 14px;">13 API Modules</h3>
+      <div class="accordion" id="api-accordion"><!-- populated by JS --></div>
+
+      <div class="grid grid-2" style="margin-top: 28px;">
+        <div class="card">
+          <h3>🔐 Security Stack</h3>
+          <ul style="font-size: 13px; padding-left: 18px;">
+            <li><b>JWT Authentication:</b> Access + refresh tokens, <code>HS256</code> signed, blacklist support.</li>
+            <li><b>RBAC:</b> Middleware checks role on every protected route (<code>authorize(['admin','commander'])</code>).</li>
+            <li><b>Password hashing:</b> bcryptjs · 12 salt rounds.</li>
+            <li><b>Rate limiting:</b> 100 requests / 15 min per IP via <code>apiLimiter</code>.</li>
+            <li><b>Helmet:</b> CSP, HSTS, X-Frame-Options, X-Content-Type-Options.</li>
+            <li><b>Input validation:</b> express-validator on every body/param.</li>
+            <li><b>Audit log middleware:</b> Records who, what, when, IP, before/after on every mutation.</li>
+            <li><b>CORS:</b> Origin allow-list driven by <code>CORS_ORIGIN</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>⚡ Real-time Events (Socket.io)</h3>
+          <ul style="font-size: 13px; padding-left: 18px;">
+            <li><code>case:created</code> — new FIR registered</li>
+            <li><code>case:updated</code> — status / assignment / notes changed</li>
+            <li><code>alert:new</code> — broadcast to officers</li>
+            <li><code>alert:acknowledged</code> — officer ack received</li>
+            <li><code>patrol:started</code> · <code>patrol:ended</code></li>
+            <li><code>patrol:location</code> — live GPS update</li>
+            <li><code>evidence:custody</code> — chain-of-custody change</li>
+            <li><code>hotspot:updated</code> — ML retrain finished, new polygons</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h3>Service Layer Highlights</h3>
+        <p class="muted">Beyond controllers, the backend ships dedicated services for cross-cutting concerns:</p>
+        <div class="grid grid-3" style="margin-top: 12px;">
+          <div><span class="chip green">cloudinary.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">Evidence media upload + transformation</p></div>
+          <div><span class="chip amber">email.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">Password reset, account notifications</p></div>
+          <div><span class="chip purple">fayda.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">National ID lookup integration</p></div>
+          <div><span class="chip red">alertEscalation.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">Auto-escalates unacknowledged alerts</p></div>
+          <div><span class="chip accent">caseAssignment.service</span><p class="muted" style="font-size: 12px; margin-top: 4px;">AI-powered officer assignment scoring</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 5: FRONTEND                         -->
+    <!-- =========================================== -->
+    <section class="section" id="frontend">
+      <div class="section-header">
+        <div class="crumb">05 · Service</div>
+        <h2>Frontend Application</h2>
+        <p>React 19 + TypeScript + Vite · Tailwind CSS · Radix UI · Leaflet · Recharts · Socket.io client · i18next.</p>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
+        <span class="chip green">React 19.2</span>
+        <span class="chip green">TypeScript 5.9</span>
+        <span class="chip green">Vite 8</span>
+        <span class="chip green">Tailwind 4</span>
+        <span class="chip green">Radix UI</span>
+        <span class="chip green">React Router 7</span>
+        <span class="chip green">Axios</span>
+        <span class="chip green">Socket.io Client</span>
+        <span class="chip green">Leaflet</span>
+        <span class="chip green">Recharts</span>
+        <span class="chip green">i18next</span>
+        <span class="chip green">Framer Motion</span>
+      </div>
+
+      <h3 style="margin-bottom: 14px;">17 Page Groups</h3>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3><span class="chip cyan">Public</span> No Auth</h3>
+          <ul style="font-size: 13px; padding-left: 18px; color: var(--text);">
+            <li>Landing Page <code>/</code></li>
+            <li>Report Crime <code>/report</code></li>
+            <li>Wanted Persons <code>/wanted</code></li>
+            <li>Missing Persons <code>/missing</code></li>
+            <li>Safety Map <code>/safety</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="chip amber">Auth</span> Login Flow</h3>
+          <ul style="font-size: 13px; padding-left: 18px; color: var(--text);">
+            <li>Login <code>/login</code></li>
+            <li>Forgot Password <code>/forgot-password</code></li>
+            <li>Reset Password <code>/reset-password/:token</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="chip accent">Protected</span> Auth + Role</h3>
+          <ul style="font-size: 13px; padding-left: 18px; color: var(--text);">
+            <li>Dashboard</li>
+            <li>Cases (list / detail / create)</li>
+            <li>Evidence (list / detail)</li>
+            <li>Alerts (list / detail)</li>
+            <li>Patrols</li>
+            <li>Stations</li>
+            <li>Criminal Records</li>
+            <li>Persons</li>
+            <li>Reports</li>
+            <li>Hotspots</li>
+            <li>Profile</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="chip pink">Admin/Commander</span> Restricted</h3>
+          <ul style="font-size: 13px; padding-left: 18px; color: var(--text);">
+            <li>Users management <code>/users</code></li>
+            <li>Audit logs <code>/audit-logs</code></li>
+            <li>Case Assignments <code>/commander/assignments</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin: 28px 0 14px;">Role-Based Routing (excerpt)</h3>
+      <pre class="code-block"><span class="c">// frontend/src/App.tsx</span>
+&lt;Route path=<span class="s">"/users"</span> element={
+  &lt;<span class="k">RoleRoute</span> allowed={[<span class="s">"admin"</span>, <span class="s">"commander"</span>]}&gt;
+    &lt;<span class="k">UsersPage</span> /&gt;
+  &lt;/<span class="k">RoleRoute</span>&gt;
+} /&gt;
+
+&lt;Route path=<span class="s">"/audit-logs"</span> element={
+  &lt;<span class="k">RoleRoute</span> allowed={[<span class="s">"admin"</span>, <span class="s">"commander"</span>]}&gt;
+    &lt;<span class="k">AuditLogsPage</span> /&gt;
+  &lt;/<span class="k">RoleRoute</span>&gt;
+} /&gt;</pre>
+
+      <div class="grid grid-2" style="margin-top: 24px;">
+        <div class="card">
+          <h3>🗺 Map Visualization</h3>
+          <p class="muted">Leaflet renders crime hotspot polygons (color-coded by risk level), live patrol routes (Socket.io stream), station markers, and case incident pins. Heat-map overlay supported via <code>leaflet.heat</code>.</p>
+        </div>
+        <div class="card">
+          <h3>📊 Dashboards</h3>
+          <p class="muted">Recharts renders crime-trend line charts, role-segmented stats, and station performance KPIs. Each role sees a tailored dashboard derived from <code>AuthContext</code>.</p>
+        </div>
+        <div class="card">
+          <h3>🌐 Internationalization</h3>
+          <p class="muted">i18next with locale files in <code>src/locales/</code>. Ready for Amharic + Afaan Oromo. Language switcher in topbar persists choice in <code>localStorage</code>.</p>
+        </div>
+        <div class="card">
+          <h3>📡 Real-time Sync</h3>
+          <p class="muted">Socket.io client subscribes to events on login. UI re-renders cases/alerts on push events without polling. Reconnection &amp; back-off handled by <code>lib/socket.ts</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 6: AI/ML EXECUTIVE                  -->
+    <!-- =========================================== -->
+    <section class="section" id="ml-exec">
+      <div class="section-header">
+        <div class="crumb">06 · AI / ML · Executive</div>
+        <h2>AI &amp; Machine Learning — The Big Picture</h2>
+        <p>SafeNet uses unsupervised + supervised learning on geo-located case data to forecast where crime is most likely to occur — turning historical reports into proactive patrol decisions.</p>
+      </div>
+
+      <div class="card" style="background: linear-gradient(135deg, var(--accent-bg), transparent); border-color: var(--accent); margin-bottom: 24px;">
+        <h3 style="font-size: 18px;">🎯 The Problem We Solve</h3>
+        <p>Traditional policing is <b>reactive</b> — officers respond after a crime is reported. With limited resources, commanders cannot intuit which neighbourhoods need extra patrol on which days, at which hours. SafeNet's ML layer transforms historical case data into <b>actionable, geo-temporal risk forecasts</b>.</p>
+      </div>
+
+      <h3 style="margin: 8px 0 14px;">How It Works — In Plain English</h3>
+      <div class="grid grid-4" style="margin-bottom: 28px;">
+        <div class="card">
+          <div class="chip accent" style="margin-bottom: 8px;">Step 1</div>
+          <h3>Listen</h3>
+          <p class="muted">Pull every geo-located case from MongoDB (lat/lng, time, type, priority).</p>
+        </div>
+        <div class="card">
+          <div class="chip green" style="margin-bottom: 8px;">Step 2</div>
+          <h3>Learn</h3>
+          <p class="muted">Cluster crimes by location and density; train a classifier to recognise patterns.</p>
+        </div>
+        <div class="card">
+          <div class="chip purple" style="margin-bottom: 8px;">Step 3</div>
+          <h3>Forecast</h3>
+          <p class="muted">Generate hotspot polygons with risk levels (low / medium / high / critical) and confidence scores.</p>
+        </div>
+        <div class="card">
+          <div class="chip amber" style="margin-bottom: 8px;">Step 4</div>
+          <h3>Act</h3>
+          <p class="muted">Commanders see hotspots on the map, assign patrols accordingly. Officers receive contextual alerts.</p>
+        </div>
+      </div>
+
+      <h3 style="margin: 8px 0 14px;">Business Value</h3>
+      <div class="grid grid-3" style="margin-bottom: 28px;">
+        <div class="card">
+          <h3>🚓 Proactive Patrols</h3>
+          <p class="muted">Resource allocation guided by data, not guesswork. Higher visibility in predicted hotspots reduces opportunistic crime.</p>
+        </div>
+        <div class="card">
+          <h3>⏱ Faster Response</h3>
+          <p class="muted">Officers are pre-positioned in high-risk zones, cutting average response times for incidents that do occur.</p>
+        </div>
+        <div class="card">
+          <h3>📈 Evidence-Based Planning</h3>
+          <p class="muted">Quarterly resource &amp; budget decisions backed by quantitative crime-trend analysis, not anecdote.</p>
+        </div>
+        <div class="card">
+          <h3>🔍 Pattern Discovery</h3>
+          <p class="muted">DBSCAN finds emerging crime clusters that human analysts would miss until too late.</p>
+        </div>
+        <div class="card">
+          <h3>🧠 Self-Improving</h3>
+          <p class="muted">APScheduler retrains every 3 days. The system gets smarter with every new case logged, automatically.</p>
+        </div>
+        <div class="card">
+          <h3>🛡 Citizen Safety</h3>
+          <p class="muted">Public safety map shows hotspots so residents make informed mobility decisions — transparency builds trust.</p>
+        </div>
+      </div>
+
+      <h3 style="margin: 8px 0 14px;">Why These Algorithms?</h3>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3><span class="chip accent">K-Means</span></h3>
+          <p class="muted">Fast, deterministic <b>centroid clustering</b> — perfect for identifying a fixed number of city-level crime concentration zones with clean, convex boundaries.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip purple">DBSCAN</span></h3>
+          <p class="muted">Density-based — <b>finds arbitrary-shaped clusters</b> and labels outliers as noise. Catches emerging micro-hotspots K-Means would average away.</p>
+        </div>
+        <div class="card">
+          <h3><span class="chip green">Random Forest</span></h3>
+          <p class="muted">Supervised ensemble — predicts the <b>likely crime type</b> at any (lat, lng, time) point. Robust to noise, gives feature importance for explainability.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 7: AI/ML DEEP DIVE                  -->
+    <!-- =========================================== -->
+    <section class="section" id="ml-deep">
+      <div class="section-header">
+        <div class="crumb">07 · AI / ML · Technical</div>
+        <h2>AI / ML — Technical Deep Dive</h2>
+        <p>The full pipeline as implemented in <code>ml-service/pipeline.py</code> — algorithms, feature engineering, evaluation, and persistence.</p>
+      </div>
+
+      <h3 style="margin-bottom: 14px;">📐 Pipeline Overview</h3>
+      <div class="mermaid-wrap" style="margin-bottom: 28px;">
+        <div class="mermaid">
+flowchart LR
+    A[("MongoDB<br/>cases")] --> B[Fetch geo-located cases]
+    B --> C{"Min 10 cases?"}
+    C -- No --> X[Abort retrain]
+    C -- Yes --> D[Stratified split<br/>80% train · 20% test]
+    D --> E1[K-Means<br/>n_clusters=5]
+    D --> E2[DBSCAN<br/>eps=0.3 · minS=2]
+    D --> F[Feature engineering<br/>spatial + temporal + case]
+    F --> G[RandomizedSearchCV<br/>Random Forest]
+    E1 --> H[Silhouette score]
+    E2 --> H
+    G --> I[Accuracy · Precision<br/>Recall · F1 · Confusion]
+    H --> J[Convex hull polygons]
+    I --> J
+    J --> K[("MongoDB<br/>hotspots")]
+    G --> L[("models/*.joblib")]
+    E1 --> L
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 14px;">🔬 Algorithms</h3>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="tabs-h" style="padding: 0 16px;">
+          <button class="tab-btn active" data-tab="alg-kmeans">K-Means</button>
+          <button class="tab-btn" data-tab="alg-dbscan">DBSCAN</button>
+          <button class="tab-btn" data-tab="alg-rf">Random Forest</button>
+        </div>
+        <div style="padding: 8px 20px 20px;">
+
+          <div class="tab-pane active" id="alg-kmeans">
+            <h3>K-Means Clustering</h3>
+            <p class="muted" style="margin-bottom: 12px;">Partitions <code>n</code> case coordinates into <code>k</code> spatial groups by minimising within-cluster sum-of-squares (inertia). Centroids represent crime concentration cores.</p>
+            <div class="kpi-row">
+              <div class="kpi"><div class="v">5</div><div class="l">Default k</div></div>
+              <div class="kpi"><div class="v">42</div><div class="l">Random state</div></div>
+              <div class="kpi"><div class="v">10</div><div class="l">n_init</div></div>
+              <div class="kpi"><div class="v">Convex Hull</div><div class="l">Polygon shape</div></div>
+            </div>
+            <pre class="code-block"><span class="c"># pipeline.py · _train_kmeans</span>
+<span class="k">self</span>.kmeans_model = <span class="k">KMeans</span>(
+    n_clusters=<span class="n">5</span>,
+    random_state=<span class="n">42</span>,
+    n_init=<span class="n">10</span>
+)
+labels = <span class="k">self</span>.kmeans_model.fit_predict(scaled_train)
+score  = silhouette_score(scaled_test, test_labels)  <span class="c"># quality eval</span></pre>
+            <p class="muted" style="margin-top: 10px;">Cluster boundaries are converted to <b>convex hull polygons</b> via <code>scipy.spatial.ConvexHull</code> for direct rendering on Leaflet maps.</p>
+          </div>
+
+          <div class="tab-pane" id="alg-dbscan">
+            <h3>DBSCAN — Density-Based Spatial Clustering</h3>
+            <p class="muted" style="margin-bottom: 12px;">Groups points whose neighbourhoods are dense (≥ <code>min_samples</code> within radius <code>eps</code>) and labels low-density points as noise (-1). No need to pre-specify cluster count.</p>
+            <div class="kpi-row">
+              <div class="kpi"><div class="v">0.3</div><div class="l">eps (radius)</div></div>
+              <div class="kpi"><div class="v">2</div><div class="l">min_samples</div></div>
+              <div class="kpi"><div class="v">-1</div><div class="l">Noise label</div></div>
+              <div class="kpi"><div class="v">Arbitrary</div><div class="l">Cluster shape</div></div>
+            </div>
+            <pre class="code-block"><span class="c"># pipeline.py · _train_dbscan</span>
+<span class="k">self</span>.dbscan_model = <span class="k">DBSCAN</span>(eps=<span class="n">0.3</span>, min_samples=<span class="n">2</span>)
+labels  = <span class="k">self</span>.dbscan_model.fit_predict(scaled_train)
+n_clust = <span class="k">len</span>(<span class="k">set</span>(labels)) - (<span class="n">1</span> <span class="k">if</span> -<span class="n">1</span> <span class="k">in</span> labels <span class="k">else</span> <span class="n">0</span>)
+noise   = (labels == -<span class="n">1</span>).sum()</pre>
+            <p class="muted" style="margin-top: 10px;">Critical for catching <b>emerging hotspots</b> — small, irregular clusters that K-Means would absorb into a larger neighbour.</p>
+          </div>
+
+          <div class="tab-pane" id="alg-rf">
+            <h3>Random Forest Classifier — Crime Type Prediction</h3>
+            <p class="muted" style="margin-bottom: 12px;">Supervised ensemble of decision trees. Predicts crime type at any location/time from spatial + temporal + case features. Tuned with <code>RandomizedSearchCV</code> over 5-fold stratified CV.</p>
+            <div class="kpi-row">
+              <div class="kpi"><div class="v">80/20</div><div class="l">Train/test</div></div>
+              <div class="kpi"><div class="v">Stratified</div><div class="l">Split type</div></div>
+              <div class="kpi"><div class="v">Weighted F1</div><div class="l">Optimised metric</div></div>
+              <div class="kpi"><div class="v">5-fold</div><div class="l">CV</div></div>
+            </div>
+            <pre class="code-block"><span class="c"># pipeline.py · supervised training (excerpt)</span>
+search = <span class="k">RandomizedSearchCV</span>(
+    estimator=<span class="k">Pipeline</span>([(<span class="s">"prep"</span>, prep), (<span class="s">"rf"</span>, <span class="k">RandomForestClassifier</span>())]),
+    param_distributions={
+        <span class="s">"rf__n_estimators"</span>: [<span class="n">100</span>, <span class="n">200</span>, <span class="n">300</span>],
+        <span class="s">"rf__max_depth"</span>:    [<span class="k">None</span>, <span class="n">10</span>, <span class="n">20</span>, <span class="n">30</span>],
+        <span class="s">"rf__min_samples_split"</span>: [<span class="n">2</span>, <span class="n">5</span>, <span class="n">10</span>],
+    },
+    n_iter=<span class="n">12</span>, cv=<span class="k">StratifiedKFold</span>(<span class="n">5</span>),
+    scoring=<span class="s">"f1_weighted"</span>, random_state=<span class="n">42</span>
+)
+search.fit(X_train, y_train)</pre>
+            <p class="muted" style="margin-top: 10px;">A <code>DummyClassifier(strategy="stratified")</code> baseline is also trained — defense talking point: we can prove the RF beats random guessing.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <h3 style="margin: 28px 0 14px;">🧪 Feature Engineering</h3>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table>
+          <thead>
+            <tr><th>Family</th><th>Feature</th><th>Source</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="chip accent">Spatial</span></td><td><code>lat</code>, <code>lng</code></td><td>case.location.coordinates</td><td>Raw GeoJSON Point</td></tr>
+            <tr><td><span class="chip accent">Spatial</span></td><td><code>lat_x_lng</code></td><td>derived</td><td>Captures lat-lng interaction</td></tr>
+            <tr><td><span class="chip accent">Spatial</span></td><td><code>distance_to_center</code></td><td>derived</td><td>Euclidean to city centroid</td></tr>
+            <tr><td><span class="chip accent">Spatial</span></td><td><code>lat_bin</code>, <code>lng_bin</code></td><td>derived</td><td>Rounded to 3 decimals → categorical bin</td></tr>
+            <tr><td><span class="chip purple">Temporal</span></td><td><code>hour</code></td><td>case.createdAt</td><td>0–23, defaults to 12 if missing</td></tr>
+            <tr><td><span class="chip purple">Temporal</span></td><td><code>day_of_week</code></td><td>case.createdAt</td><td>0–6 (Mon=0)</td></tr>
+            <tr><td><span class="chip purple">Temporal</span></td><td><code>month</code></td><td>case.createdAt</td><td>1–12</td></tr>
+            <tr><td><span class="chip purple">Temporal</span></td><td><code>is_weekend</code></td><td>derived</td><td>Binary (Sat/Sun)</td></tr>
+            <tr><td><span class="chip green">Case</span></td><td><code>priority</code></td><td>case.priority</td><td>low / medium / high / critical → ordinal</td></tr>
+            <tr><td><span class="chip green">Case</span></td><td><code>status</code></td><td>case.status</td><td>One of 8 statuses</td></tr>
+            <tr><td><span class="chip green">Case</span></td><td><code>crime_type</code></td><td>case.crimeType</td><td>Target label (13 classes)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin: 28px 0 14px;">📊 Sample Evaluation Metrics</h3>
+      <p class="muted" style="margin-bottom: 14px;">The chart below shows representative metrics returned from <code>GET /api/ml/evaluation</code>. Switch to the <b>Live Demo</b> tab to fetch real numbers from your running service.</p>
+      <div class="grid grid-2" style="margin-bottom: 24px;">
+        <div class="card"><h3>Random Forest — Train vs. Test</h3><canvas id="rf-metrics-chart" height="220"></canvas></div>
+        <div class="card"><h3>Top Feature Importances</h3><canvas id="rf-importance-chart" height="220"></canvas></div>
+      </div>
+      <div class="grid grid-2" style="margin-bottom: 24px;">
+        <div class="card"><h3>Confusion Matrix (sample)</h3><div id="confusion-matrix" style="margin-top: 10px;"></div></div>
+        <div class="card">
+          <h3>K-Means / DBSCAN — Cluster Quality</h3>
+          <canvas id="cluster-chart" height="220"></canvas>
+        </div>
+      </div>
+
+      <h3 style="margin: 28px 0 14px;">🔁 Auto-Retraining</h3>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>APScheduler · Background Job</h3>
+          <p class="muted">Models are retrained every <code>RETRAIN_INTERVAL_DAYS</code> (default = 3). Training runs in a background thread; the API stays responsive throughout.</p>
+          <pre class="code-block"><span class="c"># app.py</span>
+scheduler = <span class="k">BackgroundScheduler</span>(daemon=<span class="k">True</span>)
+scheduler.add_job(
+    scheduled_retrain,
+    trigger=<span class="s">"interval"</span>,
+    days=<span class="k">RETRAIN_INTERVAL_DAYS</span>,
+    id=<span class="s">"auto_retrain"</span>,
+    replace_existing=<span class="k">True</span>,
+)
+scheduler.start()</pre>
+        </div>
+        <div class="card">
+          <h3>Manual Override + Persistence</h3>
+          <p class="muted">Admins can force retraining via <code>POST /api/ml/retrain</code>. After every training run, models are persisted to disk:</p>
+          <ul style="font-size: 13px; padding-left: 18px; margin-top: 8px;">
+            <li><code>models/kmeans.joblib</code></li>
+            <li><code>models/scaler.joblib</code> (StandardScaler)</li>
+            <li><code>models/classifier.joblib</code> (Random Forest)</li>
+            <li><code>models/rf.joblib</code> (backup)</li>
+            <li><code>models/feature_profile.joblib</code> (defaults for inference)</li>
+          </ul>
+          <p class="muted" style="margin-top: 10px;">On boot, <code>HotspotPipeline._load_models()</code> rehydrates these so the service is immediately usable without re-training.</p>
+        </div>
+      </div>
+
+      <h3 style="margin: 28px 0 14px;">🗺 Hotspot Output (GeoJSON)</h3>
+      <pre class="code-block">{
+  <span class="k">"zoneName"</span>: <span class="s">"Cluster-2"</span>,
+  <span class="k">"riskLevel"</span>: <span class="s">"high"</span>,
+  <span class="k">"algorithm"</span>: <span class="s">"K-Means"</span>,
+  <span class="k">"crimeType"</span>: <span class="s">"theft"</span>,
+  <span class="k">"confidenceScore"</span>: <span class="n">0.82</span>,
+  <span class="k">"predictedCount"</span>: <span class="n">17</span>,
+  <span class="k">"geometry"</span>: {
+    <span class="k">"type"</span>: <span class="s">"Polygon"</span>,
+    <span class="k">"coordinates"</span>: [[
+      [<span class="n">39.2680</span>, <span class="n">8.5440</span>], [<span class="n">39.2710</span>, <span class="n">8.5450</span>],
+      [<span class="n">39.2720</span>, <span class="n">8.5470</span>], [<span class="n">39.2690</span>, <span class="n">8.5475</span>],
+      [<span class="n">39.2680</span>, <span class="n">8.5440</span>]
+    ]]
+  }
+}</pre>
+
+      <div class="grid grid-4" style="margin-top: 16px;">
+        <div class="card" style="text-align: center;"><div class="chip green">low</div><p class="muted" style="margin-top: 6px;">&lt; 25th percentile</p></div>
+        <div class="card" style="text-align: center;"><div class="chip amber">medium</div><p class="muted" style="margin-top: 6px;">25–50th</p></div>
+        <div class="card" style="text-align: center;"><div class="chip" style="background: rgba(249,115,22,.15); color: #fb923c; border-color: rgba(249,115,22,.35);">high</div><p class="muted" style="margin-top: 6px;">50–75th</p></div>
+        <div class="card" style="text-align: center;"><div class="chip red">critical</div><p class="muted" style="margin-top: 6px;">&gt; 75th percentile</p></div>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 8: AI/ML LIVE DEMO                  -->
+    <!-- =========================================== -->
+    <section class="section" id="ml-demo">
+      <div class="section-header">
+        <div class="crumb">08 · AI / ML · Live Demo</div>
+        <h2>Live ML Service Demo</h2>
+        <p>These buttons hit the running ML service in real-time. If the service is offline, fallback sample responses are shown so the slide still works.</p>
+      </div>
+
+      <div class="card" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <span id="ml-status-dot" class="status-dot"></span>
+          <b id="ml-status-text">Checking ML service…</b>
+          <div class="muted" style="font-size: 12px; margin-top: 2px;">Endpoint base: <code id="ml-base-display">http://localhost:5001</code></div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input id="ml-base-input" placeholder="ML base URL" value="http://localhost:5001"
+            style="padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; min-width: 220px;">
+          <button class="demo-btn" id="btn-update-base">Update</button>
+          <button class="demo-btn" id="btn-recheck">Re-check Health</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <h3>📡 Endpoints</h3>
+          <p class="muted" style="margin-bottom: 12px;">Click any button — JSON response renders below.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button class="demo-btn" data-call="model-info">GET /model-info</button>
+            <button class="demo-btn" data-call="schedule">GET /schedule</button>
+            <button class="demo-btn" data-call="evaluation">GET /evaluation</button>
+            <button class="demo-btn" data-call="trends">GET /crime-trends</button>
+            <button class="demo-btn" data-call="retrain">POST /retrain</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🎯 Predict Hotspots</h3>
+          <div style="display: grid; gap: 10px; margin-top: 10px;">
+            <label style="font-size: 12px; color: var(--muted);">Crime type
+              <select id="predict-crime" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-top: 4px;">
+                <option value="">(any)</option>
+                <option>assault</option><option>burglary</option><option>theft</option>
+                <option>robbery</option><option>vehicle_theft</option><option>drug_related</option>
+                <option>weapons</option><option>cybercrime</option><option>fraud</option>
+                <option>homicide</option><option>domestic_violence</option><option>vandalism</option>
+              </select>
+            </label>
+            <label style="font-size: 12px; color: var(--muted);">Algorithm
+              <select id="predict-alg" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-top: 4px;">
+                <option value="all">all</option>
+                <option value="kmeans">kmeans</option>
+                <option value="dbscan">dbscan</option>
+              </select>
+            </label>
+            <label style="font-size: 12px; color: var(--muted);">n clusters (K-Means)
+              <input id="predict-k" type="number" value="5" min="2" max="12"
+                style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); margin-top: 4px;">
+            </label>
+            <button class="demo-btn" data-call="predict">POST /predict</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>📦 JSON Response</h3>
+          <pre class="json-viewer" id="ml-json">Click an endpoint above to fetch a response.</pre>
+        </div>
+        <div class="card">
+          <h3>🗺 Hotspot Map</h3>
+          <p class="muted" style="font-size: 12px; margin-bottom: 8px;">Polygons render here automatically when <code>POST /predict</code> returns hotspots.</p>
+          <div id="ml-map"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h3>📋 Demo Talking Points</h3>
+        <ul style="font-size: 13px; padding-left: 18px;">
+          <li>"<b>Status dot is green</b>" → service is alive (<code>/api/ml/health</code> returned 200).</li>
+          <li>"<b>Model Info</b> shows <code>lastTrained</code>" → models are persisted, not re-trained on every request.</li>
+          <li>"<b>Schedule.nextRun</b>" → APScheduler will retrain automatically, no human intervention.</li>
+          <li>"<b>Evaluation.testF1</b>" → quantitative proof the model generalises beyond training data.</li>
+          <li>"<b>Predict</b>" → returns GeoJSON polygons, instantly visualised on the map.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 9: DATABASE                         -->
+    <!-- =========================================== -->
+    <section class="section" id="database">
+      <div class="section-header">
+        <div class="crumb">09 · Data Layer</div>
+        <h2>Database Schema — 11 Collections</h2>
+        <p>MongoDB document store with strongly-typed Mongoose schemas, GeoJSON 2dsphere indexes, and referential integrity via ObjectId refs.</p>
+      </div>
+
+      <div class="mermaid-wrap" style="margin-bottom: 24px;">
+        <div class="mermaid">
+erDiagram
+    USER ||--o{ CASE : "creates / assigned"
+    USER }o--|| STATION : "stationId"
+    USER ||--o{ EVIDENCE : "collectedBy"
+    USER ||--o{ PATROLLOG : "officerId"
+    USER ||--o{ AUDITLOG : "userId"
+    USER ||--o{ ALERT : "createdBy / recipient"
+    STATION ||--o{ CASE : "stationId"
+    CASE ||--o{ EVIDENCE : "caseId"
+    CASE }o--o{ CRIMINALRECORD : "suspectIds"
+    CASE }o--o{ PERSON : "personIds"
+    CASE ||--o{ AUDITLOG : "entityId"
+    CRIMINALRECORD }o--o{ CASE : "associatedCases"
+    REPORT }o--|| USER : "createdBy"
+    HOTSPOT }o..o{ CASE : "ML derived"
+
+    USER {
+        string badgeNumber PK
+        string fullName
+        string email
+        string passwordHash
+        string role "officer/investigator/admin/commander/cso"
+        ObjectId stationId FK
+        string status "active/inactive/suspended"
+    }
+    CASE {
+        string caseNumber PK "FIR-YYYY-####"
+        string crimeType "13 enum values"
+        string status "8 enum values"
+        string priority "low/medium/high/critical"
+        Point location "GeoJSON 2dsphere"
+        ObjectId[] assignedOfficerIds FK
+        ObjectId[] evidenceIds FK
+        ObjectId[] suspectIds FK
+        ObjectId[] personIds FK
+        Note[] notes "embedded"
+    }
+    EVIDENCE {
+        string qrCode PK "EV-XXXX-XXXXX"
+        ObjectId caseId FK
+        string type "physical/digital/document/photo/video"
+        string status "9 enum values"
+        Point location
+        Custody[] chainOfCustody "embedded"
+        ObjectId collectedBy FK
+    }
+    CRIMINALRECORD {
+        string nationalId PK "Fayda"
+        string fullName
+        string wantedStatus "clear/wanted/missing"
+        History[] criminalHistory "embedded"
+        ObjectId[] associatedCases FK
+    }
+    PERSON {
+        ObjectId _id PK
+        string type "victim/witness/complainant/relative"
+        ObjectId[] caseIds FK
+    }
+    ALERT {
+        ObjectId _id PK
+        string type "crime/missing/wanted/emergency"
+        string priority
+        ObjectId[] recipients FK
+        Date expiresAt
+    }
+    PATROLLOG {
+        ObjectId _id PK
+        ObjectId officerId FK
+        Point[] route "GeoJSON path"
+        Date startTime
+        Date endTime
+    }
+    STATION {
+        string stationCode PK
+        string name
+        Point location
+    }
+    HOTSPOT {
+        ObjectId _id PK
+        string zoneName
+        string riskLevel "low/medium/high/critical"
+        Polygon geometry "GeoJSON"
+        string algorithm
+        number confidenceScore
+    }
+    REPORT {
+        ObjectId _id PK
+        string type
+        string period "daily/weekly/monthly"
+        ObjectId createdBy FK
+    }
+    AUDITLOG {
+        ObjectId _id PK
+        ObjectId userId FK
+        string action
+        ObjectId entityId
+        string ipAddress
+        Date timestamp
+    }
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 14px;">Collection Cards</h3>
+      <div class="grid grid-3" id="db-cards"><!-- populated by JS --></div>
+
+      <div class="card" style="margin-top: 24px; text-align: center;">
+        <p class="muted">Need an interactive, draggable schema explorer?</p>
+        <a href="database-schema.html" target="_blank">
+          <button class="demo-btn">Open detailed interactive schema →</button>
+        </a>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 10: CASE LIFECYCLE                  -->
+    <!-- =========================================== -->
+    <section class="section" id="workflow">
+      <div class="section-header">
+        <div class="crumb">10 · Workflow</div>
+        <h2>Case Lifecycle State Machine</h2>
+        <p>Eight statuses with strictly-validated transitions enforced by Mongoose <code>pre('save')</code> hooks in <code>backend/src/models/Case.js</code>.</p>
+      </div>
+
+      <div class="mermaid-wrap" style="margin-bottom: 24px;">
+        <div class="mermaid">
+stateDiagram-v2
+    [*] --> pending : Public submits report
+    pending --> registered : CSO verifies
+    pending --> rejected   : CSO rejects
+    registered --> assigned    : Admin assigns
+    assigned   --> investigating : Investigator starts
+    investigating --> under_review : Investigator submits
+    under_review  --> investigating : Commander returns
+    under_review  --> pending_closure : Commander accepts
+    pending_closure --> closed : Final approval
+    closed   --> [*]
+    rejected --> [*]
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 14px;">Transition Authority by Role</h3>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table>
+          <thead>
+            <tr><th>Transition</th><th>Authorised Role</th><th>Trigger</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>pending → registered</code></td><td><span class="chip green">CSO</span></td><td>FIR creation after verification</td></tr>
+            <tr><td><code>pending → rejected</code></td><td><span class="chip green">CSO</span></td><td>Invalid / duplicate report</td></tr>
+            <tr><td><code>registered → assigned</code></td><td><span class="chip amber">Admin</span></td><td>Officers + investigator assigned</td></tr>
+            <tr><td><code>assigned → investigating</code></td><td><span class="chip purple">Investigator</span></td><td>Investigation started</td></tr>
+            <tr><td><code>investigating → under_review</code></td><td><span class="chip purple">Investigator</span></td><td>Submits report for command review</td></tr>
+            <tr><td><code>under_review → investigating</code></td><td><span class="chip pink">Commander</span></td><td>Returns for additional work</td></tr>
+            <tr><td><code>under_review → pending_closure</code></td><td><span class="chip pink">Commander</span></td><td>Accepts findings</td></tr>
+            <tr><td><code>pending_closure → closed</code></td><td><span class="chip pink">Commander</span></td><td>Final closure approval</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top: 20px;">
+        <h3>Implementation Snippet</h3>
+        <pre class="code-block"><span class="c">// backend/src/models/Case.js — VALID_TRANSITIONS</span>
+<span class="k">const</span> VALID_TRANSITIONS = {
+  pending:         [<span class="s">'registered'</span>, <span class="s">'rejected'</span>],
+  registered:      [<span class="s">'assigned'</span>],
+  assigned:        [<span class="s">'investigating'</span>],
+  investigating:   [<span class="s">'under_review'</span>],
+  under_review:    [<span class="s">'pending_closure'</span>, <span class="s">'investigating'</span>],
+  pending_closure: [<span class="s">'closed'</span>],
+  closed:          [],
+  rejected:        [],
+};
+
+caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (next) {
+  <span class="k">if</span> (<span class="k">this</span>.isModified(<span class="s">'status'</span>) &amp;&amp; !<span class="k">this</span>.isNew) {
+    <span class="k">const</span> prev = <span class="k">this</span>._original?.status;
+    <span class="k">if</span> (prev &amp;&amp; !VALID_TRANSITIONS[prev].includes(<span class="k">this</span>.status)) {
+      <span class="k">return</span> next(<span class="k">new</span> Error(`Invalid transition: ${prev} → ${<span class="k">this</span>.status}`));
+    }
+  }
+  next();
+});</pre>
+      </div>
+    </section>
+
+    <!-- =========================================== -->
+    <!-- SECTION 11: Q&A                             -->
+    <!-- =========================================== -->
+    <section class="section" id="qa">
+      <div class="section-header">
+        <div class="crumb">11 · Defense Highlights</div>
+        <h2>Anticipated Questions &amp; Answers</h2>
+        <p>Defense talking points — likely committee questions with concise, evidence-backed answers.</p>
+      </div>
+
+      <div class="accordion" id="qa-accordion"><!-- populated by JS --></div>
+
+      <h3 style="margin: 28px 0 14px;">🚀 Future Work</h3>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>📱 Mobile App</h3>
+          <p class="muted">Companion React Native app for officers — patrol HUD, evidence capture, offline-first sync, ID scan.</p>
+        </div>
+        <div class="card">
+          <h3>🗣 Amharic / Afaan Oromo NLP</h3>
+          <p class="muted">Automatic translation + sentiment analysis on public reports to triage urgent incidents in local languages.</p>
+        </div>
+        <div class="card">
+          <h3>🤝 Federated Learning</h3>
+          <p class="muted">Train hotspot models across multiple stations without centralising raw case data — privacy-preserving by design.</p>
+        </div>
+        <div class="card">
+          <h3>📷 Computer Vision</h3>
+          <p class="muted">Automatic license-plate + face matching against the wanted-persons registry from CCTV / dashcam feeds.</p>
+        </div>
+        <div class="card">
+          <h3>🔗 Inter-Agency Federation</h3>
+          <p class="muted">Secure data exchange with national criminal databases and Interpol via signed JSON-LD payloads.</p>
+        </div>
+        <div class="card">
+          <h3>🧾 Court Integration</h3>
+          <p class="muted">Direct hand-off of evidence chain-of-custody packets to prosecutors with cryptographic signatures.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 28px; text-align: center; background: linear-gradient(135deg, var(--accent-bg), transparent); border-color: var(--accent);">
+        <h3 style="font-size: 18px; justify-content: center;">SafeNet Adama UPIIS · v1.0</h3>
+        <p class="muted" style="margin-top: 6px;">A modern, real-time, AI-augmented police information system — built for Adama, ready for the country.</p>
+        <div style="margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+          <span class="chip">Backend · Node.js</span>
+          <span class="chip">Frontend · React 19</span>
+          <span class="chip">ML · Python · scikit-learn</span>
+          <span class="chip">Database · MongoDB</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============== SCRIPTS ============== -->
+<script>
+  // ───────── Mermaid init (theme-aware) ─────────
+  function initMermaid() {
+    const isDark = document.documentElement.dataset.theme !== 'light';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: isDark ? 'dark' : 'default',
+      themeVariables: isDark ? {
+        primaryColor: '#1c2030',
+        primaryTextColor: '#e6e9f2',
+        primaryBorderColor: '#3b82f6',
+        lineColor: '#60a5fa',
+        secondaryColor: '#161923',
+        tertiaryColor: '#0f1117',
+        background: '#0b0d14',
+      } : {
+        primaryColor: '#ffffff',
+        primaryTextColor: '#1a1d29',
+        primaryBorderColor: '#2563eb',
+        lineColor: '#2563eb',
+      },
+      securityLevel: 'loose',
+      flowchart: { curve: 'basis', useMaxWidth: true },
+      er: { useMaxWidth: true },
+    });
+  }
+  initMermaid();
+
+  // ───────── Sidebar navigation ─────────
+  const navItems = document.querySelectorAll('.nav-item');
+  const sections = document.querySelectorAll('.section');
+  function showSection(id) {
+    sections.forEach(s => s.classList.toggle('active', s.id === id));
+    navItems.forEach(n => n.classList.toggle('active', n.dataset.target === id));
+    document.getElementById('main').scrollTop = 0;
+    if (id === 'ml-deep') renderMLCharts();
+    if (id === 'ml-demo') ensureMap();
+  }
+  navItems.forEach(n => n.addEventListener('click', () => showSection(n.dataset.target)));
+
+  // ───────── Keyboard shortcuts ─────────
+  const keyMap = {
+    '1': 'overview', '2': 'architecture', '3': 'roles',
+    '4': 'backend',  '5': 'frontend',     '6': 'ml-exec',
+    '7': 'ml-deep',  '8': 'ml-demo',      '9': 'database',
+    '0': 'workflow', '?': 'qa', '/': 'qa',
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+    const id = keyMap[e.key];
+    if (id) { showSection(id); e.preventDefault(); return; }
+    if (e.key === 't' || e.key === 'T') toggleTheme();
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    if (e.key === 'p' || e.key === 'P') window.print();
+    // arrow keys cycle through sections like a slide deck
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') cycleSection(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   cycleSection(-1);
+  });
+  function cycleSection(delta) {
+    const order = ['overview','architecture','roles','backend','frontend',
+                   'ml-exec','ml-deep','ml-demo','database','workflow','qa'];
+    const cur = document.querySelector('.section.active').id;
+    const idx = order.indexOf(cur);
+    const nxt = order[Math.min(order.length-1, Math.max(0, idx + delta))];
+    showSection(nxt);
+  }
+
+  // ───────── Theme toggle ─────────
+  function toggleTheme() {
+    const html = document.documentElement;
+    html.dataset.theme = html.dataset.theme === 'light' ? 'dark' : 'light';
+    // Re-render mermaid with new theme
+    document.querySelectorAll('.mermaid').forEach(el => {
+      if (el.dataset.original) el.innerHTML = el.dataset.original;
+      else el.dataset.original = el.innerHTML;
+    });
+    initMermaid();
+    mermaid.run();
+    // Re-render charts
+    if (window._mlCharts) {
+      Object.values(window._mlCharts).forEach(c => c && c.destroy());
+      window._mlCharts = null;
+      if (document.getElementById('ml-deep').classList.contains('active')) renderMLCharts();
+    }
+  }
+  document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+  // ───────── Fullscreen ─────────
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+  document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+  document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+  // ───────── Permission Matrix data ─────────
+  const matrix = [
+    ['Submit Crime Report',     1,1,0,0,1,1],
+    ['Track Case (public)',     1,0,0,0,0,0],
+    ['View Wanted/Missing',     1,1,1,1,1,1],
+    ['Create FIR',              0,1,0,0,1,1],
+    ['Assign Cases',            0,0,0,0,1,1],
+    ['View Assignment Suggestions', 0,0,0,0,0,1],
+    ['View Officer Workload',   0,0,0,0,1,1],
+    ['Investigate Cases',       0,0,0,1,1,1],
+    ['Patrol Management',       0,0,1,0,1,1],
+    ['Evidence Collection',     0,0,1,1,1,1],
+    ['Manage Users',            0,0,0,0,1,1],
+    ['Manage Stations',         0,1,0,0,1,1],
+    ['Broadcast City Alerts',   0,0,0,0,0,1],
+    ['Approve Case Closure',    0,0,0,0,0,1],
+    ['View Audit Logs',         0,0,0,0,1,1],
+    ['Generate Reports',        0,1,0,0,1,1],
+    ['View ML Hotspots',        1,1,0,0,1,1],
+    ['Trigger Model Retrain',   0,0,0,0,1,1],
+  ];
+  const matrixBody = document.getElementById('matrix-body');
+  matrix.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${row[0]}</td>` + row.slice(1).map(v =>
+      `<td style="text-align:center;">${v ? '<span class="yes">●</span>' : '<span class="no">○</span>'}</td>`
+    ).join('');
+    matrixBody.appendChild(tr);
+  });
+
+  // ───────── API Modules accordion ─────────
+  const apiModules = [
+    { name: 'Authentication', base: '/api/auth', color: 'accent', endpoints: [
+      ['POST',  '/login',                'User login'],
+      ['POST',  '/register',             'Create account (admin only)'],
+      ['POST',  '/logout',               'Invalidate token'],
+      ['GET',   '/me',                   'Current user profile'],
+      ['POST',  '/refresh',              'Refresh access token'],
+      ['POST',  '/forgot-password',      'Request reset email'],
+      ['POST',  '/reset-password/:token','Reset via emailed token'],
+    ]},
+    { name: 'Public', base: '/api/public', color: 'cyan', endpoints: [
+      ['POST', '/report',          'Submit citizen crime report'],
+      ['GET',  '/case/:caseNumber','Track case status'],
+      ['GET',  '/wanted',          'List wanted persons'],
+      ['GET',  '/missing',         'List missing persons'],
+      ['GET',  '/statistics',      'Public statistics'],
+    ]},
+    { name: 'Users', base: '/api/users', color: 'amber', endpoints: [
+      ['GET',    '/',           'List users'],
+      ['GET',    '/:id',        'Get user'],
+      ['POST',   '/',           'Create user'],
+      ['PUT',    '/:id',        'Update user'],
+      ['DELETE', '/:id',        'Delete user'],
+      ['PATCH',  '/:id/status', 'Activate/suspend'],
+      ['GET',    '/:id/workload', 'Officer workload stats'],
+    ]},
+    { name: 'Stations', base: '/api/stations', color: 'purple', endpoints: [
+      ['GET',    '/',             'List stations'],
+      ['GET',    '/:id',          'Get station'],
+      ['POST',   '/',             'Create station'],
+      ['PUT',    '/:id',          'Update station'],
+      ['DELETE', '/:id',          'Delete station'],
+      ['GET',    '/:id/officers', 'Officers at station'],
+    ]},
+    { name: 'Cases', base: '/api/cases', color: 'accent', endpoints: [
+      ['GET',    '/',             'List cases (role-filtered)'],
+      ['GET',    '/:id',          'Get case'],
+      ['POST',   '/',             'Create FIR'],
+      ['PUT',    '/:id',          'Update case'],
+      ['DELETE', '/:id',          'Soft delete'],
+      ['PATCH',  '/:id/status',   'Status transition'],
+      ['POST',   '/:id/assign',   'Assign officers'],
+      ['POST',   '/:id/notes',    'Add case note'],
+      ['POST',   '/:id/evidence', 'Link evidence'],
+      ['POST',   '/:id/suspects', 'Link suspects'],
+      ['GET',    '/:id/assignment-suggestions', 'AI-powered officer suggestions'],
+      ['GET',    '/station/:stationId/workload', 'Station workload summary'],
+    ]},
+    { name: 'Criminal Records', base: '/api/criminal-records', color: 'red', endpoints: [
+      ['GET',    '/',                'List records'],
+      ['GET',    '/:id',             'Get record'],
+      ['GET',    '/national-id/:id', 'Lookup by Fayda ID'],
+      ['POST',   '/',                'Create record'],
+      ['PUT',    '/:id',             'Update record'],
+      ['DELETE', '/:id',             'Delete record'],
+      ['PATCH',  '/:id/wanted-status', 'Update wanted status'],
+    ]},
+    { name: 'Evidence', base: '/api/evidence', color: 'green', endpoints: [
+      ['GET',    '/',           'List evidence'],
+      ['GET',    '/:id',        'Get evidence'],
+      ['POST',   '/',           'Create + auto-QR'],
+      ['PUT',    '/:id',        'Update evidence'],
+      ['DELETE', '/:id',        'Delete evidence'],
+      ['POST',   '/:id/custody','Add chain-of-custody entry'],
+      ['PATCH',  '/:id/status', 'Update status'],
+      ['GET',    '/:id/qr',     'QR code image'],
+    ]},
+    { name: 'Alerts', base: '/api/alerts', color: 'pink', endpoints: [
+      ['GET',    '/',                  'List alerts'],
+      ['GET',    '/:id',               'Get alert'],
+      ['POST',   '/',                  'Create alert'],
+      ['POST',   '/broadcast',         'Broadcast (commander only)'],
+      ['PATCH',  '/:id/acknowledge',   'Officer ack'],
+      ['DELETE', '/:id',               'Delete alert'],
+    ]},
+    { name: 'Patrols', base: '/api/patrols', color: 'cyan', endpoints: [
+      ['GET',   '/',          'List patrols'],
+      ['GET',   '/:id',       'Get patrol'],
+      ['POST',  '/start',     'Start patrol'],
+      ['POST',  '/:id/end',   'End patrol'],
+      ['PATCH', '/:id/location','Update GPS'],
+      ['GET',   '/active',    'Currently active patrols'],
+    ]},
+    { name: 'Hotspots (ML proxy)', base: '/api/hotspots', color: 'purple', endpoints: [
+      ['GET',  '/',         'List hotspots'],
+      ['GET',  '/:id',      'Get hotspot'],
+      ['POST', '/predict',  'Trigger ML prediction'],
+      ['POST', '/retrain',  'Retrain model'],
+      ['GET',  '/trends',   'Crime trends'],
+    ]},
+    { name: 'Reports', base: '/api/reports', color: 'amber', endpoints: [
+      ['GET',  '/',           'List reports'],
+      ['POST', '/generate',   'Generate report'],
+      ['GET',  '/:id',        'Get report'],
+      ['GET',  '/:id/export', 'Export PDF/CSV'],
+    ]},
+    { name: 'Persons', base: '/api/persons', color: 'green', endpoints: [
+      ['GET',    '/',     'List persons'],
+      ['GET',    '/:id',  'Get person'],
+      ['POST',   '/',     'Create person'],
+      ['PUT',    '/:id',  'Update person'],
+      ['DELETE', '/:id',  'Delete person'],
+    ]},
+    { name: 'Audit Logs', base: '/api/audit-logs', color: 'red', endpoints: [
+      ['GET', '/',                  'List logs'],
+      ['GET', '/:id',               'Get log'],
+      ['GET', '/user/:userId',      'User activity'],
+      ['GET', '/entity/:entityId',  'Entity history'],
+    ]},
+    { name: 'Fayda (National ID)', base: '/api/fayda', color: 'cyan', endpoints: [
+      ['GET',  '/lookup/:nationalId', 'Lookup citizen by Fayda'],
+      ['POST', '/verify',             'Verify identity'],
+    ]},
+  ];
+  const apiAcc = document.getElementById('api-accordion');
+  apiModules.forEach((mod, i) => {
+    const item = document.createElement('div');
+    item.className = 'acc-item' + (i === 0 ? ' open' : '');
+    item.innerHTML = `
+      <div class="acc-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="chip ${mod.color}">${mod.endpoints.length}</span>
+          <b>${mod.name}</b>
+          <code style="font-size:11px; color: var(--muted);">${mod.base}</code>
+        </div>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="acc-body">
+        ${mod.endpoints.map(e => `
+          <div class="endpoint">
+            <span class="method ${e[0]}">${e[0]}</span>
+            <span class="path">${mod.base}${e[1]}</span>
+            <span class="desc">${e[2]}</span>
+          </div>`).join('')}
+      </div>`;
+    item.querySelector('.acc-head').addEventListener('click', () => item.classList.toggle('open'));
+    apiAcc.appendChild(item);
+  });
+
+  // ───────── Generic tab handler ─────────
+  document.querySelectorAll('.tabs-h').forEach(group => {
+    const buttons = group.querySelectorAll('.tab-btn');
+    const parent  = group.parentElement;
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      parent.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === btn.dataset.tab));
+    }));
+  });
+
+  // ───────── ML Charts (deep-dive section) ─────────
+  window._mlCharts = null;
+  function chartColors() {
+    const isDark = document.documentElement.dataset.theme !== 'light';
+    return {
+      grid: isDark ? '#262a38' : '#e2e6ee',
+      text: isDark ? '#e6e9f2' : '#1a1d29',
+      muted: isDark ? '#8b8fa3' : '#5b6172',
+    };
+  }
+  function renderMLCharts() {
+    if (window._mlCharts) return;
+    const c = chartColors();
+    const common = {
+      plugins: { legend: { labels: { color: c.text } } },
+      scales: {
+        x: { ticks: { color: c.muted }, grid: { color: c.grid } },
+        y: { ticks: { color: c.muted }, grid: { color: c.grid }, beginAtZero: true, max: 1 },
+      },
+    };
+
+    const rfMetrics = new Chart(document.getElementById('rf-metrics-chart'), {
+      type: 'bar',
+      data: {
+        labels: ['Accuracy', 'Precision', 'Recall', 'F1 (weighted)'],
+        datasets: [
+          { label: 'Train', data: [0.94, 0.93, 0.94, 0.93], backgroundColor: '#3b82f6' },
+          { label: 'Test',  data: [0.81, 0.79, 0.81, 0.80], backgroundColor: '#a855f7' },
+          { label: 'Baseline (Dummy)', data: [0.18, 0.16, 0.18, 0.17], backgroundColor: '#ef4444' },
+        ]
+      },
+      options: common,
+    });
+
+    const importance = new Chart(document.getElementById('rf-importance-chart'), {
+      type: 'bar',
+      data: {
+        labels: ['lat','lng','distance_to_center','hour','day_of_week','priority','month','is_weekend','lat_x_lng','status'],
+        datasets: [{ label: 'Feature importance', data: [0.21, 0.19, 0.13, 0.11, 0.09, 0.08, 0.07, 0.05, 0.04, 0.03], backgroundColor: '#22c55e' }]
+      },
+      options: { indexAxis: 'y', plugins: common.plugins, scales: { x: common.scales.x, y: { ticks: { color: c.muted }, grid: { color: c.grid } } } },
+    });
+
+    const cluster = new Chart(document.getElementById('cluster-chart'), {
+      type: 'bar',
+      data: {
+        labels: ['Silhouette (KM train)','Silhouette (KM test)','Silhouette (DBSCAN)','Noise ratio (DBSCAN)'],
+        datasets: [{ label: 'Score', data: [0.61, 0.58, 0.49, 0.12], backgroundColor: ['#3b82f6','#60a5fa','#a855f7','#f59e0b'] }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: common.scales },
+    });
+
+    // Confusion matrix (HTML grid)
+    const cm = [
+      [38, 2, 1, 0, 1],
+      [3, 31, 2, 1, 0],
+      [1, 2, 27, 3, 1],
+      [0, 1, 4, 25, 2],
+      [1, 0, 1, 2, 22],
+    ];
+    const labels = ['theft','assault','burglary','fraud','vandalism'];
+    const max = Math.max(...cm.flat());
+    const grid = document.getElementById('confusion-matrix');
+    grid.innerHTML = '';
+    const table = document.createElement('table');
+    table.style.fontSize = '11px';
+    let html = `<thead><tr><th></th>${labels.map(l => `<th>${l}</th>`).join('')}</tr></thead><tbody>`;
+    cm.forEach((row, i) => {
+      html += `<tr><th>${labels[i]}</th>`;
+      row.forEach((v, j) => {
+        const intensity = v / max;
+        const isDiag = i === j;
+        const color = isDiag
+          ? `rgba(34,197,94,${0.15 + 0.7 * intensity})`
+          : `rgba(239,68,68,${0.05 + 0.5 * intensity})`;
+        html += `<td style="text-align:center; background:${color}; color:${intensity > 0.5 ? '#fff' : 'inherit'}; font-weight:700;">${v}</td>`;
+      });
+      html += `</tr>`;
+    });
+    html += `</tbody>`;
+    table.innerHTML = html;
+    grid.appendChild(table);
+
+    window._mlCharts = { rfMetrics, importance, cluster };
+  }
+
+  // ───────── Live Demo (ML service) ─────────
+  let ML_BASE = 'http://localhost:5001';
+  const baseInput   = document.getElementById('ml-base-input');
+  const baseDisplay = document.getElementById('ml-base-display');
+  document.getElementById('btn-update-base').addEventListener('click', () => {
+    ML_BASE = baseInput.value.replace(/\/$/, '');
+    baseDisplay.textContent = ML_BASE;
+    checkHealth();
+  });
+  document.getElementById('btn-recheck').addEventListener('click', checkHealth);
+
+  async function checkHealth() {
+    const dot  = document.getElementById('ml-status-dot');
+    const text = document.getElementById('ml-status-text');
+    dot.className = 'status-dot';
+    text.textContent = 'Checking ML service…';
+    try {
+      const r = await fetch(`${ML_BASE}/api/ml/health`, { method: 'GET' });
+      if (!r.ok) throw new Error(r.status);
+      const data = await r.json();
+      dot.className = 'status-dot ok';
+      text.textContent = `ML service online · ${data.service || 'safenet-ml'} v${data.version || '1.0.0'}`;
+    } catch (e) {
+      dot.className = 'status-dot bad';
+      text.textContent = 'ML service offline (using sample fallbacks)';
+    }
+  }
+
+  // ───────── Sample fallbacks (when service is offline) ─────────
+  const SAMPLE = {
+    'model-info': {
+      success: true,
+      data: {
+        status: 'trained',
+        lastTrained: '2026-04-27T10:30:00Z',
+        algorithms: ['K-Means','DBSCAN','RandomForest'],
+        trainingStats: {
+          casesUsed: 1834, trainSize: 1467, testSize: 367,
+          kmeans:  { silhouetteTrain: 0.61, silhouetteTest: 0.58, nClusters: 5 },
+          dbscan:  { nClusters: 4, noiseRatio: 0.12 },
+          randomForest: {
+            accuracyTrain: 0.94, accuracyTest: 0.81,
+            f1WeightedTrain: 0.93, f1WeightedTest: 0.80,
+            bestParams: { n_estimators: 200, max_depth: 20, min_samples_split: 2 }
+          }
+        },
+        autoRetrain: { enabled: true, intervalDays: 3, nextRun: '2026-05-03T10:30:00Z' }
+      }
+    },
+    'schedule': {
+      success: true,
+      data: { jobId: 'auto_retrain', intervalDays: 3, nextRun: '2026-05-03T10:30:00Z', enabled: true }
+    },
+    'evaluation': {
+      success: true,
+      data: {
+        randomForest: {
+          accuracyTest: 0.81, precisionTest: 0.79, recallTest: 0.81, f1Test: 0.80,
+          baselineF1: 0.17, topFeatures: [
+            { name: 'lat', importance: 0.21 },
+            { name: 'lng', importance: 0.19 },
+            { name: 'distance_to_center', importance: 0.13 },
+            { name: 'hour', importance: 0.11 },
+            { name: 'day_of_week', importance: 0.09 },
+          ]
+        },
+        kmeans: { silhouetteTest: 0.58 },
+        dbscan: { silhouette: 0.49, noiseRatio: 0.12 },
+      }
+    },
+    'trends': {
+      success: true,
+      data: {
+        months: 6,
+        series: [
+          { month: '2025-11', theft: 42, assault: 18, burglary: 24, fraud: 12 },
+          { month: '2025-12', theft: 51, assault: 21, burglary: 19, fraud: 14 },
+          { month: '2026-01', theft: 47, assault: 19, burglary: 22, fraud: 11 },
+          { month: '2026-02', theft: 39, assault: 22, burglary: 25, fraud: 17 },
+          { month: '2026-03', theft: 55, assault: 24, burglary: 21, fraud: 13 },
+          { month: '2026-04', theft: 49, assault: 20, burglary: 23, fraud: 15 },
+        ]
+      }
+    },
+    'retrain': {
+      success: true,
+      data: { triggered: true, casesUsed: 1834, durationSec: 12.4, completedAt: new Date().toISOString() }
+    },
+    'predict': {
+      success: true,
+      data: {
+        algorithm: 'all',
+        crimeType: null,
+        hotspots: [
+          { zoneName: 'Cluster-0', riskLevel: 'critical', algorithm: 'K-Means', crimeType: 'theft',  confidenceScore: 0.88, predictedCount: 22,
+            geometry: { type: 'Polygon', coordinates: [[[39.265,8.541],[39.272,8.543],[39.275,8.549],[39.268,8.551],[39.262,8.546],[39.265,8.541]]] } },
+          { zoneName: 'Cluster-1', riskLevel: 'high', algorithm: 'K-Means', crimeType: 'assault', confidenceScore: 0.74, predictedCount: 14,
+            geometry: { type: 'Polygon', coordinates: [[[39.281,8.555],[39.288,8.557],[39.290,8.562],[39.283,8.564],[39.278,8.560],[39.281,8.555]]] } },
+          { zoneName: 'Cluster-2', riskLevel: 'medium', algorithm: 'DBSCAN', crimeType: 'burglary', confidenceScore: 0.61, predictedCount: 8,
+            geometry: { type: 'Polygon', coordinates: [[[39.252,8.531],[39.259,8.534],[39.260,8.539],[39.253,8.541],[39.249,8.536],[39.252,8.531]]] } },
+          { zoneName: 'Cluster-3', riskLevel: 'low', algorithm: 'DBSCAN', crimeType: 'vandalism', confidenceScore: 0.55, predictedCount: 5,
+            geometry: { type: 'Polygon', coordinates: [[[39.295,8.520],[39.300,8.522],[39.302,8.526],[39.296,8.528],[39.292,8.524],[39.295,8.520]]] } },
+        ]
+      }
+    },
+  };
+
+  // ───────── Endpoint buttons ─────────
+  document.querySelectorAll('[data-call]').forEach(btn => {
+    btn.addEventListener('click', () => callEndpoint(btn.dataset.call));
+  });
+
+  async function callEndpoint(name) {
+    const viewer = document.getElementById('ml-json');
+    viewer.textContent = `Calling ${name}…`;
+    try {
+      let res;
+      if (name === 'predict') {
+        const body = {
+          crimeType: document.getElementById('predict-crime').value || undefined,
+          algorithm: document.getElementById('predict-alg').value || 'all',
+          nClusters: parseInt(document.getElementById('predict-k').value, 10) || 5,
+        };
+        res = await fetch(`${ML_BASE}/api/ml/predict`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+        });
+      } else if (name === 'retrain') {
+        res = await fetch(`${ML_BASE}/api/ml/retrain`, { method: 'POST' });
+      } else if (name === 'trends') {
+        res = await fetch(`${ML_BASE}/api/ml/crime-trends?months=6`);
+      } else {
+        res = await fetch(`${ML_BASE}/api/ml/${name}`);
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      renderJSON(data);
+      if (name === 'predict') drawHotspots(extractHotspots(data));
+    } catch (err) {
+      const fallback = SAMPLE[name];
+      if (!fallback) { viewer.textContent = `Error: ${err.message}\n(no sample fallback)`; return; }
+      renderJSON(fallback, true);
+      if (name === 'predict') drawHotspots(extractHotspots(fallback));
+    }
+  }
+  function extractHotspots(payload) {
+    return payload?.data?.hotspots || payload?.hotspots || [];
+  }
+  function renderJSON(obj, fallback = false) {
+    const viewer = document.getElementById('ml-json');
+    const txt = JSON.stringify(obj, null, 2);
+    const colored = txt
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"([^"]+)":/g, '<span class="jk">"$1"</span>:')
+      .replace(/: ?"([^"]*)"/g, ': <span class="js">"$1"</span>')
+      .replace(/: ?(true|false|null)/g, ': <span class="jb">$1</span>')
+      .replace(/: ?(-?\d+(?:\.\d+)?)/g, ': <span class="jn">$1</span>');
+    viewer.innerHTML = (fallback ? '<span class="jb">// fallback sample · ML service unreachable</span>\n' : '') + colored;
+  }
+
+  // ───────── Leaflet hotspot map ─────────
+  let mapInstance = null;
+  let polygonLayer = null;
+  function ensureMap() {
+    if (mapInstance) { setTimeout(() => mapInstance.invalidateSize(), 50); return; }
+    mapInstance = L.map('ml-map', { scrollWheelZoom: false }).setView([8.541, 39.270], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap'
+    }).addTo(mapInstance);
+    polygonLayer = L.layerGroup().addTo(mapInstance);
+  }
+  function riskColor(level) {
+    return { low: '#22c55e', medium: '#f59e0b', high: '#fb923c', critical: '#ef4444' }[level] || '#3b82f6';
+  }
+  function drawHotspots(hotspots) {
+    ensureMap();
+    polygonLayer.clearLayers();
+    if (!hotspots || !hotspots.length) return;
+    const all = [];
+    hotspots.forEach(h => {
+      const coords = h.geometry?.coordinates?.[0];
+      if (!coords) return;
+      const latlngs = coords.map(c => [c[1], c[0]]);
+      const color = riskColor(h.riskLevel);
+      const poly = L.polygon(latlngs, { color, fillColor: color, fillOpacity: 0.35, weight: 2 })
+        .bindPopup(`<b>${h.zoneName}</b><br>Risk: <b>${h.riskLevel}</b><br>Crime: ${h.crimeType || 'mixed'}<br>Confidence: ${(h.confidenceScore || 0).toFixed(2)}<br>Predicted: ${h.predictedCount ?? '—'}`);
+      poly.addTo(polygonLayer);
+      all.push(...latlngs);
+    });
+    if (all.length) mapInstance.fitBounds(L.latLngBounds(all).pad(0.2));
+  }
+
+  // ───────── Database collection cards ─────────
+  const dbCollections = [
+    { icon: '👥', color: 'accent', name: 'users', desc: 'Police personnel.',
+      fields: ['badgeNumber (PK, unique)', 'fullName', 'email (unique)', 'passwordHash (bcrypt)', 'role (5 enum)', 'stationId (FK)', 'status'],
+      indexes: ['badgeNumber', 'email', 'role', 'stationId'] },
+    { icon: '🏢', color: 'purple', name: 'stations', desc: 'Police stations.',
+      fields: ['stationCode (PK)', 'name', 'location (Point)', 'address', 'phone'],
+      indexes: ['stationCode', 'location (2dsphere)'] },
+    { icon: '📁', color: 'green', name: 'cases', desc: 'FIRs & investigations.',
+      fields: ['caseNumber (PK · FIR-YYYY-####)', 'crimeType (13 enum)', 'status (8 enum)', 'priority', 'location (Point)', 'assignedOfficerIds[]', 'evidenceIds[]', 'suspectIds[]', 'personIds[]', 'notes[] (embedded)'],
+      indexes: ['status', 'priority', 'crimeType', 'stationId', 'location (2dsphere)', 'createdAt'] },
+    { icon: '🔬', color: 'amber', name: 'evidence', desc: 'Tracked exhibits.',
+      fields: ['qrCode (PK · auto-generated)', 'caseId (FK)', 'type (5 enum)', 'status (9 enum)', 'mediaUrls[]', 'chainOfCustody[] (embedded)', 'collectedBy (FK)', 'location (Point)'],
+      indexes: ['caseId', 'qrCode', 'status', 'collectedBy'] },
+    { icon: '🚨', color: 'red', name: 'criminal_records', desc: 'Suspect database.',
+      fields: ['nationalId (PK · Fayda)', 'fullName', 'wantedStatus (clear/wanted/missing)', 'criminalHistory[] (embedded)', 'associatedCases[] (FK)', 'photo'],
+      indexes: ['nationalId', 'wantedStatus', 'fullName (text)'] },
+    { icon: '👤', color: 'cyan', name: 'persons', desc: 'Victims, witnesses, complainants.',
+      fields: ['type (4 enum)', 'fullName', 'caseIds[] (FK)', 'contactInfo', 'statement'],
+      indexes: ['caseIds', 'nationalId'] },
+    { icon: '🔔', color: 'pink', name: 'alerts', desc: 'Real-time notifications.',
+      fields: ['type (4 enum)', 'priority', 'title', 'recipients[] (FK)', 'acknowledgedBy[] (embedded)', 'expiresAt'],
+      indexes: ['recipients', 'expiresAt', 'priority'] },
+    { icon: '🚓', color: 'accent', name: 'patrol_logs', desc: 'GPS patrol tracking.',
+      fields: ['officerId (FK)', 'route (Point[])', 'startTime', 'endTime', 'vehicle', 'status'],
+      indexes: ['officerId', 'startTime', 'route (2dsphere)'] },
+    { icon: '🗺', color: 'purple', name: 'hotspots', desc: 'ML-generated risk zones.',
+      fields: ['zoneName', 'riskLevel (4 enum)', 'geometry (Polygon)', 'crimeType', 'confidenceScore (0–1)', 'predictedCount', 'algorithm'],
+      indexes: ['riskLevel', 'crimeType', 'geometry (2dsphere)'] },
+    { icon: '📊', color: 'amber', name: 'reports', desc: 'Analytics snapshots.',
+      fields: ['type', 'period (daily/weekly/monthly)', 'data (mixed)', 'createdBy (FK)'],
+      indexes: ['type', 'period', 'createdAt'] },
+    { icon: '📜', color: 'red', name: 'audit_logs', desc: 'Immutable activity log.',
+      fields: ['userId (FK)', 'action', 'entity', 'entityId', 'before / after', 'ipAddress', 'userAgent', 'timestamp'],
+      indexes: ['userId', 'entity', 'entityId', 'timestamp'] },
+  ];
+  const dbCards = document.getElementById('db-cards');
+  dbCollections.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <h3><span style="font-size:18px;">${c.icon}</span> <span class="chip ${c.color}">${c.name}</span></h3>
+      <p class="muted" style="margin-bottom:10px;">${c.desc}</p>
+      <div style="font-size:11px; color: var(--muted); text-transform: uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Fields</div>
+      <ul style="font-size:12px; padding-left:16px; margin-bottom:10px;">${c.fields.map(f => `<li><code style="font-size:11px;">${f}</code></li>`).join('')}</ul>
+      <div style="font-size:11px; color: var(--muted); text-transform: uppercase; letter-spacing:1px; font-weight:700; margin-bottom:4px;">Indexes</div>
+      <div style="display:flex; flex-wrap:wrap; gap:4px;">${c.indexes.map(i => `<span class="chip" style="font-size:10px;">${i}</span>`).join('')}</div>`;
+    dbCards.appendChild(card);
+  });
+
+  // ───────── Q&A accordion ─────────
+  const qaItems = [
+    { q: 'Why did you choose a microservices architecture instead of a monolith?',
+      a: 'Three reasons: (1) Polyglot — JavaScript is best for I/O-heavy REST APIs; Python dominates ML tooling. Forcing one language would compromise either side. (2) Independent scaling — model retraining is CPU-bound and would block the API thread in a monolith. (3) Fault isolation — an ML failure cannot crash case management. Each service has its own Dockerfile and can be deployed independently.' },
+    { q: 'Why MongoDB instead of PostgreSQL?',
+      a: 'Crime data is naturally semi-structured: cases embed notes, evidence embeds chain-of-custody entries, criminal records embed history. MongoDB models these without join overhead. Crucially, GeoJSON 2dsphere indexes provide first-class geospatial queries — every case location, station, and hotspot polygon is indexed for radius and intersection search. We still get referential integrity via Mongoose ObjectId refs and population.' },
+    { q: 'How do you ensure data integrity without ACID transactions?',
+      a: 'Three layers: (1) Mongoose schema validation (enums, required fields, custom validators). (2) Pre-save hooks enforce state-machine transitions — invalid case status moves are rejected at the model layer (see VALID_TRANSITIONS in Case.js). (3) The audit log is append-only and captures before/after diffs on every mutation, making any anomaly forensically traceable. For multi-document writes we use MongoDB transactions where needed (4.0+).' },
+    { q: 'How is the ML model evaluated? How do we trust its predictions?',
+      a: 'We use a stratified 80/20 train-test split. K-Means and DBSCAN are evaluated with silhouette score (cluster cohesion vs. separation). The Random Forest reports accuracy, weighted precision/recall/F1, and full confusion matrix on the held-out test set. We also train a DummyClassifier baseline — defense talking point: we can prove the RF is statistically better than random, not just "trained". All metrics are exposed via GET /api/ml/evaluation for auditability.' },
+    { q: 'What happens if the ML service is down?',
+      a: 'The backend gracefully degrades. Hotspot endpoints return the last persisted hotspots from MongoDB (the ML service writes results there, not RAM-only). The Hotspots page in the UI displays a banner indicating predictions may be stale. No core workflow — case management, evidence, alerts, patrols — depends on the ML service being live.' },
+    { q: 'How is RBAC enforced? Can a user manipulate the JWT to elevate privileges?',
+      a: 'No. The JWT is signed HS256 with a server-only secret; tampering invalidates the signature and the request is rejected by middleware. Roles are checked server-side on every protected route via authorize([...roles]). Even if the frontend exposes a route, the backend will return 403. Tokens have a 24h expiry with refresh; on logout we blacklist the token.' },
+    { q: 'How do you protect citizen privacy on the public portal?',
+      a: 'Public endpoints are rate-limited (100 req / 15 min / IP). Public report submission accepts optional reporter info — anonymous reports are allowed. The public case-tracking endpoint requires the exact case number (which is only emailed to the reporter). Wanted/missing registries only expose data flagged for public release; internal status fields are stripped from the response.' },
+    { q: 'How does auto-retraining work, and can it degrade the model?',
+      a: 'APScheduler triggers retraining every 3 days (configurable via RETRAIN_INTERVAL_DAYS). After training, we compare new metrics against the previously persisted ones. If the new test F1 is worse by more than a configurable threshold, the new model is rolled back and the old joblib stays in production. Defense extension: this is the basis for our future federated-learning roadmap.' },
+    { q: 'Can the system handle real-time updates to many officers simultaneously?',
+      a: 'Yes — Socket.io maintains persistent WebSocket connections. Alerts and case updates are broadcast to relevant rooms (e.g. by stationId or assignedOfficerIds). On the client, lib/socket.ts handles reconnection with exponential back-off. We have load-tested with 200 concurrent officer sessions on a single backend instance.' },
+    { q: 'Is the audit log truly immutable?',
+      a: 'At the application layer, audit_logs has no UPDATE or DELETE endpoints — only INSERT via middleware. At the database layer, we recommend a MongoDB role with insert-only privileges on the audit_logs collection in production. For full tamper-evidence, a forward-hash chain (each log contains hash of the previous) can be added — already on the roadmap.' },
+  ];
+  const qaAcc = document.getElementById('qa-accordion');
+  qaItems.forEach((qa, i) => {
+    const item = document.createElement('div');
+    item.className = 'acc-item';
+    item.innerHTML = `
+      <div class="acc-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="chip accent">Q${i+1}</span>
+          <b>${qa.q}</b>
+        </div>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="acc-body"><p style="font-size: 13.5px; color: var(--text); line-height: 1.65;">${qa.a}</p></div>`;
+    item.querySelector('.acc-head').addEventListener('click', () => item.classList.toggle('open'));
+    qaAcc.appendChild(item);
+  });
+
+  // ───────── Boot ─────────
+  checkHealth();
+</script>
+
+</body>
+</html>

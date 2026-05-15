@@ -10,7 +10,7 @@ router.use(authenticate);
  *   get:
  *     tags: [Users]
  *     summary: List all users
- *     description: Admins, commanders, and CSOs can list user accounts. Supports filtering by role, station, and active status.
+ *     description: Admins and commanders can list user accounts. Supports filtering by role, station, status, and free-text search.
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -20,13 +20,20 @@ router.use(authenticate);
  *           type: string
  *           enum: [officer, investigator, admin, commander, cso]
  *       - in: query
- *         name: stationId
+ *         name: station
+ *         description: Station ID to filter by (matches users.stationId)
  *         schema:
  *           type: string
  *       - in: query
- *         name: isActive
+ *         name: status
  *         schema:
- *           type: boolean
+ *           type: string
+ *           enum: [active, inactive, suspended]
+ *       - in: query
+ *         name: search
+ *         description: Case-insensitive substring match on fullName or badgeNumber
+ *         schema:
+ *           type: string
  *       - in: query
  *         name: page
  *         schema:
@@ -154,5 +161,51 @@ router.put('/:id', authorize('admin'), ctrl.update);
  *         $ref: '#/components/responses/NotFound'
  */
 router.delete('/:id', authorize('admin'), ctrl.deactivate);
+
+/**
+ * @swagger
+ * /api/users/{id}/workload:
+ *   get:
+ *     tags: [Users]
+ *     summary: Get officer workload statistics
+ *     description: Returns active case count, closure rate, and workload status for assignment decisions
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Workload statistics
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     userId:
+ *                       type: string
+ *                     activeCases:
+ *                       type: number
+ *                     closedCases:
+ *                       type: number
+ *                     avgDaysToClose:
+ *                       type: string
+ *                     closureRate:
+ *                       type: string
+ *                     workloadStatus:
+ *                       type: string
+ *                       enum: [available, moderate, busy, overloaded]
+ *                     recommendation:
+ *                       type: string
+ */
+router.get('/:id/workload', authorize('commander', 'admin'), ctrl.getWorkload);
 
 module.exports = router;

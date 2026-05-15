@@ -3,9 +3,10 @@ import { useState, useEffect } from "react"
 import { Link, useNavigate, useLocation } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { motion, AnimatePresence } from "framer-motion"
+import type { LucideIcon } from "lucide-react"
 import {
     Shield, Search, Menu, X, ChevronDown, Globe, Sun, Moon,
-    Building2, Bell, User, LogIn, AlertCircle, FileText
+    Building2, Bell, LogIn, AlertCircle, FileText
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -31,7 +32,8 @@ export function Header({ onTrackClick }: HeaderProps) {
         return () => window.removeEventListener("scroll", handleScroll)
     }, [])
 
-    const navItems = [
+    type NavChild = { label: string; href: string; icon?: LucideIcon }
+    const navItems: { key: string; label: string; children: NavChild[] }[] = [
         {
             key: "services",
             label: t("navigation.services"),
@@ -93,7 +95,7 @@ export function Header({ onTrackClick }: HeaderProps) {
                             <Link to="/sitemap" className="hover:text-primary transition-colors">
                                 {t("header.sitemap")}
                             </Link>
-                            <LanguageSwitcher variant="minimal" />
+                            <LanguageSwitcher variant="ghost" />
                         </div>
                     </div>
                 </div>
@@ -163,18 +165,21 @@ export function Header({ onTrackClick }: HeaderProps) {
                                             transition={{ duration: 0.2 }}
                                             className="absolute top-full left-0 mt-2 w-64 bg-background border border-border rounded-xl shadow-xl overflow-hidden"
                                         >
-                                            {item.children?.map((child) => (
+                                            {item.children?.map((child) => {
+                                                const ChildIcon = child.icon
+                                                return (
                                                 <Link
                                                     key={child.href}
                                                     to={child.href}
                                                     className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors group"
                                                 >
-                                                    {child.icon && (
-                                                        <child.icon className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                                                    )}
+                                                    {ChildIcon ? (
+                                                        <ChildIcon className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                                                    ) : null}
                                                     <span className="text-sm">{child.label}</span>
                                                 </Link>
-                                            ))}
+                                                )
+                                            })}
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
@@ -252,17 +257,20 @@ export function Header({ onTrackClick }: HeaderProps) {
                                     <div className="px-4 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                                         {item.label}
                                     </div>
-                                    {item.children?.map((child) => (
+                                    {item.children?.map((child) => {
+                                        const ChildIcon = child.icon
+                                        return (
                                         <Link
                                             key={child.href}
                                             to={child.href}
                                             className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm hover:bg-muted transition-colors"
                                             onClick={() => setMobileMenuOpen(false)}
                                         >
-                                            {child.icon && <child.icon className="w-4 h-4 text-primary" />}
+                                            {ChildIcon ? <ChildIcon className="w-4 h-4 text-primary" /> : null}
                                             {child.label}
                                         </Link>
-                                    ))}
+                                        )
+                                    })}
                                 </div>
                             ))}
 

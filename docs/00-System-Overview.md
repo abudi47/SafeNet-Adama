@@ -65,14 +65,16 @@ graph TB
 
 ## User Roles & Access Matrix
 
-| Role | Web Portal | Mobile App | Public Portal |
-|------|-----------|------------|---------------|
-| **Public User (Citizen)** | — | — | Report crimes, track case, view wanted/missing |
-| **CSO (Customer Service)** | Review reports, create FIR, forward to Admin | — | — |
-| **Administrator** | Assign cases, manage registries, user management, reports | — | — |
-| **Investigator** | Case file access, evidence, notes, link cases | — | — |
-| **Police Officer** | Limited web access | Patrol HUD, ID verify, field reports, evidence, alerts | — |
-| **Commander** | Full dashboard, analytics, approve closures, broadcast alerts | Alert monitoring | — |
+| Role | Web Portal | Mobile App | Public Portal | Primary Responsibilities |
+|------|-----------|------------|---------------|-------------------------|
+| **Public User (Citizen)** | — | — | Report crimes, track case, view wanted/missing | Submit crime reports, track case status |
+| **CSO (Customer Service)** | Review reports, create FIR, forward to Commander | — | — | Verify reports, create official FIRs |
+| **Station Commander** | **Assign cases**, approve closures, broadcast alerts, analytics | Alert monitoring | — | **Assign cases within station**, manage team workload, approve closures |
+| **Administrator** | **Monitor all stations**, manage registries, user management, reports, handle exceptions | — | — | **Strategic oversight**, cross-station coordination, system administration |
+| **Investigator** | Case file access, evidence, notes, link cases | Field reports, evidence | — | Lead investigations, manage evidence, interview persons |
+| **Police Officer** | Limited web access | Patrol HUD, ID verify, field reports, evidence, alerts | — | Field response, patrol, evidence collection |
+
+**Key Update**: Station Commanders now handle routine case assignments within their station. Admins focus on strategic oversight and exception handling.
 
 ---
 
@@ -190,17 +192,22 @@ erDiagram
 
 ## Core Workflow — Crime Report to Case Resolution
 
+### Updated Workflow (Distributed Assignment Model)
+
 ```mermaid
 flowchart LR
     A["Citizen submits<br/>crime report"] --> B["CSO reviews<br/>& validates"]
     B --> C["CSO creates<br/>official FIR"]
-    C --> D["Admin assigns<br/>case to investigator"]
+    C --> D["Station Commander<br/>assigns to investigator"]
     D --> E["Investigator<br/>works the case"]
     E --> F["Evidence collected<br/>& linked"]
     F --> G["Suspects identified<br/>via criminal DB"]
     G --> H["Investigation<br/>report submitted"]
-    H --> I["Commander<br/>reviews & approves"]
+    H --> I["Station Commander<br/>reviews & approves"]
     I --> J["Case closed<br/>& archived"]
+    
+    D -.->|monitors| K["Admin<br/>oversight"]
+    K -.->|intervenes if needed| D
 
     style A fill:#bfdbfe
     style B fill:#fef08a
@@ -212,7 +219,10 @@ flowchart LR
     style H fill:#c4b5fd
     style I fill:#c4b5fd
     style J fill:#d1d5db
+    style K fill:#e0e7ff
 ```
+
+**Key Change**: Station Commanders handle routine case assignments within their station. Admins monitor all stations and handle exceptions (cross-station cases, overwhelmed stations, escalations).
 
 ---
 

@@ -18,7 +18,7 @@ import {
   Eye,
   Trash2,
 } from "lucide-react"
-import { alertsAPI } from "@/lib/api"
+import { alertsAPI, stationsAPI } from "@/lib/api"
 import { getSocket } from "@/lib/socket"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/components/ui/use-toast"
@@ -46,7 +46,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { Alert } from "@/types"
+import type { Alert, Station } from "@/types"
 
 const ALERT_TYPES = ["crime", "missing", "wanted", "emergency"] as const
 const ALERT_PRIORITIES = ["low", "medium", "high"] as const
@@ -123,13 +123,38 @@ export default function AlertsPage() {
   const [deleting, setDeleting] = useState<string | null>(null)
 
   const isAdmin = user?.role === "admin" || user?.role === "commander"
+  const isAdminOnly = user?.role === "admin"
+  const [stations, setStations] = useState<Station[]>([])
+  const [stationFilter, setStationFilter] = useState<string>("")
+
+  useEffect(() => {
+    if (!isAdminOnly) return
+    let cancelled = false
+    stationsAPI
+      .list()
+      .then((res) => {
+        if (!cancelled) setStations(res.data?.data ?? [])
+      })
+      .catch(() => {
+        if (!cancelled) setStations([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAdminOnly])
 
   const fetchAlerts = useCallback(async () => {
     setLoading(true)
     try {
+      const baseParams: Record<string, any> = { sort: "-createdAt" }
+      const activeParams: Record<string, any> = {}
+      if (isAdminOnly && stationFilter && stationFilter !== "all") {
+        baseParams.station = stationFilter
+        activeParams.station = stationFilter
+      }
       const [allRes, activeRes] = await Promise.all([
-        alertsAPI.list({ sort: "-createdAt" }),
-        alertsAPI.getActive(),
+        alertsAPI.list(baseParams),
+        alertsAPI.getActive(activeParams),
       ])
       setAllAlerts(allRes.data.data ?? [])
       setActiveAlerts(activeRes.data.data ?? [])
@@ -138,7 +163,7 @@ export default function AlertsPage() {
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [toast, isAdminOnly, stationFilter])
 
   useEffect(() => {
     fetchAlerts()
@@ -169,7 +194,19 @@ export default function AlertsPage() {
     }
     setCreating(true)
     try {
-      await alertsAPI.create(createForm)
+      let recipientIds: string[]
+      if (createForm.recipients === "station" && user?.stationId) {
+        recipientIds = [`station:${typeof user.stationId === "object" ? (user.stationId as { _id: string })._id : user.stationId}`]
+      } else {
+        recipientIds = ["all"]
+      }
+      await alertsAPI.create({
+        type: createForm.type,
+        priority: createForm.priority,
+        title: createForm.title,
+        message: createForm.message,
+        recipientIds,
+      })
       toast({ title: "Alert created", variant: "success" })
       setCreateOpen(false)
       setCreateForm({ type: "crime", priority: "medium", title: "", message: "", recipients: "all" })
@@ -414,28 +451,46 @@ export default function AlertsPage() {
         transition={{ delay: 0.1 }}
       >
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList>
-            <TabsTrigger value="all" className="gap-1.5">
-              All Alerts
-              <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
-                {allAlerts.length}
-              </Badge>
-            </TabsTrigger>
-            <TabsTrigger value="active" className="gap-1.5">
-              Active
-              {activeCount > 0 && (
-                <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
-                  {activeCount}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <TabsList>
+              <TabsTrigger value="all" className="gap-1.5">
+                All Alerts
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                  {allAlerts.length}
                 </Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="resolved" className="gap-1.5">
-              Resolved
-              <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
-                {resolvedAlerts.length}
-              </Badge>
-            </TabsTrigger>
-          </TabsList>
+              </TabsTrigger>
+              <TabsTrigger value="active" className="gap-1.5">
+                Active
+                {activeCount > 0 && (
+                  <Badge variant="destructive" className="ml-1 h-5 px-1.5 text-[10px]">
+                    {activeCount}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="resolved" className="gap-1.5">
+                Resolved
+                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                  {resolvedAlerts.length}
+                </Badge>
+              </TabsTrigger>
+            </TabsList>
+
+            {isAdminOnly && (
+              <Select value={stationFilter} onValueChange={setStationFilter}>
+                <SelectTrigger className="w-full sm:w-56">
+                  <SelectValue placeholder="All Stations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Stations</SelectItem>
+                  {stations.map((s) => (
+                    <SelectItem key={s._id} value={s._id}>
+                      {s.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
 
           {["all", "active", "resolved"].map((tabKey) => (
             <TabsContent key={tabKey} value={tabKey}>

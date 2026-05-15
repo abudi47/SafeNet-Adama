@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from "react"
-import { useParams, Link } from "react-router-dom"
+import { useState, useEffect, useCallback, useRef, useMemo } from "react"
+import { useParams, Link, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
 import {
   ArrowLeft,
@@ -30,8 +30,9 @@ import {
     X,
     HardDrive,
     Loader2,
+    Trash2,
 } from "lucide-react"
-import { casesAPI, usersAPI, evidenceAPI, criminalRecordsAPI } from "@/lib/api"
+import { casesAPI, usersAPI, evidenceAPI, criminalRecordsAPI, personsAPI } from "@/lib/api"
 import {
   getStatusColor,
   getPriorityColor,
@@ -68,6 +69,16 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import type { Case, User, Station, Evidence, CriminalRecord, Person } from "@/types"
 
 interface TimelineEntry {
@@ -92,6 +103,10 @@ const STATUS_TRANSITIONS: Record<string, string[]> = {
 const ROLE_ALLOWED_TRANSITIONS: Record<string, Record<string, string[]> | null> = {
   cso: {
     pending: ["registered", "rejected"],
+  },
+  officer: {
+    assigned: ["investigating"],
+    investigating: ["under_review"],
   },
   investigator: {
     assigned: ["investigating"],
@@ -122,6 +137,8 @@ function getTimelineIcon(type: string) {
   switch (type) {
     case "status_change":
       return RotateCcw
+    case "person_record":
+      return UserIcon
     case "note":
     case "general":
     case "investigation_update":
@@ -138,10 +155,13 @@ function getTimelineIcon(type: string) {
 
 export default function CaseDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const { toast } = useToast()
 
   const [caseData, setCaseData] = useState<Case | null>(null)
+  /** Persons whose `caseIds` include this case (authoritative for registry links). */
+  const [personRegistry, setPersonRegistry] = useState<Person[]>([])
   const [timeline, setTimeline] = useState<TimelineEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [timelineLoading, setTimelineLoading] = useState(false)
@@ -174,20 +194,42 @@ export default function CaseDetailPage() {
   const [editSaving, setEditSaving] = useState(false)
   const [peopleTypeFilter, setPeopleTypeFilter] = useState<string>("all")
 
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteReason, setDeleteReason] = useState("")
+  const [deleting, setDeleting] = useState(false)
+  const canDelete = user?.role === "admin" || user?.role === "commander"
+
   const isAssigned = caseData?.assignedOfficerIds?.some(
     (o: any) => (typeof o === "string" ? o : o._id) === user?._id
   )
   const canManage =
     user?.role === "admin" || user?.role === "commander" || user?.role === "cso" ||
-    (user?.role === "investigator" && isAssigned)
+    ((user?.role === "investigator" || user?.role === "officer") && isAssigned)
   const canAssign = user?.role === "admin" || user?.role === "commander"
 
   const fetchCase = useCallback(async () => {
     if (!id) return
     try {
-      const { data } = await casesAPI.getById(id)
-      setCaseData(data.data)
+      const settled = await Promise.allSettled([
+        casesAPI.getById(id),
+        personsAPI.list({ caseId: id, limit: 200 }),
+      ])
+      if (settled[0].status === "fulfilled") {
+        setCaseData(settled[0].value.data.data)
+      } else {
+        setCaseData(null)
+        toast({ title: "Error", description: "Failed to load case.", variant: "destructive" })
+      }
+      if (settled[1].status === "fulfilled") {
+        const body = settled[1].value.data
+        const rows = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : []
+        setPersonRegistry(rows)
+      } else {
+        setPersonRegistry([])
+      }
     } catch {
+      setCaseData(null)
+      setPersonRegistry([])
       toast({ title: "Error", description: "Failed to load case.", variant: "destructive" })
     } finally {
       setLoading(false)
@@ -366,6 +408,38 @@ export default function CaseDetailPage() {
     }
   }
 
+  async function handleDeleteCase() {
+    if (!id) return
+    setDeleting(true)
+    try {
+      await casesAPI.remove(id, deleteReason.trim() || undefined)
+      toast({ title: "Case deleted", variant: "success" })
+      setDeleteOpen(false)
+      navigate("/cases", { replace: true })
+    } catch (err: any) {
+      toast({
+        title: "Failed to delete case",
+        description: err?.response?.data?.message || "An error occurred.",
+        variant: "destructive",
+      })
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const personsFromCaseDoc = (caseData?.personIds ?? []).filter(
+    (p): p is Person => p != null && typeof p !== "string",
+  ) as Person[]
+  const persons = useMemo(() => {
+    const map = new Map<string, Person>()
+    for (const p of personsFromCaseDoc) map.set(p._id, p)
+    for (const p of personRegistry) {
+      const prev = map.get(p._id)
+      map.set(p._id, prev ? ({ ...prev, ...p } as Person) : p)
+    }
+    return [...map.values()]
+  }, [personRegistry, personsFromCaseDoc])
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -406,9 +480,6 @@ export default function CaseDetailPage() {
   const suspects = (caseData.suspectIds ?? []).filter(
     (s) => typeof s !== "string",
   ) as CriminalRecord[]
-  const persons = (caseData.personIds ?? []).filter(
-    (p) => typeof p !== "string",
-  ) as Person[]
   const station = typeof caseData.stationId === "object" ? (caseData.stationId as Station) : null
   const allTransitions = STATUS_TRANSITIONS[caseData.status] ?? []
   const roleMap = user?.role ? ROLE_ALLOWED_TRANSITIONS[user.role] : undefined
@@ -585,6 +656,18 @@ export default function CaseDetailPage() {
                 </DialogFooter>
               </DialogContent>
             </Dialog>
+
+            {canDelete && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => { setDeleteReason(""); setDeleteOpen(true) }}
+              >
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete Case
+              </Button>
+            )}
           </>)}
         </div>
       </div>
@@ -1313,6 +1396,39 @@ export default function CaseDetailPage() {
           </Card>
         </div>
       </div>
+
+      <AlertDialog open={deleteOpen} onOpenChange={(open) => { if (!open) setDeleteOpen(false) }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete case {caseData.caseNumber}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will hide the case from all listings. The record is retained for audit history
+              and can be restored by an administrator.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="delete-reason">Reason (optional)</Label>
+            <Textarea
+              id="delete-reason"
+              placeholder="e.g. Duplicate FIR, created by mistake, …"
+              value={deleteReason}
+              onChange={(e) => setDeleteReason(e.target.value)}
+              rows={3}
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => { e.preventDefault(); handleDeleteCase() }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Delete Case
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </motion.div>
   )
 }

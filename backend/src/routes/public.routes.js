@@ -11,7 +11,7 @@ const ctrl = require('../controllers/public.controller');
  *   post:
  *     tags: [Public]
  *     summary: Submit a crime report (no auth)
- *     description: Citizens can report a crime anonymously. Rate limited to 3/hour.
+ *     description: Citizens can report a crime anonymously. Rate limited to 5 reports/hour per IP in production (50/hour in development).
  *     security: []
  *     requestBody:
  *       required: true
@@ -58,7 +58,7 @@ const ctrl = require('../controllers/public.controller');
  *       400:
  *         $ref: '#/components/responses/ValidationError'
  *       429:
- *         description: Rate limit exceeded (3 reports/hour)
+ *         description: Rate limit exceeded (5 reports/hour per IP)
  */
 router.post(
   '/report',
@@ -84,7 +84,7 @@ router.post(
  *   get:
  *     tags: [Public]
  *     summary: Track a case by FIR number
- *     description: Citizens can check the current status of their case. Rate limited to 10/hour.
+ *     description: Citizens can check the current status of their case. Rate limited to 15 lookups/hour per IP in production (100/hour in development).
  *     security: []
  *     parameters:
  *       - in: path
@@ -174,5 +174,49 @@ router.get('/hotspots', ctrl.getHotspots);
  *         description: Aggregated crime stats for the public
  */
 router.get('/stats', ctrl.getStats);
+
+/**
+ * @swagger
+ * /api/public/stations:
+ *   get:
+ *     tags: [Public]
+ *     summary: List active police stations
+ *     description: Used to populate the station picker on the public crime report form.
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Active stations
+ */
+router.get('/stations', ctrl.listStations);
+
+/**
+ * @swagger
+ * /api/public/stations/nearest:
+ *   get:
+ *     tags: [Public]
+ *     summary: Find the nearest active police station to given coordinates
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: lng
+ *         required: true
+ *         schema:
+ *           type: number
+ *         example: 39.2671
+ *       - in: query
+ *         name: lat
+ *         required: true
+ *         schema:
+ *           type: number
+ *         example: 8.5469
+ *     responses:
+ *       200:
+ *         description: The closest active station
+ *       400:
+ *         description: lng and lat are required
+ *       404:
+ *         description: No active stations available
+ */
+router.get('/stations/nearest', ctrl.getNearestStation);
 
 module.exports = router;

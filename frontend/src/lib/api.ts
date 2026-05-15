@@ -1,6 +1,19 @@
 import axios from 'axios';
+import { requestCache } from './requestCache';
 
-const API_BASE = import.meta.env.VITE_API_URL || '/api';
+/**
+ * Backend mounts routes under `/api` (e.g. `/api/auth/login`).
+ * Accepts `https://host` or `https://host/api` in VITE_API_URL so production
+ * still works if the trailing `/api` was omitted in Vercel/Render env.
+ */
+function resolveApiBase(): string {
+  const raw = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '') ?? '';
+  if (!raw) return '/api';
+  if (raw.startsWith('/')) return raw.endsWith('/api') ? raw : `${raw}/api`;
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
+const API_BASE = resolveApiBase();
 
 const api = axios.create({
   baseURL: API_BASE,
@@ -21,6 +34,8 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('safenet_token');
       localStorage.removeItem('safenet_user');
+      // Invalidate all cached requests on auth failure
+      requestCache.clear();
       if (window.location.pathname !== '/login') {
         window.location.href = '/login';
       }
@@ -30,6 +45,15 @@ api.interceptors.response.use(
 );
 
 export default api;
+
+// PERFORMANCE: Helper to create cached API calls
+const createCachedRequest = <T>(
+  key: string,
+  fetcher: () => Promise<T>,
+  ttl?: number
+) => {
+  return requestCache.fetch(key, fetcher, { ttl, deduplicate: true });
+};
 
 // Auth API
 export const authAPI = {
@@ -64,7 +88,8 @@ export const casesAPI = {
   linkSuspects: (id: string, suspectIds: string[]) =>
     api.put(`/cases/${id}/suspects`, { suspectIds }),
   getTimeline: (id: string) => api.get(`/cases/${id}/timeline`),
-  getStats: () => api.get('/cases/stats'),
+  getStats: (params?: Record<string, any>) => api.get('/cases/stats', { params }),
+  remove: (id: string, reason?: string) => api.delete(`/cases/${id}`, { data: reason ? { reason } : {} }),
 };
 
 // Evidence API
@@ -82,7 +107,7 @@ export const evidenceAPI = {
 // Alerts API
 export const alertsAPI = {
   list: (params?: Record<string, any>) => api.get('/alerts', { params }),
-  getActive: () => api.get('/alerts/active'),
+  getActive: (params?: Record<string, any>) => api.get('/alerts/active', { params }),
   getById: (id: string) => api.get(`/alerts/${id}`),
   create: (data: any) => api.post('/alerts', data),
   acknowledge: (id: string) => api.put(`/alerts/${id}/acknowledge`),
@@ -159,6 +184,7 @@ export const personsAPI = {
     }
     return api.put(`/persons/${id}`, data)
   },
+  remove: (id: string) => api.delete(`/persons/${id}`),
 };
 
 // Reports API
@@ -168,7 +194,7 @@ export const reportsAPI = {
   generate: (data: any) => api.post('/reports/generate', data),
   export: (id: string, format?: string) =>
     api.get(`/reports/${id}/export`, { params: { format }, responseType: format === 'csv' ? 'blob' : 'json' }),
-  getDashboard: () => api.get('/reports/dashboard'),
+  getDashboard: (params?: Record<string, any>) => api.get('/reports/dashboard', { params }),
 };
 
 // Hotspots API
@@ -192,7 +218,8 @@ export const auditLogsAPI = {
 
 // Fayda API
 export const faydaAPI = {
-  verify: (nationalId: string) => api.post('/fayda/verify', { nationalId }),
+  verify: (nationalId: string) =>
+    api.get(`/fayda/verify/${encodeURIComponent(nationalId)}`),
   search: (name: string) => api.get('/fayda/search', { params: { name } }),
 };
 
@@ -209,4 +236,7 @@ export const publicAPI = {
   getMissing: (params?: Record<string, any>) => axios.get(`${API_BASE}/public/missing`, { params }),
   getHotspots: () => axios.get(`${API_BASE}/public/hotspots`),
   getStats: () => axios.get(`${API_BASE}/public/stats`),
+  listStations: () => axios.get(`${API_BASE}/public/stations`),
+  getNearestStation: (lng: number, lat: number) =>
+    axios.get(`${API_BASE}/public/stations/nearest`, { params: { lng, lat } }),
 };

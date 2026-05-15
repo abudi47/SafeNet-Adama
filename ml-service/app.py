@@ -74,10 +74,13 @@ def model_info():
 def predict():
     """
     Generate hotspot predictions from case data.
+
     Optional body params:
-      - crimeType: filter cases by type
-      - algorithm: "kmeans" (default), "dbscan", or "all"
-      - nClusters: number of clusters for K-Means (default: 5)
+      - crimeType : filter cases by type
+      - algorithm : "kmeans", "rf", or "all" (default)
+      - nClusters : accepted for backward compatibility, but ignored.
+                    K is fixed at training time (chosen by silhouette).
+                    Use POST /api/ml/retrain to rebuild the model.
     """
     params = request.get_json(silent=True) or {}
     crime_type = params.get("crimeType")
@@ -122,6 +125,15 @@ def schedule_info():
             "lastTrained": pipeline.last_trained,
         },
     })
+
+
+@app.route("/api/ml/evaluation", methods=["GET"])
+def evaluation():
+    """Get the latest train/test evaluation metrics."""
+    stats = pipeline.training_stats
+    if not stats or "evaluation" not in stats:
+        return jsonify({"success": False, "message": "No evaluation available. Retrain first."}), 404
+    return jsonify({"success": True, "data": stats["evaluation"]})
 
 
 @app.route("/api/ml/crime-trends", methods=["GET"])

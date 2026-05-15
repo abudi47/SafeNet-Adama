@@ -19,7 +19,7 @@ const acknowledgeEntrySchema = new mongoose.Schema(
 
 // --- Constants ---
 const ALERT_TYPES = ['crime', 'missing', 'wanted', 'emergency'];
-const ALERT_PRIORITIES = ['low', 'medium', 'high'];
+const ALERT_PRIORITIES = ['low', 'medium', 'high', 'critical'];
 
 // --- Main schema ---
 
@@ -61,6 +61,10 @@ const alertSchema = new mongoose.Schema(
       ref: 'User',
       required: [true, 'Alert creator is required'],
     },
+    stationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Station',
+    },
     location: {
       type: {
         type: String,
@@ -82,6 +86,28 @@ const alertSchema = new mongoose.Schema(
     expiresAt: {
       type: Date,
     },
+    escalationLevel: {
+      type: Number,
+      default: 0,
+      min: 0,
+      max: 3,
+    },
+    escalatedAt: {
+      type: Date,
+    },
+    escalatedTo: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    requiresAcknowledgment: {
+      type: Boolean,
+      default: true,
+    },
+    acknowledgmentDeadline: {
+      type: Date,
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },
@@ -91,11 +117,18 @@ const alertSchema = new mongoose.Schema(
 );
 
 // --- Indexes ---
-alertSchema.index({ status: 1, priority: 1 });
+// Single-field for ad-hoc queries.
 alertSchema.index({ recipientIds: 1 });
 alertSchema.index({ createdBy: 1 });
 alertSchema.index({ caseId: 1 });
-alertSchema.index({ createdAt: -1 });
+
+// Compound indexes for the hot paths:
+//   - "active alerts for my station" (used by getActive + list with status filter)
+//   - "all alerts for my station" sorted newest-first
+//   - escalation checker scans active+deadline-passed alerts globally
+alertSchema.index({ stationId: 1, status: 1, priority: -1 });
+alertSchema.index({ stationId: 1, createdAt: -1 });
+alertSchema.index({ status: 1, requiresAcknowledgment: 1, acknowledgmentDeadline: 1 });
 
 // --- Virtuals ---
 alertSchema.virtual('acknowledgmentRate').get(function () {
@@ -106,6 +139,21 @@ alertSchema.virtual('acknowledgmentRate').get(function () {
 alertSchema.virtual('isExpired').get(function () {
   if (!this.expiresAt) return false;
   return new Date() > this.expiresAt;
+});
+
+alertSchema.virtual('isAcknowledgmentOverdue').get(function () {
+  if (!this.requiresAcknowledgment || !this.acknowledgmentDeadline) return false;
+  if (this.acknowledgedBy.length >= this.recipientIds.length) return false;
+  return new Date() > this.acknowledgmentDeadline;
+});
+
+// --- Middleware ---
+// Set acknowledgment deadline automatically (15 minutes from creation)
+alertSchema.pre('save', function (next) {
+  if (this.isNew && this.requiresAcknowledgment && !this.acknowledgmentDeadline) {
+    this.acknowledgmentDeadline = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+  }
+  next();
 });
 
 // --- Statics ---

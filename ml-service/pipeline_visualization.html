@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SafeNet ML Pipeline — How It Works</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #222534;
+    --border: #2e3247;
+    --accent: #4f8ef7;
+    --accent2: #7c5cbf;
+    --green: #34d058;
+    --red: #e05252;
+    --yellow: #f0ad4e;
+    --orange: #e87e3e;
+    --text: #e6e9f0;
+    --muted: #8892aa;
+    --critical: #e05252;
+    --high: #e87e3e;
+    --medium: #f0ad4e;
+    --low: #34d058;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 6px;
+    background: linear-gradient(120deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 40px;
+    font-size: 0.95rem;
+  }
+
+  /* ── PIPELINE FLOW ── */
+  .pipeline-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 960px;
+    margin: 0 auto 60px;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 0 20px;
+    position: relative;
+  }
+
+  .step-line {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .step-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(79,142,247,0.35);
+    z-index: 1;
+  }
+
+  .step-connector {
+    width: 3px;
+    flex: 1;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+    opacity: 0.35;
+    min-height: 20px;
+  }
+
+  .step-body {
+    padding: 10px 0 30px;
+  }
+
+  .step-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .tag-kmeans { background: rgba(79,142,247,0.18); color: var(--accent); border: 1px solid rgba(79,142,247,0.4); }
+  .tag-rf { background: rgba(124,92,191,0.18); color: var(--accent2); border: 1px solid rgba(124,92,191,0.4); }
+  .tag-data { background: rgba(52,208,88,0.15); color: var(--green); border: 1px solid rgba(52,208,88,0.35); }
+  .tag-eval { background: rgba(240,173,78,0.15); color: var(--yellow); border: 1px solid rgba(240,173,78,0.35); }
+
+  .step-desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-top: 10px;
+  }
+
+  .card-sm {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+  }
+
+  /* ── FORMULAS ── */
+  .formula {
+    background: #12151e;
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    color: #c8d8ff;
+    white-space: pre;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+
+  /* ── SEVERITY TABLE ── */
+  .severity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .sev-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+  }
+
+  .sev-bar-wrap {
+    width: 44px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .sev-bar {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  /* ── RISK LEVELS ── */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .risk-grid { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 1.4rem; }
+  }
+
+  .risk-card {
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid;
+  }
+
+  .risk-critical { background: rgba(224,82,82,0.12); border-color: rgba(224,82,82,0.4); }
+  .risk-high     { background: rgba(232,126,62,0.12); border-color: rgba(232,126,62,0.4); }
+  .risk-medium   { background: rgba(240,173,78,0.12); border-color: rgba(240,173,78,0.4); }
+  .risk-low      { background: rgba(52,208,88,0.12);  border-color: rgba(52,208,88,0.4); }
+
+  .risk-label { font-weight: 700; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .risk-critical .risk-label { color: var(--critical); }
+  .risk-high     .risk-label { color: var(--high); }
+  .risk-medium   .risk-label { color: var(--medium); }
+  .risk-low      .risk-label { color: var(--low); }
+  .risk-threshold { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+
+  /* ── SCORE WEIGHTS ── */
+  .weights-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .weight-pill {
+    flex: 1;
+    min-width: 100px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .weight-pct {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .weight-name { color: var(--muted); font-size: 0.78rem; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .w-density  .weight-pct { color: var(--accent); }
+  .w-severity .weight-pct { color: var(--accent2); }
+  .w-recency  .weight-pct { color: var(--yellow); }
+
+  /* ── SILHOUETTE CHART ── */
+  .sil-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 110px;
+    padding: 10px 0 0;
+  }
+
+  .sil-bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .sil-bar-outer {
+    width: 100%;
+    background: var(--card2);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    height: 80px;
+    display: flex;
+    align-items: flex-end;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .sil-bar-inner {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    transition: filter 0.2s;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+
+  .sil-bar-group.selected .sil-bar-inner { filter: brightness(1.3); }
+  .sil-bar-group:hover .sil-bar-inner { filter: brightness(1.15); }
+
+  .sil-bar-k { font-size: 0.8rem; color: var(--muted); }
+  .sil-bar-score { font-size: 0.7rem; color: var(--muted); }
+  .sil-bar-group.selected .sil-bar-k,
+  .sil-bar-group.selected .sil-bar-score { color: var(--accent); font-weight: 700; }
+
+  /* ── FEATURES TABLE ── */
+  .feat-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    margin-top: 10px;
+  }
+
+  .feat-table th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .feat-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(46,50,71,0.5);
+    vertical-align: top;
+  }
+
+  .feat-table tr:last-child td { border-bottom: none; }
+  .feat-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .feat-type {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .ft-num { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .ft-cat { background: rgba(124,92,191,0.15); color: var(--accent2); }
+  .ft-bin { background: rgba(52,208,88,0.15); color: var(--green); }
+
+  /* ── DECAY CHART ── */
+  .decay-wrap {
+    position: relative;
+    height: 100px;
+    margin-top: 12px;
+  }
+
+  .decay-canvas { width: 100%; height: 100%; }
+
+  /* ── MAP VISUALIZATION ── */
+  .map-area {
+    background: #161b2e;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 10px;
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .map-zone {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .map-zone:hover { transform: translate(-50%,-50%) scale(1.08); filter: brightness(1.2); z-index: 10; }
+
+  .mz-critical { background: rgba(224,82,82,0.4); border: 2px solid rgba(224,82,82,0.8); }
+  .mz-high     { background: rgba(232,126,62,0.35); border: 2px solid rgba(232,126,62,0.7); }
+  .mz-medium   { background: rgba(240,173,78,0.30); border: 2px solid rgba(240,173,78,0.65); }
+  .mz-low      { background: rgba(52,208,88,0.25); border: 2px solid rgba(52,208,88,0.6); }
+
+  .map-legend {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .ml-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .ml-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── ARCHITECTURE DIAGRAM ── */
+  .arch-boxes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .arch-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .arch-box {
+    flex: 1;
+    min-width: 120px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .arch-arrow {
+    color: var(--muted);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .arch-box.mongo  { border-color: rgba(52,208,88,0.5); color: var(--green); }
+  .arch-box.ml     { border-color: rgba(79,142,247,0.5); color: var(--accent); }
+  .arch-box.node   { border-color: rgba(240,173,78,0.5); color: var(--yellow); }
+  .arch-box.react  { border-color: rgba(124,92,191,0.5); color: var(--accent2); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── TOOLTIP ── */
+  .tooltip-container { position: relative; display: inline-block; }
+  .tooltip-text {
+    visibility: hidden;
+    opacity: 0;
+    background: #1e2235;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.78rem;
+    padding: 6px 10px;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 100;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  .tooltip-container:hover .tooltip-text { visibility: visible; opacity: 1; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    max-width: 960px;
+    margin: 0 auto 12px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<h1>SafeNet ML Pipeline</h1>
+<p class="subtitle">Crime Hotspot Detection &amp; Predictive Mapping — Interactive Explainer</p>
+
+<!-- SYSTEM ARCHITECTURE -->
+<p class="section-header">System Architecture</p>
+<div style="max-width:960px;margin:0 auto 50px;">
+  <div class="card">
+    <p style="color:var(--muted);font-size:0.85rem;margin-bottom:14px;">How the microservices connect end-to-end</p>
+    <div class="arch-boxes">
+      <div class="arch-row">
+        <div class="arch-box mongo">MongoDB<br/><span style="font-weight:400;font-size:0.75rem;color:var(--muted)">cases collection</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box ml">Flask ML Service<br/><span style="font-weight:400;font-size:0.75rem;color:var(--muted)">port 5001</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box node">Node.js API<br/><span style="font-weight:400;font-size:0.75rem;color:var(--muted)">port 5000</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-box react">React UI<br/><span style="font-weight:400;font-size:0.75rem;color:var(--muted)">port 3000</span></div>
+      </div>
+      <div class="arch-row" style="gap:6px;flex-wrap:wrap;margin-top:6px;">
+        <div class="card-sm" style="flex:1;min-width:130px;">
+          <div style="color:var(--green);font-weight:700;margin-bottom:4px;font-size:0.8rem;">MongoDB</div>
+          Stores police cases with coordinates, crime type, priority, status, timestamps.
+        </div>
+        <div class="card-sm" style="flex:1;min-width:130px;">
+          <div style="color:var(--accent);font-weight:700;margin-bottom:4px;font-size:0.8rem;">Flask ML</div>
+          Trains K-Means + Random Forest. Writes hotspot zones back to MongoDB. Exposes REST API.
+        </div>
+        <div class="card-sm" style="flex:1;min-width:130px;">
+          <div style="color:var(--yellow);font-weight:700;margin-bottom:4px;font-size:0.8rem;">Node API</div>
+          Proxies ML requests. Handles auth, CORS, WebSockets. Falls back gracefully when ML is offline.
+        </div>
+        <div class="card-sm" style="flex:1;min-width:130px;">
+          <div style="color:var(--accent2);font-weight:700;margin-bottom:4px;font-size:0.8rem;">React UI</div>
+          Renders Leaflet map with hotspot circles, risk badges, crime trend charts.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIPELINE STEPS -->
+<p class="section-header">Pipeline Steps (executed inside pipeline.py)</p>
+<div class="pipeline-flow">
+
+  <!-- STEP 1 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">1</div>
+      <div class="step-connector"></div>
+    </div>
+    <div class="step-body">
+      <div class="step-title">Ingest &amp; Clean <span class="tag tag-data">Data</span></div>
+      <div class="step-desc">Read every police case from MongoDB that has valid GPS coordinates.</div>
+      <div class="card">
+        <p style="font-size:0.84rem;margin-bottom:10px;">Each row becomes:</p>
+        <div class="formula">lng | lat | crimeType | priority | status | createdAt</div>
+        <p style="font-size:0.81rem;color:var(--muted);margin-top:8px;">Cases without <code style="color:var(--accent);background:#12151e;padding:1px 5px;border-radius:3px">location.coordinates</code> are excluded — they cannot be placed on a map. A minimum of <strong style="color:var(--text)">10 cases</strong> is required to begin training.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">2</div>
+      <div class="step-connector"></div>
+    </div>
+    <div class="step-body">
+      <div class="step-title">Stratified 80/20 Train/Test Split <span class="tag tag-eval">Eval</span></div>
+      <div class="step-desc">Divide the dataset so evaluation is fair and unbiased.</div>
+      <div class="card">
+        <div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:100px;background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.3);border-radius:8px;padding:12px;text-align:center;">
+            <div style="font-size:2rem;font-weight:800;color:var(--accent)">80%</div>
+            <div style="font-size:0.75rem;color:var(--muted)">Training</div>
+          </div>
+          <div style="flex:1;min-width:100px;background:rgba(240,173,78,0.1);border:1px solid rgba(240,173,78,0.3);border-radius:8px;padding:12px;text-align:center;">
+            <div style="font-size:2rem;font-weight:800;color:var(--yellow)">20%</div>
+            <div style="font-size:0.75rem;color:var(--muted)">Testing</div>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--muted)"><strong style="color:var(--text)">Stratified</strong> means each crime type keeps the same ratio in both sets — we never accidentally put all homicides into the training set and none into the test set.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">3</div>
+      <div class="step-connector"></div>
+    </div>
+    <div class="step-body">
+      <div class="step-title">K-Means — Optimal K via Silhouette Score <span class="tag tag-kmeans">K-Means</span></div>
+      <div class="step-desc">Find the right number of patrol zones automatically.</div>
+      <div class="card">
+        <p style="font-size:0.84rem;margin-bottom:6px;"><strong>Standardise first:</strong> lat/lng → zero mean, unit variance so both axes have equal influence.</p>
+        <div class="formula">scaled = StandardScaler().fit_transform([[lat, lng], ...])</div>
+        <p style="font-size:0.84rem;margin: 10px 0 6px;"><strong>Silhouette score</strong> measures how well-separated clusters are (−1 bad → +1 perfect):</p>
+        <div class="formula">s = (b − a) / max(a, b)
+  a = mean distance to own cluster
+  b = mean distance to nearest other cluster</div>
+        <p style="font-size:0.82rem;color:var(--muted);margin:10px 0 8px;">We test K from 4 to 8. The K with the highest score is chosen. This guarantees at least <strong style="color:var(--text)">4 patrol zones</strong> appear on the map.</p>
+
+        <!-- Interactive silhouette chart -->
+        <div id="sil-chart" class="sil-chart"></div>
+        <div id="sil-label" style="text-align:center;font-size:0.78rem;color:var(--muted);margin-top:4px;">Click a bar to inspect</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">4</div>
+      <div class="step-connector"></div>
+    </div>
+    <div class="step-body">
+      <div class="step-title">Per-Cluster Risk Score &amp; Zone Geometry <span class="tag tag-kmeans">K-Means</span></div>
+      <div class="step-desc">Each cluster is evaluated on three signals and assigned a risk level.</div>
+      <div class="card">
+
+        <!-- Score weights -->
+        <p style="font-size:0.84rem;font-weight:600;margin-bottom:8px;">Composite score (0–1):</p>
+        <div class="formula">composite = 0.50×density + 0.30×severity + 0.20×recency</div>
+        <div class="weights-row">
+          <div class="weight-pill w-density">
+            <div class="weight-pct">50%</div>
+            <div class="weight-name">Density</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">cases / max cases</div>
+          </div>
+          <div class="weight-pill w-severity">
+            <div class="weight-pct">30%</div>
+            <div class="weight-name">Severity</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">crime type + priority</div>
+          </div>
+          <div class="weight-pill w-recency">
+            <div class="weight-pct">20%</div>
+            <div class="weight-name">Recency</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">e^(−age / 90 days)</div>
+          </div>
+        </div>
+
+        <!-- Severity table -->
+        <p style="font-size:0.84rem;font-weight:600;margin: 16px 0 6px;">Crime severity weights (60% crime type + 40% priority):</p>
+        <div class="severity-grid" id="severity-grid"></div>
+
+        <!-- Decay curve -->
+        <p style="font-size:0.84rem;font-weight:600;margin: 16px 0 4px;">Recency decay curve — e<sup>−age/90</sup>:</p>
+        <div class="decay-wrap">
+          <canvas class="decay-canvas" id="decay-canvas"></canvas>
+        </div>
+        <p style="font-size:0.75rem;color:var(--muted);text-align:center;margin-top:4px;">A 90-day-old case has half the recency weight of a case from today</p>
+
+        <!-- Risk levels -->
+        <p style="font-size:0.84rem;font-weight:600;margin: 16px 0 8px;">Composite score → Risk level:</p>
+        <div class="risk-grid">
+          <div class="risk-card risk-critical"><div class="risk-label">Critical</div><div class="risk-threshold">score ≥ 0.75</div></div>
+          <div class="risk-card risk-high">    <div class="risk-label">High</div>    <div class="risk-threshold">score ≥ 0.50</div></div>
+          <div class="risk-card risk-medium">  <div class="risk-label">Medium</div>  <div class="risk-threshold">score ≥ 0.25</div></div>
+          <div class="risk-card risk-low">     <div class="risk-label">Low</div>     <div class="risk-threshold">score &lt; 0.25</div></div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">⚠ Guard: clusters with fewer than 3 cases cannot exceed <strong style="color:var(--medium)">Medium</strong>.</p>
+
+        <!-- Zone geometry -->
+        <p style="font-size:0.84rem;font-weight:600;margin: 16px 0 6px;">Zone radius (circular GeoJSON polygon):</p>
+        <div class="formula">radius = clip(median_distance × 1.5, min=0.0004°, max=0.0035°)
+  ~44 m minimum,  ~390 m maximum (≈ neighbourhood scale)</div>
+
+        <!-- Map preview -->
+        <p style="font-size:0.84rem;font-weight:600;margin: 16px 0 6px;">Example output on map (hover circles):</p>
+        <div class="map-area">
+          <div class="map-grid"></div>
+          <div class="map-zone mz-critical" style="left:38%;top:30%;width:90px;height:90px;" title="Zone A — Critical">Critical</div>
+          <div class="map-zone mz-high"     style="left:62%;top:45%;width:75px;height:75px;" title="Zone B — High">High</div>
+          <div class="map-zone mz-medium"   style="left:25%;top:60%;width:64px;height:64px;" title="Zone C — Medium">Medium</div>
+          <div class="map-zone mz-low"      style="left:72%;top:68%;width:55px;height:55px;" title="Zone D — Low">Low</div>
+          <div class="map-zone mz-medium"   style="left:50%;top:72%;width:60px;height:60px;" title="Zone E — Medium">Medium</div>
+          <div class="map-legend">
+            <div class="ml-item"><div class="ml-dot" style="background:var(--critical)"></div>Critical</div>
+            <div class="ml-item"><div class="ml-dot" style="background:var(--high)"></div>High</div>
+            <div class="ml-item"><div class="ml-dot" style="background:var(--medium)"></div>Medium</div>
+            <div class="ml-item"><div class="ml-dot" style="background:var(--low)"></div>Low</div>
+          </div>
+          <div style="position:absolute;top:10px;left:12px;font-size:0.7rem;color:var(--muted)">Adama City (schematic)</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">5</div>
+      <div class="step-connector"></div>
+    </div>
+    <div class="step-body">
+      <div class="step-title">Feature Engineering <span class="tag tag-rf">Random Forest</span></div>
+      <div class="step-desc">Convert raw case fields into a numerical matrix the classifier can learn from.</div>
+      <div class="card">
+        <table class="feat-table">
+          <thead>
+            <tr><th>Feature</th><th>Type</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>lat</td><td><span class="feat-type ft-num">numeric</span></td><td>Latitude (standardised)</td></tr>
+            <tr><td>lng</td><td><span class="feat-type ft-num">numeric</span></td><td>Longitude (standardised)</td></tr>
+            <tr><td>distance_to_center</td><td><span class="feat-type ft-num">numeric</span></td><td>Euclidean distance from city centre</td></tr>
+            <tr><td>hour</td><td><span class="feat-type ft-num">numeric</span></td><td>Hour of day (0–23)</td></tr>
+            <tr><td>day_of_week</td><td><span class="feat-type ft-num">numeric</span></td><td>0 = Monday … 6 = Sunday</td></tr>
+            <tr><td>month</td><td><span class="feat-type ft-num">numeric</span></td><td>1–12</td></tr>
+            <tr><td>is_weekend</td><td><span class="feat-type ft-bin">binary</span></td><td>1 if Saturday or Sunday</td></tr>
+            <tr><td>priority</td><td><span class="feat-type ft-cat">categorical</span></td><td>low / medium / high / critical → one-hot encoded</td></tr>
+            <tr><td>status</td><td><span class="feat-type ft-cat">categorical</span></td><td>pending / investigating / closed → one-hot encoded</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:10px;">Numerics → <code style="color:var(--accent);background:#12151e;padding:1px 5px;border-radius:3px">StandardScaler</code>. Categoricals → <code style="color:var(--accent2);background:#12151e;padding:1px 5px;border-radius:3px">OneHotEncoder</code>. Assembled via <code style="color:var(--yellow);background:#12151e;padding:1px 5px;border-radius:3px">ColumnTransformer</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">6</div>
+      <div class="step-connector"></div>
+    </div>
+    <div class="step-body">
+      <div class="step-title">Random Forest Training &amp; Evaluation <span class="tag tag-rf">Random Forest</span></div>
+      <div class="step-desc">Train the classifier and compare it against a simple baseline.</div>
+      <div class="card">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+          <div class="card-sm">
+            <div style="color:var(--muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Baseline (Dummy)</div>
+            <div style="font-size:0.83rem;">Always predicts the most common crime type. Our model must beat this to be worth deploying.</div>
+          </div>
+          <div class="card-sm">
+            <div style="color:var(--accent);font-size:0.72rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;">Random Forest</div>
+            <div style="font-size:0.83rem;">Ensemble of decision trees. <code style="color:var(--accent2);background:#0f1117;padding:1px 4px;border-radius:3px">class_weight="balanced"</code> handles rare crime types.</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem;font-weight:600;margin-bottom:6px;">Hyperparameter search (RandomizedSearchCV):</p>
+        <div class="formula">param_distributions = {
+  "n_estimators": [200, 300, 500],
+  "max_depth":    [None, 8, 14],
+  "min_samples_split": [2, 5, 10],
+  "max_features": ["sqrt", "log2"],
+}
+scoring = "f1_weighted"
+cv = StratifiedKFold(5), n_iter = 12</div>
+
+        <p style="font-size:0.84rem;font-weight:600;margin: 14px 0 8px;">Evaluation metrics (on 20% test set):</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;">
+          <div class="card-sm" style="text-align:center;">
+            <div style="color:var(--accent);font-weight:700;font-size:0.8rem;">Accuracy</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">% correct predictions</div>
+          </div>
+          <div class="card-sm" style="text-align:center;">
+            <div style="color:var(--accent2);font-weight:700;font-size:0.8rem;">Precision</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">true pos / predicted pos</div>
+          </div>
+          <div class="card-sm" style="text-align:center;">
+            <div style="color:var(--green);font-weight:700;font-size:0.8rem;">Recall</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">true pos / actual pos</div>
+          </div>
+          <div class="card-sm" style="text-align:center;">
+            <div style="color:var(--yellow);font-weight:700;font-size:0.8rem;">F1 Score</div>
+            <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">harmonic mean of P &amp; R</div>
+          </div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">Also reported: top-10 feature importances, confusion matrix, and per-class classification report.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="step">
+    <div class="step-line">
+      <div class="step-circle">7</div>
+      <!-- no connector on last step -->
+    </div>
+    <div class="step-body">
+      <div class="step-title">Persist Models &amp; Rewrite Hotspots <span class="tag tag-data">Storage</span></div>
+      <div class="step-desc">Save trained artefacts to disk; overwrite the hotspots collection so the UI can render zones.</div>
+      <div class="card">
+        <p style="font-size:0.84rem;font-weight:600;margin-bottom:8px;">Files written to <code style="color:var(--accent);background:#12151e;padding:1px 5px;border-radius:3px">models/</code>:</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.82rem;">
+          <div class="card-sm"><code style="color:var(--accent)">kmeans.joblib</code><br/><span style="color:var(--muted)">Trained KMeans object</span></div>
+          <div class="card-sm"><code style="color:var(--accent2)">classifier.joblib</code><br/><span style="color:var(--muted)">Best RF Pipeline</span></div>
+          <div class="card-sm"><code style="color:var(--yellow)">scaler.joblib</code><br/><span style="color:var(--muted)">StandardScaler (coords)</span></div>
+          <div class="card-sm"><code style="color:var(--green)">feature_profile.joblib</code><br/><span style="color:var(--muted)">Default values for inference</span></div>
+        </div>
+        <p style="font-size:0.84rem;font-weight:600;margin: 14px 0 8px;">MongoDB hotspot document structure:</p>
+        <div class="formula">{
+  "clusterId": 2,
+  "centroid": { "lat": 8.541, "lng": 39.272 },
+  "zone": { "type": "Polygon", "coordinates": [[...]] },
+  "riskLevel": "high",
+  "caseCount": 17,
+  "scoreBreakdown": {
+    "density": 0.71,
+    "severity": 0.62,
+    "recency":  0.48,
+    "composite": 0.63
+  },
+  "topCrimeTypes": ["theft", "robbery"],
+  "lastUpdated": "2026-05-12T00:00:00Z"
+}</div>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;">The Node API reads these documents and the React UI renders the circle polygons on the Leaflet map.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end pipeline-flow -->
+
+<!-- AUTO RETRAIN -->
+<p class="section-header" style="max-width:960px;margin:0 auto 12px;">Auto-Retrain Schedule</p>
+<div style="max-width:960px;margin:0 auto 50px;">
+  <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
+    <div style="flex:1;min-width:200px;">
+      <p style="font-size:0.84rem;">The service uses <strong>APScheduler</strong> to retrain automatically every 3 days, picking up any new cases added to MongoDB since the last run. Manual retrain is always available via:</p>
+      <div class="formula" style="margin-top:10px;">POST /api/ml/retrain</div>
+    </div>
+    <div style="flex:0 0 auto;text-align:center;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:16px 24px;">
+      <div style="font-size:2.5rem;font-weight:800;color:var(--accent)">3</div>
+      <div style="color:var(--muted);font-size:0.75rem;text-transform:uppercase;letter-spacing:.05em">Days</div>
+      <div style="color:var(--muted);font-size:0.72rem;margin-top:4px;">default interval</div>
+    </div>
+  </div>
+</div>
+
+<!-- API ENDPOINTS -->
+<p class="section-header" style="max-width:960px;margin:0 auto 12px;">API Endpoints</p>
+<div style="max-width:960px;margin:0 auto 60px;">
+  <div class="card">
+    <table class="feat-table">
+      <thead><tr><th>Method</th><th>Path</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><span style="color:var(--green);font-weight:700">GET</span></td><td><code style="color:var(--accent)">/api/ml/health</code></td><td>Liveness check</td></tr>
+        <tr><td><span style="color:var(--green);font-weight:700">GET</span></td><td><code style="color:var(--accent)">/api/ml/model-info</code></td><td>Current model status + training stats</td></tr>
+        <tr><td><span style="color:var(--orange);font-weight:700">POST</span></td><td><code style="color:var(--accent)">/api/ml/retrain</code></td><td>Force retrain on latest MongoDB data</td></tr>
+        <tr><td><span style="color:var(--orange);font-weight:700">POST</span></td><td><code style="color:var(--accent)">/api/ml/predict</code></td><td>Run K-Means zones + RF surface prediction</td></tr>
+        <tr><td><span style="color:var(--green);font-weight:700">GET</span></td><td><code style="color:var(--accent)">/api/ml/crime-trends?months=6</code></td><td>Monthly case counts by crime type</td></tr>
+        <tr><td><span style="color:var(--green);font-weight:700">GET</span></td><td><code style="color:var(--accent)">/api/ml/evaluation</code></td><td>Full evaluation report from last training</td></tr>
+        <tr><td><span style="color:var(--green);font-weight:700">GET</span></td><td><code style="color:var(--accent)">/api/ml/schedule</code></td><td>Auto-retrain schedule info</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<footer>SafeNet — Graduation Project · ML Service Explainer · Generated May 2026</footer>
+
+<script>
+// ── Silhouette chart (interactive) ──────────────────────────────────────────
+(function () {
+  const scores = [
+    { k: 4, s: 0.41 },
+    { k: 5, s: 0.47 },
+    { k: 6, s: 0.43 },
+    { k: 7, s: 0.38 },
+    { k: 8, s: 0.34 },
+  ];
+  const maxS = Math.max(...scores.map(x => x.s));
+  const bestK = scores.reduce((b, x) => x.s > b.s ? x : b).k;
+  const container = document.getElementById('sil-chart');
+  const label = document.getElementById('sil-label');
+
+  scores.forEach(({ k, s }) => {
+    const g = document.createElement('div');
+    g.className = 'sil-bar-group' + (k === bestK ? ' selected' : '');
+    g.dataset.k = k;
+    g.dataset.s = s;
+
+    const outer = document.createElement('div');
+    outer.className = 'sil-bar-outer';
+    const inner = document.createElement('div');
+    inner.className = 'sil-bar-inner';
+    inner.style.height = (s / maxS * 75) + 'px';
+    outer.appendChild(inner);
+
+    const kLabel = document.createElement('div');
+    kLabel.className = 'sil-bar-k';
+    kLabel.textContent = 'K=' + k;
+
+    const sLabel = document.createElement('div');
+    sLabel.className = 'sil-bar-score';
+    sLabel.textContent = s.toFixed(2);
+
+    g.appendChild(outer);
+    g.appendChild(kLabel);
+    g.appendChild(sLabel);
+    container.appendChild(g);
+
+    g.addEventListener('click', () => {
+      document.querySelectorAll('.sil-bar-group').forEach(el => el.classList.remove('selected'));
+      g.classList.add('selected');
+      if (k === bestK) {
+        label.textContent = `K=${k} — silhouette ${s.toFixed(2)} ✓ Selected (highest)`;
+        label.style.color = 'var(--accent)';
+      } else {
+        label.textContent = `K=${k} — silhouette ${s.toFixed(2)} — not selected`;
+        label.style.color = 'var(--muted)';
+      }
+    });
+  });
+
+  label.textContent = `K=${bestK} is selected (silhouette ${maxS.toFixed(2)})`;
+  label.style.color = 'var(--accent)';
+})();
+
+// ── Severity grid ────────────────────────────────────────────────────────────
+(function () {
+  const crimes = [
+    { name: 'Homicide', s: 1.00 },
+    { name: 'Assault',  s: 0.85 },
+    { name: 'Robbery',  s: 0.85 },
+    { name: 'Weapons',  s: 0.80 },
+    { name: 'Dom. Violence', s: 0.75 },
+    { name: 'Drug-related', s: 0.60 },
+    { name: 'Burglary', s: 0.55 },
+    { name: 'Vehicle Theft', s: 0.50 },
+    { name: 'Theft',    s: 0.40 },
+    { name: 'Fraud',    s: 0.35 },
+    { name: 'Cybercrime', s: 0.30 },
+    { name: 'Vandalism', s: 0.25 },
+  ];
+  const grid = document.getElementById('severity-grid');
+  crimes.forEach(({ name, s }) => {
+    const item = document.createElement('div');
+    item.className = 'sev-item';
+    item.innerHTML = `
+      <span>${name}</span>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+        <span style="color:var(--accent);font-weight:700">${s.toFixed(2)}</span>
+        <div class="sev-bar-wrap"><div class="sev-bar" style="width:${s*100}%"></div></div>
+      </div>`;
+    grid.appendChild(item);
+  });
+})();
+
+// ── Decay curve canvas ───────────────────────────────────────────────────────
+(function () {
+  const canvas = document.getElementById('decay-canvas');
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const pad = { t: 8, r: 12, b: 24, l: 36 };
+    const cw = w - pad.l - pad.r;
+    const ch = h - pad.t - pad.b;
+    const TAU = 90;
+    const maxDays = 365;
+
+    // Axes
+    ctx.strokeStyle = '#2e3247';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t);
+    ctx.lineTo(pad.l, pad.t + ch);
+    ctx.lineTo(pad.l + cw, pad.t + ch);
+    ctx.stroke();
+
+    // Axis labels
+    ctx.fillStyle = '#8892aa';
+    ctx.font = '10px system-ui';
+    ctx.textAlign = 'right';
+    ctx.fillText('1.0', pad.l - 4, pad.t + 4);
+    ctx.fillText('0.5', pad.l - 4, pad.t + ch * (1 - 0.5) + 4);
+    ctx.fillText('0', pad.l - 4, pad.t + ch + 4);
+    ctx.textAlign = 'center';
+    [0, 90, 180, 270, 365].forEach(d => {
+      const x = pad.l + (d / maxDays) * cw;
+      ctx.fillText(d + 'd', x, pad.t + ch + 14);
+      ctx.strokeStyle = '#1e2235';
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, pad.t + ch);
+      ctx.stroke();
+    });
+
+    // Gradient fill
+    const grad = ctx.createLinearGradient(pad.l, pad.t, pad.l, pad.t + ch);
+    grad.addColorStop(0, 'rgba(79,142,247,0.35)');
+    grad.addColorStop(1, 'rgba(79,142,247,0.02)');
+    ctx.beginPath();
+    ctx.moveTo(pad.l, pad.t + ch);
+    for (let d = 0; d <= maxDays; d++) {
+      const y = Math.exp(-d / TAU);
+      const px = pad.l + (d / maxDays) * cw;
+      const py = pad.t + ch - y * ch;
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(pad.l + cw, pad.t + ch);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Curve
+    ctx.beginPath();
+    ctx.strokeStyle = '#4f8ef7';
+    ctx.lineWidth = 2;
+    for (let d = 0; d <= maxDays; d++) {
+      const y = Math.exp(-d / TAU);
+      const px = pad.l + (d / maxDays) * cw;
+      const py = pad.t + ch - y * ch;
+      if (d === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // τ marker
+    const tx = pad.l + (TAU / maxDays) * cw;
+    const ty = pad.t + ch - Math.exp(-1) * ch;
+    ctx.strokeStyle = 'rgba(240,173,78,0.6)';
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(tx, pad.t + ch);
+    ctx.lineTo(tx, ty);
+    ctx.lineTo(pad.l, ty);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#f0ad4e';
+    ctx.font = 'bold 10px system-ui';
+    ctx.textAlign = 'left';
+    ctx.fillText('τ=90d → 0.37', tx + 4, ty - 4);
+  }
+
+  if (canvas.offsetWidth > 0) draw();
+  const ro = new ResizeObserver(draw);
+  ro.observe(canvas);
+})();
+</script>
+</body>
+</html>

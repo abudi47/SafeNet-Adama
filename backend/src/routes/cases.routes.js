@@ -13,9 +13,9 @@ router.use(authenticate);
  *     tags: [Cases]
  *     summary: List cases (filtered by role)
  *     description: |
- *       - **admin/commander**: see all cases
- *       - **cso**: cases from own station
- *       - **officer/investigator**: assigned cases only
+ *       - **admin**: all stations (optional `station` query filters one station)
+ *       - **commander** / **cso**: all non-deleted cases at own station
+ *       - **officer** / **investigator**: assigned cases at own station only
  *     security:
  *       - bearerAuth: []
  *     parameters:
@@ -34,9 +34,10 @@ router.use(authenticate);
  *           type: string
  *           enum: [low, medium, high, critical]
  *       - in: query
- *         name: stationId
+ *         name: station
  *         schema:
  *           type: string
+ *         description: Admin only — filter list to this station ObjectId
  *       - in: query
  *         name: search
  *         schema:
@@ -77,7 +78,7 @@ router.get('/', ctrl.list);
  *   get:
  *     tags: [Cases]
  *     summary: Get case statistics
- *     description: Aggregated case counts by status, priority, type. Admin/commander only.
+ *     description: Aggregated case counts by status and crime type. Same roles as dashboard; scoped by station for non-admin (see Cases controller).
  *     security:
  *       - bearerAuth: []
  *     responses:
@@ -86,7 +87,11 @@ router.get('/', ctrl.list);
  *       403:
  *         $ref: '#/components/responses/Forbidden'
  */
-router.get('/stats', authorize('admin', 'commander', 'cso'), ctrl.getStats);
+router.get(
+  '/stats',
+  authorize('admin', 'commander', 'officer', 'investigator', 'cso'),
+  ctrl.getStats
+);
 
 /**
  * @swagger
@@ -274,7 +279,7 @@ router.put('/:id', authorize('cso', 'admin', 'investigator'), ctrl.update);
  */
 router.put(
   '/:id/status',
-  authorize('cso', 'admin', 'commander', 'investigator'),
+  authorize('cso', 'admin', 'commander', 'investigator', 'officer'),
   [body('status').notEmpty().withMessage('Status is required')],
   validate,
   ctrl.updateStatus
@@ -403,5 +408,105 @@ router.put(
   validate,
   ctrl.linkSuspects
 );
+
+/**
+ * @swagger
+ * /api/cases/{id}:
+ *   delete:
+ *     tags: [Cases]
+ *     summary: Soft-delete a case
+ *     description: Marks the case as deleted (isDeleted=true). Hidden from list/getById. Admin/commander only.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               reason:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Case soft-deleted
+ *       403:
+ *         $ref: '#/components/responses/Forbidden'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.delete('/:id', authorize('admin', 'commander'), ctrl.remove);
+
+/**
+ * @swagger
+ * /api/cases/{id}/assignment-suggestions:
+ *   get:
+ *     tags: [Cases]
+ *     summary: Get assignment suggestions for a case
+ *     description: Returns intelligent suggestions for which officer to assign based on workload, expertise, and location
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Assignment suggestions
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     suggestions:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           officer:
+ *                             type: object
+ *                           score:
+ *                             type: number
+ *                           activeCases:
+ *                             type: number
+ *                           recommendation:
+ *                             type: string
+ *                           reasons:
+ *                             type: array
+ */
+router.get('/:id/assignment-suggestions', authorize('commander', 'admin'), ctrl.getAssignmentSuggestions);
+
+/**
+ * @swagger
+ * /api/cases/station/{stationId}/workload:
+ *   get:
+ *     tags: [Cases]
+ *     summary: Get station workload summary
+ *     description: Returns workload summary for all officers at a station
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: stationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Station workload summary
+ */
+router.get('/station/:stationId/workload', authorize('commander', 'admin'), ctrl.getStationWorkload);
 
 module.exports = router;

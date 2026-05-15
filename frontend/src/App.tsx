@@ -9,12 +9,15 @@ const DashboardLayout = lazy(() => import("@/components/layout/DashboardLayout")
 const LandingPage = lazy(() => import("@/pages/landing/LandingPage"))
 const LoginPage = lazy(() => import("@/pages/auth/LoginPage"))
 const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"))
+const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"))
 const ReportCrimePage = lazy(() => import("@/pages/public/ReportCrimePage"))
 const WantedPersonsPage = lazy(() => import("@/pages/public/WantedPersonsPage"))
 const MissingPersonsPage = lazy(() => import("@/pages/public/MissingPersonsPage"))
 const SafetyMapPage = lazy(() => import("@/pages/public/SafetyMapPage"))
 
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"))
+const CommanderDashboard = lazy(() => import("@/pages/commander/CommanderDashboard"))
+const ActionsPage = lazy(() => import("@/pages/actions/ActionsPage"))
 const CasesPage = lazy(() => import("@/pages/cases/CasesPage"))
 const CaseDetailPage = lazy(() => import("@/pages/cases/CaseDetailPage"))
 const CaseCreatePage = lazy(() => import("@/pages/cases/CaseCreatePage"))
@@ -103,6 +106,14 @@ function AppRoutes() {
           </PublicRoute>
         }
       />
+      <Route
+        path="/reset-password/:token"
+        element={
+          <PublicRoute>
+            <Suspense fallback={<PageLoader />}><ResetPasswordPage /></Suspense>
+          </PublicRoute>
+        }
+      />
 
       {/* Protected dashboard */}
       <Route
@@ -113,6 +124,15 @@ function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<Suspense fallback={<InlineLoader />}><DashboardPage /></Suspense>} />
+        <Route path="/actions" element={<Suspense fallback={<InlineLoader />}><ActionsPage /></Suspense>} />
+        <Route 
+          path="/commander/assignments" 
+          element={
+            <RoleRoute allowed={["commander", "admin"]}>
+              <Suspense fallback={<InlineLoader />}><CommanderDashboard /></Suspense>
+            </RoleRoute>
+          } 
+        />
         <Route path="/cases" element={<Suspense fallback={<InlineLoader />}><CasesPage /></Suspense>} />
         <Route path="/cases/new" element={<RoleRoute allowed={["admin","commander","cso","investigator"]}><Suspense fallback={<InlineLoader />}><CaseCreatePage /></Suspense></RoleRoute>} />
         <Route path="/cases/:id" element={<Suspense fallback={<InlineLoader />}><CaseDetailPage /></Suspense>} />

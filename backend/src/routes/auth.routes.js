@@ -382,4 +382,51 @@ router.patch('/avatar', authenticate, photoUpload.single('avatar'), async (req, 
   }
 });
 
+/**
+ * @swagger
+ * /api/auth/fcm-token:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Register FCM token for push notifications
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [fcmToken]
+ *             properties:
+ *               fcmToken:
+ *                 type: string
+ *                 description: Firebase Cloud Messaging device token
+ *     responses:
+ *       200:
+ *         description: FCM token registered successfully
+ *       400:
+ *         description: FCM token is required
+ */
+router.post(
+  '/fcm-token',
+  authenticate,
+  [body('fcmToken').notEmpty().withMessage('FCM token is required')],
+  validate,
+  ctrl.registerFCMToken
+);
+
+/**
+ * @swagger
+ * /api/auth/fcm-token:
+ *   delete:
+ *     tags: [Auth]
+ *     summary: Remove FCM token (on logout)
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: FCM token removed successfully
+ */
+router.delete('/fcm-token', authenticate, ctrl.unregisterFCMToken);
+
 module.exports = router;

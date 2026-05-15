@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   Shield, LayoutDashboard, FileText, Search, Bell, MapPin,
   Users, Building2, Fingerprint, UserCircle, BarChart3,
-  Scroll, Radio, ChevronLeft, ChevronRight, X, Flame,
+  Scroll, Radio, ChevronLeft, ChevronRight, X, Flame, Target,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/contexts/AuthContext"
@@ -30,13 +30,15 @@ const navSections: NavSection[] = [
     titleKey: "overview",
     items: [
       { labelKey: "nav.dashboard", path: "/dashboard", icon: LayoutDashboard },
+      { labelKey: "nav.actions", path: "/actions", icon: Target },
+      { labelKey: "nav.commanderAssignments", path: "/commander/assignments", icon: Users, roles: ["commander", "admin"] },
     ],
   },
   {
     titleKey: "operations",
     items: [
       { labelKey: "nav.cases", path: "/cases", icon: FileText },
-      { labelKey: "nav.evidence", path: "/evidence", icon: Search, roles: ["admin", "commander", "investigator", "officer"] },
+      { labelKey: "nav.evidence", path: "/evidence", icon: Search, roles: ["admin", "commander", "cso", "investigator", "officer"] },
       { labelKey: "nav.alerts", path: "/alerts", icon: Bell },
       { labelKey: "nav.patrols", path: "/patrols", icon: MapPin, roles: ["admin", "commander", "officer"] },
     ],
@@ -51,7 +53,7 @@ const navSections: NavSection[] = [
   {
     titleKey: "analytics",
     items: [
-      { labelKey: "nav.hotspots", path: "/hotspots", icon: Flame, roles: ["admin", "commander"] },
+      { labelKey: "nav.hotspots", path: "/hotspots", icon: Flame, roles: ["admin", "commander", "cso"] },
       { labelKey: "nav.reports", path: "/reports", icon: BarChart3, roles: ["admin", "commander"] },
     ],
   },
@@ -65,13 +67,6 @@ const navSections: NavSection[] = [
   },
 ]
 
-const sectionTitleKeys: Record<string, string> = {
-  overview: "Overview",
-  operations: "Operations",
-  records: "Records",
-  analytics: "Analytics",
-  administration: "Administration",
-}
 
 interface SidebarProps {
   isOpen: boolean
@@ -96,38 +91,45 @@ export default function Sidebar({ isOpen, isCollapsed, onToggleCollapse, onClose
 
   const linkClass = (isActive: boolean) =>
     cn(
-      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+      "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative",
       isActive
-        ? "bg-sidebar-accent text-sidebar-primary"
-        : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+        ? "bg-primary/10 text-primary shadow-sm border border-primary/20"
+        : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground"
     )
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className={cn("flex items-center gap-3 px-4 h-16 shrink-0", isCollapsed && "justify-center px-2")}>
-        <img src="/logo.png" alt="SafeNet" className="w-9 h-9 rounded-lg object-cover shrink-0" />
+      <div className={cn("flex items-center gap-3 px-4 h-16 shrink-0 border-b border-sidebar-border/50", isCollapsed && "justify-center px-2")}>
+        <div className="relative isolate shrink-0 rounded-lg bg-sidebar-accent/40 ring-1 ring-sidebar-border/50 shadow-sm">
+          <img
+            src="/logo.png"
+            alt="SafeNet"
+            width={36}
+            height={38}
+            decoding="async"
+            className="relative z-10 block h-9 w-9 rounded-lg object-contain"
+          />
+        </div>
         {!isCollapsed && (
           <motion.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-lg font-bold text-sidebar-foreground tracking-tight"
+            className="text-lg font-bold text-sidebar-foreground tracking-tight bg-gradient-to-r from-sidebar-foreground to-sidebar-primary bg-clip-text text-transparent"
           >
             SafeNet
           </motion.span>
         )}
       </div>
 
-      <Separator className="bg-sidebar-border mx-3" />
-
       {/* Navigation */}
-      <ScrollArea className="flex-1 py-3">
-        <nav className="space-y-5 px-3">
+      <ScrollArea className="flex-1 py-4">
+        <nav className="space-y-6 px-3">
           {filteredSections.map((section) => (
             <div key={section.titleKey}>
               {!isCollapsed && (
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted mb-2 px-3">
-                  {sectionTitleKeys[section.titleKey] ?? section.titleKey}
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-muted mb-3 px-3">
+                  {t(`nav.sections.${section.titleKey}`)}
                 </p>
               )}
               <div className="space-y-1">
@@ -156,11 +158,11 @@ export default function Sidebar({ isOpen, isCollapsed, onToggleCollapse, onClose
                   return (
                     <NavLink key={item.path} to={item.path} onClick={onClose} className={linkClass(isActive)}>
                       <Icon className="w-5 h-5 shrink-0" />
-                      <span>{label}</span>
+                      <span className="flex-1">{label}</span>
                       {isActive && (
                         <motion.div
-                          layoutId="sidebar-indicator"
-                          className="absolute left-0 w-[3px] h-6 bg-sidebar-primary rounded-r-full"
+                          className="w-1.5 h-1.5 rounded-full bg-primary"
+                          layoutId="sidebar-dot"
                           transition={{ type: "spring" as const, stiffness: 350, damping: 30 }}
                         />
                       )}
@@ -174,26 +176,25 @@ export default function Sidebar({ isOpen, isCollapsed, onToggleCollapse, onClose
       </ScrollArea>
 
       {/* User Info + Collapse */}
-      <div className="hidden lg:block px-3 py-3 border-t border-sidebar-border space-y-2">
+      <div className="hidden lg:block px-3 py-3 border-t border-sidebar-border/50 space-y-2 bg-sidebar-background/50">
         {!isCollapsed && user && (
-          <div className="flex items-center gap-2.5 px-3 py-2">
-            <div className="w-8 h-8 rounded-full bg-sidebar-primary/20 flex items-center justify-center shrink-0">
-              <span className="text-xs font-bold text-sidebar-primary">
+          <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-sidebar-accent/50">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+              <span className="text-xs font-bold text-primary">
                 {user.fullName?.charAt(0) ?? "U"}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium text-sidebar-foreground truncate">{user.fullName}</p>
+              <p className="text-xs font-semibold text-sidebar-foreground truncate">{user.fullName}</p>
               <p className="text-[10px] text-sidebar-muted capitalize">{user.role}</p>
             </div>
           </div>
         )}
         <button
           onClick={onToggleCollapse}
-          className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors"
+          className="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-xl text-sm text-sidebar-muted hover:text-sidebar-foreground hover:bg-sidebar-accent transition-all duration-200"
         >
-          {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          {!isCollapsed && <span>Collapse</span>}
+          {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <><ChevronLeft className="w-4 h-4" /><span className="flex-1 text-left">Collapse</span></>}
         </button>
       </div>
     </div>
@@ -238,7 +239,7 @@ export default function Sidebar({ isOpen, isCollapsed, onToggleCollapse, onClose
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "hidden lg:flex flex-col bg-sidebar-background border-r border-sidebar-border shrink-0 transition-all duration-300 relative",
+          "hidden lg:flex flex-col bg-sidebar-background border-r border-sidebar-border/50 shrink-0 transition-all duration-300 relative shadow-lg",
           isCollapsed ? "w-[68px]" : "w-[260px]"
         )}
       >

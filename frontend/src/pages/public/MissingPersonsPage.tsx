@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowLeft,
   Phone,
-  Info,
   ChevronLeft,
   ChevronRight,
   HeartHandshake,
@@ -14,15 +13,16 @@ import {
   Search,
   User,
   Clock,
-  AlertTriangle,
   Eye,
   Ruler,
   Activity,
   X,
-  ExternalLink,
   Shield,
-  Loader2,
+  LayoutDashboard,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 // ============================================================================
 // Types & Constants
@@ -111,39 +111,6 @@ const formatRelativeTime = (dateString?: string): string => {
 };
 
 // ============================================================================
-// Custom Hook for Theme
-// ============================================================================
-
-const useTheme = () => {
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("theme");
-      if (stored === "light" || stored === "dark") return stored;
-      return window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    }
-    return "light";
-  });
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === "dark") {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem("theme", theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
-
-  return { theme, toggleTheme };
-};
-
-// ============================================================================
 // Skeleton Loader Component
 // ============================================================================
 
@@ -181,20 +148,21 @@ const MissingPersonCard = ({ person }: { person: MissingPerson }) => {
       transition={{ duration: 0.3 }}
       className="group"
     >
-      <div className="relative bg-white dark:bg-gray-900 rounded-2xl shadow-lg overflow-hidden border border-gray-100 dark:border-gray-800 transition-all duration-300 hover:shadow-2xl hover:border-amber-200 dark:hover:border-amber-800/50">
+      <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
         {/* Image Section */}
-        <div className="relative h-48 overflow-hidden bg-gradient-to-br from-amber-50 to-orange-50 dark:from-gray-800 dark:to-gray-900">
+        <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
           {person.photo && !imageError ? (
             <img
               src={person.photo}
               alt={person.fullName}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+              loading="lazy"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               onError={() => setImageError(true)}
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center">
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-amber-100 to-orange-100 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center shadow-inner">
-                <span className="text-3xl font-bold text-amber-600 dark:text-amber-400">
+              <div className="w-20 h-20 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                <span className="text-3xl font-bold text-gray-600 dark:text-gray-400">
                   {getInitials(person.fullName)}
                 </span>
               </div>
@@ -203,14 +171,10 @@ const MissingPersonCard = ({ person }: { person: MissingPerson }) => {
 
           {/* Status Badge */}
           <div className="absolute top-3 right-3">
-            <div className="bg-red-500/90 backdrop-blur-sm text-white px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider shadow-lg flex items-center gap-1">
-              <AlertTriangle className="w-3 h-3" />
+            <div className="bg-gray-900 dark:bg-gray-700 text-white px-2.5 py-1 rounded-md text-xs font-bold shadow-lg">
               MISSING
             </div>
           </div>
-
-          {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
 
         {/* Content Section */}
@@ -284,7 +248,7 @@ const MissingPersonCard = ({ person }: { person: MissingPerson }) => {
           {/* Action Button */}
           <a
             href={`tel:${HELPLINE_NUMBER}`}
-            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-gradient-to-r from-red-500 to-amber-500 hover:from-red-600 hover:to-amber-600 text-white rounded-xl text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-[1.02]"
+            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-gray-900 hover:bg-gray-800 dark:bg-gray-700 dark:hover:bg-gray-600 text-white rounded-lg text-sm font-semibold transition-all duration-200"
           >
             <Phone className="w-4 h-4" />
             Call Police — {HELPLINE_NUMBER}
@@ -300,20 +264,31 @@ const MissingPersonCard = ({ person }: { person: MissingPerson }) => {
 // ============================================================================
 
 export default function MissingPersonsPage() {
-  const { theme, toggleTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const { isAuthenticated } = useAuth();
+  const { t } = useTranslation();
   const [records, setRecords] = useState<MissingPerson[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<Pagination>({ total: 0, pages: 1 });
   const [searchTerm, setSearchTerm] = useState("");
-  const [filteredRecords, setFilteredRecords] = useState<MissingPerson[]>([]);
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
 
-  // Mock API call - Replace with your actual API
+  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
+
+  // PERFORMANCE: Debounce search input to reduce filtering operations
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
   useEffect(() => {
     const fetchMissingPersons = async () => {
       setLoading(true);
       try {
-        // Using your actual publicAPI call
         const response = await publicAPI.getMissing({
           page,
           limit: ITEMS_PER_PAGE
@@ -335,31 +310,39 @@ export default function MissingPersonsPage() {
       }
     };
     fetchMissingPersons();
-  }, []);
+  }, [page]);
 
-  // Filter records based on search
-  useEffect(() => {
-    if (searchTerm.trim() === "") {
-      setFilteredRecords(records);
-    } else {
-      const term = searchTerm.toLowerCase();
-      const filtered = records.filter(
-        (person) =>
-          person.fullName.toLowerCase().includes(term) ||
-          person.address?.city?.toLowerCase().includes(term) ||
-          person.address?.subcity?.toLowerCase().includes(term)
-      );
-      setFilteredRecords(filtered);
-      setPage(1);
+  // PERFORMANCE: Memoize filtered records to avoid recalculation on every render
+  const filteredRecords = useMemo(() => {
+    if (debouncedSearchTerm.trim() === "") {
+      return records;
     }
-  }, [searchTerm, records]);
+    
+    const term = debouncedSearchTerm.toLowerCase();
+    return records.filter(
+      (person) =>
+        person.fullName.toLowerCase().includes(term) ||
+        person.address?.city?.toLowerCase().includes(term) ||
+        person.address?.subcity?.toLowerCase().includes(term)
+    );
+  }, [debouncedSearchTerm, records]);
 
-  // Pagination logic
-  const paginatedRecords = filteredRecords.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE
-  );
-  const totalPages = Math.ceil(filteredRecords.length / ITEMS_PER_PAGE);
+  // PERFORMANCE: Memoize statistics calculations
+  const statistics = useMemo(() => {
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    
+    return {
+      recentCount: records.filter(p => new Date(p.createdAt) > sevenDaysAgo).length,
+      childrenCount: records.filter(p => {
+        if (!p.dateOfBirth) return false;
+        const age = new Date().getFullYear() - new Date(p.dateOfBirth).getFullYear();
+        return age < 18;
+      }).length
+    };
+  }, [records]);
+
+  const paginatedRecords = filteredRecords;
+  const totalPages = pagination.pages || 1;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-amber-50/30 dark:from-gray-950 dark:via-gray-900 dark:to-amber-950/20">
@@ -389,13 +372,34 @@ export default function MissingPersonsPage() {
             </div>
 
             <div className="flex items-center gap-2">
+              {isAuthenticated ? (
+                <Link
+                  to="/"
+                  title={t("nav.dashboard")}
+                  aria-label={t("nav.dashboard")}
+                  className="flex items-center gap-2 rounded-xl border border-amber-200/80 bg-white/90 px-3 py-2 text-sm font-semibold text-gray-800 shadow-sm transition-all hover:bg-amber-50 dark:border-amber-900/50 dark:bg-gray-900/90 dark:text-gray-100 dark:hover:bg-gray-800"
+                >
+                  <LayoutDashboard className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span className="hidden sm:inline">{t("nav.dashboard")}</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/"
+                  title={t("common.backToHome")}
+                  aria-label={t("common.backToHome")}
+                  className="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white/90 px-3 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900/90 dark:text-gray-200 dark:hover:bg-gray-800"
+                >
+                  <ChevronLeft className="h-4 w-4 shrink-0" />
+                  <span className="hidden sm:inline">{t("common.backToHome")}</span>
+                </Link>
+              )}
               {/* Theme Toggle */}
               <button
                 onClick={toggleTheme}
                 className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-300"
                 aria-label="Toggle theme"
               >
-                {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                {resolvedTheme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
               </button>
 
               {/* Emergency Button */}
@@ -419,22 +423,81 @@ export default function MissingPersonsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-10"
         >
-          <div className="relative rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-red-500/10 dark:from-amber-500/5 dark:via-orange-500/5 dark:to-red-500/5 p-6 sm:p-8 overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-200/20 dark:bg-amber-400/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
+          <div className="relative rounded-2xl bg-gray-50 dark:bg-gray-900 border-2 border-gray-200 dark:border-gray-800 p-6 sm:p-8 overflow-hidden">
             <div className="relative">
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-3">
-                Help Locate Missing Persons
-              </h2>
-              <p className="text-gray-600 dark:text-gray-300 max-w-2xl text-sm sm:text-base">
-                Every moment matters. If you have any information about the individuals listed below,
-                please contact the police immediately at{" "}
-                <a
-                  href={`tel:${HELPLINE_NUMBER}`}
-                  className="font-bold text-red-600 dark:text-red-400 underline hover:no-underline"
-                >
-                  {HELPLINE_NUMBER}
-                </a>
-                . Your tip could reunite a family.
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-gray-900 dark:bg-gray-700 flex items-center justify-center">
+                    <HeartHandshake className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
+                      Help Locate Missing Persons
+                    </h2>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {pagination.total} missing persons need your help
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="bg-white dark:bg-gray-800 rounded-xl p-5 border border-gray-200 dark:border-gray-700">
+                <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">
+                  Every moment counts. If you have any information about the individuals listed below, please contact the police immediately at{" "}
+                  <a
+                    href={`tel:${HELPLINE_NUMBER}`}
+                    className="font-bold text-gray-900 dark:text-white underline hover:no-underline"
+                  >
+                    {HELPLINE_NUMBER}
+                  </a>
+                  . Your tip could reunite a family.
+                </p>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Statistics Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+          className="mb-8"
+        >
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Missing Persons
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {pagination.total || 0}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Recent (7 days)
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {statistics.recentCount}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Children
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {statistics.childrenCount}
+              </p>
+            </div>
+
+            <div className="bg-white dark:bg-gray-900 rounded-xl p-4 border border-gray-200 dark:border-gray-800">
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                Need Your Help
+              </p>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                {pagination.total || 0}
               </p>
             </div>
           </div>
