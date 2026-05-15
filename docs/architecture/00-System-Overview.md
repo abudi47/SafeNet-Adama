@@ -228,7 +228,7 @@ flowchart LR
 
 ## API Modules Index
 
-Each module has its own detailed plan document in `docs/api-plans/`:
+Each module has its own detailed plan document in `docs/api/`:
 
 | # | API Module | File | Endpoints |
 |---|-----------|------|-----------|

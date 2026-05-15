@@ -218,7 +218,7 @@ All controllers, routes, and models are actively used. However:
 
 ### ✅ MOSTLY CONSISTENT
 
-The API documentation in `docs/api-plans/` is **highly aligned** with implementation. However:
+The API documentation in `docs/api/` is **highly aligned** with implementation. However:
 
 ### ⚠️ MINOR DISCREPANCIES
 
@@ -373,7 +373,7 @@ The API documentation in `docs/api-plans/` is **highly aligned** with implementa
 - **Backend**: `backend/src/server.js`, `backend/src/controllers/`, `backend/src/routes/`, `backend/src/models/`
 - **Frontend**: `frontend/src/App.tsx`, `frontend/src/pages/`, `frontend/src/lib/api.ts`
 - **ML Service**: `ml-service/app.py`, `ml-service/pipeline.py`
-- **Documentation**: `docs/api-plans/` (13 API specification files)
+- **Documentation**: `docs/api/` (13 API specification files)
 
 ---
 

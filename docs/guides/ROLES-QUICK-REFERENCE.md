@@ -8,7 +8,7 @@
 - **After**: Station cases → Station Commander → Assignment
 - **Admin Role**: Strategic oversight + Exception handling
 
-This distributed model scales better and eliminates the bottleneck. See `docs/UPDATED-WORKFLOW.md` for complete details.
+This distributed model scales better and eliminates the bottleneck. See `docs/workflows/UPDATED-WORKFLOW.md` for complete details.
 
 ---
 
@@ -424,7 +424,7 @@ Station-level leadership providing case assignment, team management, and closure
 ## 📞 Support & Resources
 
 ### Documentation
-- Complete System Guide: `docs/COMPLETE-SYSTEM-GUIDE.md`
+- Complete System Guide: `docs/guides/COMPLETE-SYSTEM-GUIDE.md`
 - API Documentation: `http://localhost:5000/api-docs`
 - System Overview: `docs/00-System-Overview.md`
 

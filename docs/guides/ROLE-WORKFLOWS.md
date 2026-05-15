@@ -2,17 +2,17 @@
 
 This document describes how each role sees cases, what actions they can take, and how status moves from public reporting through closure. It matches the implemented behavior in:
 
-- [`backend/src/controllers/cases.controller.js`](../backend/src/controllers/cases.controller.js)
-- [`backend/src/routes/cases.routes.js`](../backend/src/routes/cases.routes.js)
-- [`backend/src/models/Case.js`](../backend/src/models/Case.js)
+- [`backend/src/controllers/cases.controller.js`](../../backend/src/controllers/cases.controller.js)
+- [`backend/src/routes/cases.routes.js`](../../backend/src/routes/cases.routes.js)
+- [`backend/src/models/Case.js`](../../backend/src/models/Case.js)
 
-The UI mirrors status transition rules in [`frontend/src/pages/cases/CaseDetailPage.tsx`](../frontend/src/pages/cases/CaseDetailPage.tsx) (`ROLE_ALLOWED_TRANSITIONS`). For a shorter lifecycle-only overview, see [`CASE-WORKFLOW.md`](../CASE-WORKFLOW.md) at the repo root.
+The UI mirrors status transition rules in [`frontend/src/pages/cases/CaseDetailPage.tsx`](../../frontend/src/pages/cases/CaseDetailPage.tsx) (`ROLE_ALLOWED_TRANSITIONS`). For a shorter lifecycle-only overview, see [CASE-WORKFLOW.md](./CASE-WORKFLOW.md).
 
 ---
 
 ## Case statuses (state machine)
 
-Global transitions are enforced by `Case.VALID_TRANSITIONS` in [`backend/src/models/Case.js`](../backend/src/models/Case.js):
+Global transitions are enforced by `Case.VALID_TRANSITIONS` in [`backend/src/models/Case.js`](../../backend/src/models/Case.js):
 
 - `pending` → `registered` | `rejected`
 - `registered` → `assigned` (in practice via **assignment**—see below)
@@ -52,8 +52,8 @@ flowchart LR
 
 | Path | Who | Result |
 |------|-----|--------|
-| **Public report** | Unauthenticated citizen via `POST /api/public/report` ([`backend/src/controllers/public.controller.js`](../backend/src/controllers/public.controller.js)) | New case: **`pending`**, station from picker / geo routing; optional confirmation email. |
-| **Internal FIR** | `cso`, `admin`, or `commander` via `POST /api/cases` ([`backend/src/routes/cases.routes.js`](../backend/src/routes/cases.routes.js)) | New case: **`registered`** immediately (`exports.create` sets `status: 'registered'`). |
+| **Public report** | Unauthenticated citizen via `POST /api/public/report` ([`backend/src/controllers/public.controller.js`](../../backend/src/controllers/public.controller.js)) | New case: **`pending`**, station from picker / geo routing; optional confirmation email. |
+| **Internal FIR** | `cso`, `admin`, or `commander` via `POST /api/cases` ([`backend/src/routes/cases.routes.js`](../../backend/src/routes/cases.routes.js)) | New case: **`registered`** immediately (`exports.create` sets `status: 'registered'`). |
 
 **pending** = online queue to validate. **registered** = already accepted as FIR (walk-in / official entry).
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ## Visibility: who sees which cases?
 
-List logic in `exports.list` ([`backend/src/controllers/cases.controller.js`](../backend/src/controllers/cases.controller.js)):
+List logic in `exports.list` ([`backend/src/controllers/cases.controller.js`](../../backend/src/controllers/cases.controller.js)):
 
 | Role | Scope |
 |------|--------|
@@ -75,7 +75,7 @@ Single-case access (`getById`) applies the same station rules; officers and inve
 
 ## Status changes: which role may trigger what?
 
-Authoritative matrix: `ROLE_ALLOWED_TRANSITIONS` inside `exports.updateStatus` ([`backend/src/controllers/cases.controller.js`](../backend/src/controllers/cases.controller.js)).
+Authoritative matrix: `ROLE_ALLOWED_TRANSITIONS` inside `exports.updateStatus` ([`backend/src/controllers/cases.controller.js`](../../backend/src/controllers/cases.controller.js)).
 
 | Current status | Transition | Roles allowed (besides **admin**, who may perform **any** valid transition) |
 |----------------|------------|-----------------------------------------------------------------------------|
@@ -122,7 +122,7 @@ If the officer already moved the case to `investigating`, the investigator is **
 - **Visibility:** all cases at **own station**.
 - **Cases:** create internal FIR (`registered`); accept or reject the public queue: `pending` → `registered` | `rejected`; update case details via `PUT /api/cases/:id`.
 - **Alerts:** can view **station** alert lists (same station); **cannot** create broadcasts (`POST /api/alerts` is commander/admin only).
-- **Evidence:** `POST /api/evidence` is limited to **officer** and **investigator** ([`backend/src/routes/evidence.routes.js`](../backend/src/routes/evidence.routes.js)).
+- **Evidence:** `POST /api/evidence` is limited to **officer** and **investigator** ([`backend/src/routes/evidence.routes.js`](../../backend/src/routes/evidence.routes.js)).
 
 ### Investigator
 
@@ -162,4 +162,4 @@ If the officer already moved the case to `investigating`, the investigator is **
 | **Typical flow** | Status transitions (`pending` → … → `closed`) | `active` → acknowledge → optional escalation → **resolve** (commander/admin) |
 | **Who sees lists** | By role + station + assignment (see above) | Officers/investigators: only if in `recipientIds`; commander/CSO: station-wide list; admin: all stations |
 
-Implementation: [`backend/src/models/Alert.js`](../backend/src/models/Alert.js), [`backend/src/controllers/alerts.controller.js`](../backend/src/controllers/alerts.controller.js), [`backend/src/routes/alerts.routes.js`](../backend/src/routes/alerts.routes.js). New alerts get a default **15-minute** acknowledgment deadline; unacknowledged alerts can **escalate** automatically ([`backend/src/services/alertEscalation.service.js`](../backend/src/services/alertEscalation.service.js)). High-priority alerts may trigger SMS/push ([`backend/src/services/notification.service.js`](../backend/src/services/notification.service.js)).
+Implementation: [`backend/src/models/Alert.js`](../../backend/src/models/Alert.js), [`backend/src/controllers/alerts.controller.js`](../../backend/src/controllers/alerts.controller.js), [`backend/src/routes/alerts.routes.js`](../../backend/src/routes/alerts.routes.js). New alerts get a default **15-minute** acknowledgment deadline; unacknowledged alerts can **escalate** automatically ([`backend/src/services/alertEscalation.service.js`](../../backend/src/services/alertEscalation.service.js)). High-priority alerts may trigger SMS/push ([`backend/src/services/notification.service.js`](../../backend/src/services/notification.service.js)).
