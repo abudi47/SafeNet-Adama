@@ -4,9 +4,9 @@ This document is the implementation of the case-lifecycle assessment plan. It de
 
 **Related code and docs**
 
-- [CASE-WORKFLOW.md](../CASE-WORKFLOW.md) — short lifecycle overview
-- [docs/ROLE-WORKFLOWS.md](ROLE-WORKFLOWS.md) — roles, transitions, and permissions
-- [TEST-CREDENTIALS-CARD.md](../TEST-CREDENTIALS-CARD.md) — seeded badge accounts (after `npm run seed:multi` in `backend/`)
+- [CASE-WORKFLOW.md](../guides/CASE-WORKFLOW.md) — short lifecycle overview
+- [ROLE-WORKFLOWS.md](../guides/ROLE-WORKFLOWS.md) — roles, transitions, and permissions
+- [TEST-CREDENTIALS-CARD.md](../testing/TEST-CREDENTIALS-CARD.md) — seeded badge accounts (after `npm run seed:multi` in `backend/`)
 
 ## Prerequisites
 
@@ -83,7 +83,7 @@ flowchart LR
 
 - **Reject path:** CSO moves `pending` → `rejected`; tracking still resolves for the FIR number until policy changes.
 - **Permissions:** Assigned **officer** must get **403** on `PUT /api/cases/:id` (field update excludes officer). **CSO** must get **403** on `POST /api/evidence` (only officer/investigator may create evidence).
-- **Station scope:** A CSO from **another** station gets **403** on `GET /api/cases/:id` for a case outside their station ([docs/ROLE-WORKFLOWS.md](ROLE-WORKFLOWS.md)).
+- **Station scope:** A CSO from **another** station gets **403** on `GET /api/cases/:id` for a case outside their station ([ROLE-WORKFLOWS.md](../guides/ROLE-WORKFLOWS.md)).
 
 ### Assessment checklist (“working” signals)
 
