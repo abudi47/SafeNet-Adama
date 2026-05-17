@@ -431,25 +431,42 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="flex flex-wrap gap-4 justify-center lg:justify-start mb-8 sm:mb-12"
+                className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start mb-4 sm:mb-6"
               >
                 <Button
                   size="lg"
-                  className="bg-primary hover:bg-primary/90 text-white px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 shadow-lg hover:shadow-primary/30 group"
-                  onClick={() => scrollTo("services")}
+                  className="bg-destructive hover:bg-destructive/90 text-white px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 shadow-lg hover:shadow-destructive/30 group"
+                  onClick={() => navigate("/report")}
                 >
-                  {t("landing.publicServices")}
-                  <Rocket className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-1" />
+                  <Siren className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:rotate-6" />
+                  {t("landing.reportCrime")}
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   className="border-2 border-border hover:border-primary text-foreground hover:text-primary px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 bg-background/50 backdrop-blur-sm group"
-                  onClick={() => navigate("/login")}
+                  onClick={() => scrollTo("services")}
                 >
-                  {t("landing.officerPortal")}
-                  <Shield className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:rotate-6" />
+                  {t("landing.trackYourCase")}
+                  <Search className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-1" />
                 </Button>
+              </motion.div>
+
+              {/* Tertiary link for staff */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.75 }}
+                className="flex justify-center lg:justify-start mb-8 sm:mb-12"
+              >
+                <button
+                  onClick={() => navigate("/login")}
+                  className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors duration-200 group"
+                >
+                  <Shield className="h-3.5 w-3.5" />
+                  {t("landing.officerPortal")}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
               </motion.div>
             </motion.div>
 
