@@ -10,7 +10,8 @@
     "seed:multi": "node src/seeds/seedMultiStation.js",
     "backfill:case-stations": "node src/seeds/backfillCaseStations.js",
     "trim:cases": "node src/seeds/trimCases.js",
-    "seed:district-testers": "node src/seeds/seedDistrictTestUsers.js"
+    "seed:district-testers": "node src/seeds/seedDistrictTestUsers.js",
+    "uat:lifecycle": "bash ../scripts/uat-case-lifecycle-assessment.sh"
   },
   "keywords": [
     "safenet",

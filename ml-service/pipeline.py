@@ -17,7 +17,8 @@ Pipeline (executed in `train()`):
   Step 4. Fit K-Means on the train set; label every case in the full corpus.
   Step 5. For each cluster compute Density + Severity + Recency
           → composite score (SCORE_WEIGHTS) → risk level (RISK_THRESHOLDS),
-          and draw a circular zone (centroid + p75 radius, capped).
+          and outline a smoothed PCA confidence ellipse around case GPS (with
+          outlier trimming and axis caps — avoids spiky convex-hull artefacts).
   Step 6. Engineer simple tabular features (lat / lng / distance / time / priority / status);
           train a Random Forest with RandomizedSearchCV and compare it
           against a "most-frequent" Dummy classifier baseline.
@@ -66,9 +67,29 @@ MIN_CASES_FOR_PREDICT = 3
 # Exponential decay constant for the recency score (days).
 RECENCY_TAU_DAYS = 90
 
-# Zone radius (degrees of latitude). 1° lat ≈ 111 km at Adama.
-MIN_RADIUS_DEG = 0.0004   # ~44 m  — floor for single-point clusters
-RADIUS_CAP_DEG = 0.0035   # ~390 m — tight neighborhood radius (≈ 800 m diameter)
+# Zone geometry — smoothed footprints (degrees). PCA confidence ellipse + percentile trim
+# avoids spiky / razor-thin convex hulls on noisy GPS points.
+MIN_RADIUS_DEG = 0.0004  # ~44 m · floor for 1-case / fallback disk
+# Absolute ceiling on distance from centroid → any zone vertex (~2.65 km).
+HULL_RADIUS_MAX_DEG = 0.024
+ZONE_OUTLIER_DISTANCE_PERCENTILE = 75  # drop top distance-from-centroid outliers before fitting
+ZONE_ELLIPSE_VERTICES = 64  # higher vertex count → visually smoother ring
+# χ² with df=2: 95%→5.991, 80%→3.219, 70%→2.408. We use ~70 % so the ring covers the
+# bulk of the cluster without ballooning past it (95 % was visibly too generous).
+ZONE_CHI2_DF2 = 2.408
+ZONE_ELLIPSE_MARGIN = 0.82  # <1 keeps the ring closer to the actual point cloud
+# Pairwise non-overlap pass: scale zones inward so neighbouring footprints touch
+# rather than overlap. Gap factor < 1.0 leaves a small visible separation.
+ZONE_NONOVERLAP_GAP = 0.92
+ZONE_NONOVERLAP_MIN_SCALE = 0.45  # never shrink a zone below this fraction of its size
+ZONE_COV_REGULARIZATION = (
+    MIN_RADIUS_DEG * 0.55
+) ** 2  # diagonal jitter for near-collinear cases
+ZONE_MAX_SEMI_AXIS_RATIO = 1.7  # round-ish footprints; no needle / dagger ellipses
+# Organic perturbation: slight, deterministic radial wobble so zones don't look like
+# perfect textbook ellipses on the map.
+ZONE_ORGANIC_AMPLITUDE = 0.06  # ±6 % of local radius
+ZONE_ORGANIC_HARMONICS = (3, 5)  # low-frequency lobes feel natural, not noisy
 
 # Severity weighting maps. Crime type contributes 60 %, priority 40 %.
 CRIME_SEVERITY = {
@@ -506,36 +527,283 @@ class HotspotPipeline:
     # ── Geometry ────────────────────────────────────────────────────────
     @staticmethod
     def _make_circle(center_lng, center_lat, radius_deg, n_points=28):
-        """Generate a circular polygon with n_points vertices."""
+        """Generate a circular polygon with n_points vertices (fallback)."""
         coords = []
         for i in range(n_points):
             angle = 2 * math.pi * i / n_points
             lng = center_lng + radius_deg * math.cos(angle)
             lat = center_lat + radius_deg * math.sin(angle)
             coords.append([round(lng, 7), round(lat, 7)])
-        coords.append(coords[0])  # close the ring
+        coords.append(coords[0])
         return coords
 
     @classmethod
-    def _zone_circle(cls, lats, lngs, center_lat, center_lng):
-        """
-        Zone geometry: a circle centered on the cluster centroid.
+    def _zone_strip_between(cls, lng1, lat1, lng2, lat2):
+        """Thick line cap for 2-point clusters: small rectangle around the segment."""
+        dlng = lng2 - lng1
+        dlat = lat2 - lat1
+        length = math.hypot(dlng, dlat)
+        if length < 1e-15:
+            return cls._make_circle(lng1, lat1, MIN_RADIUS_DEG)
+        ux, uy = dlng / length, dlat / length
+        half_width = max(MIN_RADIUS_DEG * 2.5, min(length * 0.12, HULL_RADIUS_MAX_DEG * 0.05))
+        px, py = -uy * half_width, ux * half_width
+        corners = [
+            [round(lng1 + px, 7), round(lat1 + py, 7)],
+            [round(lng2 + px, 7), round(lat2 + py, 7)],
+            [round(lng2 - px, 7), round(lat2 - py, 7)],
+            [round(lng1 - px, 7), round(lat1 - py, 7)],
+            [round(lng1 + px, 7), round(lat1 + py, 7)],
+        ]
+        return corners
 
-        Radius = median distance from centroid × 1.5, clamped to
-        [MIN_RADIUS_DEG, RADIUS_CAP_DEG].
-
-        Using the median (p50) instead of p75 keeps the zone tight around
-        the core of each cluster rather than including far-flung outliers.
-        The 1.5× factor adds a small visual buffer so the zone does not
-        look like a dot on the map. RADIUS_CAP_DEG (~390 m) ensures zones
-        stay at neighbourhood scale regardless of cluster spread.
+    @classmethod
+    def _trim_cluster_spatial_outliers(cls, lng_arr, lat_arr, centroid_lng, centroid_lat):
         """
+        Keep points within a distance percentile of the centroid so one bad GPS fix
+        doesn't drag the zone into a dagger / arrowhead shape.
+        """
+        if lng_arr.size <= 3:
+            return lng_arr.copy(), lat_arr.copy()
+        dists = np.hypot(lng_arr - centroid_lng, lat_arr - centroid_lat)
+        thresh = np.percentile(dists, ZONE_OUTLIER_DISTANCE_PERCENTILE)
+        keep = dists <= thresh
+        if int(np.sum(keep)) < max(3, int(0.55 * len(dists))):
+            return lng_arr.copy(), lat_arr.copy()
+        return lng_arr[keep], lat_arr[keep]
+
+    @classmethod
+    def _confidence_ellipse_ring(
+        cls, lng_arr, lat_arr, centroid_lng, centroid_lat, r_cap_deg
+    ):
+        """
+        PCA-based ~95% ellipse in (lng,lat) space, capped to r_cap_semimajor.
+
+        Returns closed GeoJSON ring or None if too few points remain.
+        """
+        n = len(lng_arr)
+        if n < 3:
+            return None
+        X = np.column_stack([lng_arr.astype(np.float64), lat_arr.astype(np.float64)])
+        X = X - np.array([centroid_lng, centroid_lat], dtype=np.float64)
+        cov = np.cov(X.T, bias=False)
+        if not np.all(np.isfinite(cov)):
+            return None
+        cov = cov + np.eye(2) * float(ZONE_COV_REGULARIZATION)
+        try:
+            eigvals, eigvecs = np.linalg.eigh(cov)
+        except np.linalg.LinAlgError:
+            return None
+
+        order = np.argsort(eigvals)[::-1]
+        lam1 = float(max(eigvals[order[0]], 1e-20))
+        lam2 = float(max(eigvals[order[1]], 1e-20))
+
+        # Variance aspect cap → limits extreme needle ellipses from numeric noise.
+        max_var_ratio = float(ZONE_MAX_SEMI_AXIS_RATIO) ** 2
+        if lam2 < lam1 / max_var_ratio:
+            lam2 = lam1 / max_var_ratio
+
+        chi = math.sqrt(float(ZONE_CHI2_DF2))
+        margin = float(ZONE_ELLIPSE_MARGIN)
+        semi_major = math.sqrt(lam1) * chi * margin
+        semi_minor = math.sqrt(lam2) * chi * margin
+
+        median_r = float(np.median(np.linalg.norm(X, axis=1)))
+        floor_m = max(MIN_RADIUS_DEG * 1.6, median_r * 0.22)
+        semi_minor = max(semi_minor, floor_m)
+        semi_major = max(semi_major, semi_minor * 1.02)
+
+        semi_major = float(np.clip(semi_major, floor_m, float(r_cap_deg)))
+        semi_minor = float(np.clip(semi_minor, min(floor_m, semi_major * 0.95), min(semi_major, r_cap_deg)))
+
+        R = eigvecs[:, order]  # columns = principal directions
+        # Deterministic per-cluster phase so each zone gets a slightly different,
+        # but stable, organic outline — derived from the centroid coordinates.
+        phase_seed = (centroid_lng * 1000.0 + centroid_lat * 1000.0)
+        phase_a = (phase_seed * 0.733) % (2.0 * math.pi)
+        phase_b = (phase_seed * 1.317) % (2.0 * math.pi)
+        h_a, h_b = ZONE_ORGANIC_HARMONICS
+        amp = float(ZONE_ORGANIC_AMPLITUDE)
+
+        verts = []
+        n_v = max(8, int(ZONE_ELLIPSE_VERTICES))
+        for k in range(n_v):
+            t = (2.0 * math.pi * k) / n_v
+            # Smooth organic wobble: two low-frequency harmonics → blob, not noise.
+            wobble = 1.0 + amp * (
+                0.6 * math.sin(h_a * t + phase_a)
+                + 0.4 * math.sin(h_b * t + phase_b)
+            )
+            local = np.array(
+                [semi_major * wobble * math.cos(t), semi_minor * wobble * math.sin(t)],
+                dtype=np.float64,
+            )
+            dx, dy = R @ local
+            verts.append(
+                [round(centroid_lng + float(dx), 7), round(centroid_lat + float(dy), 7)]
+            )
+        verts.append(verts[0])
+        return verts
+
+    @classmethod
+    def _clamp_ring_vertex_radius(cls, lng_lat_ring_inclusive, centroid_lng, centroid_lat, max_radius_deg):
+        """Scale vertices that lie beyond max_radius_deg back toward centroid (per-cluster ceiling)."""
+        ring = lng_lat_ring_inclusive[:-1]
+        adj = []
+        for lng, lat in ring:
+            vx = lng - centroid_lng
+            vy = lat - centroid_lat
+            d = math.hypot(vx, vy)
+            if d < 1e-12:
+                adj.append([round(lng + max_radius_deg * 1e-3, 7), round(lat, 7)])
+                continue
+            if d > max_radius_deg:
+                s = max_radius_deg / d
+                adj.append(
+                    [
+                        round(centroid_lng + vx * s, 7),
+                        round(centroid_lat + vy * s, 7),
+                    ]
+                )
+            else:
+                adj.append([round(lng, 7), round(lat, 7)])
+        if len(adj) >= 3:
+            adj.append(adj[0])
+            return adj
+        return None
+
+    @classmethod
+    def _per_cluster_max_radius(cls, lng_arr, lat_arr, centroid_lng, centroid_lat):
+        """
+        Per-cluster radial cap: dense clusters stay smaller, spread-out ones wider.
+        """
+        dists = np.hypot(lng_arr - centroid_lng, lat_arr - centroid_lat)
+        if dists.size == 0:
+            return float(MIN_RADIUS_DEG * 4)
+        p85 = float(np.percentile(dists, 85))
+        med = float(np.median(dists))
+        # Tight cap ~ slightly beyond the bulk of the points → zones hug the actual cluster
+        # instead of ballooning across neighborhoods.
+        return float(np.clip(max(p85 * 1.25, med * 1.6, MIN_RADIUS_DEG * 4), MIN_RADIUS_DEG * 3, HULL_RADIUS_MAX_DEG))
+
+    @classmethod
+    def _zone_polygon_from_cluster(cls, lats, lngs, centroid_lng, centroid_lat):
+        """
+        Smoothed patrol footprint: trim extreme GPS outliers, fit a PCA ellipse, then clamp.
+
+        Convex hulls tend to look unrealistic (spikes, slivers); an ellipse matches how
+        dispersion is usually described for map overlays.
+        """
+        lng_arr = np.asarray(lngs, dtype=np.float64).ravel()
+        lat_arr = np.asarray(lats, dtype=np.float64).ravel()
+        pts = np.column_stack([lng_arr, lat_arr])
+        pts = np.unique(np.round(pts, 7), axis=0)
+        n = len(pts)
+
+        if n == 1:
+            return cls._make_circle(float(pts[0, 0]), float(pts[0, 1]), MIN_RADIUS_DEG)
+        if n == 2:
+            return cls._zone_strip_between(
+                float(pts[0, 0]), float(pts[0, 1]), float(pts[1, 0]), float(pts[1, 1])
+            )
+
+        r_cap = cls._per_cluster_max_radius(lng_arr, lat_arr, centroid_lng, centroid_lat)
+
+        lng_t, lat_t = cls._trim_cluster_spatial_outliers(lng_arr, lat_arr, centroid_lng, centroid_lat)
+        if lng_t.size < 3:
+            lng_t, lat_t = lng_arr, lat_arr
+
+        ring = cls._confidence_ellipse_ring(lng_t, lat_t, centroid_lng, centroid_lat, r_cap)
+        if ring is None:
+            return cls._fallback_disk_zone(lats, lngs, centroid_lat, centroid_lng)
+
+        clamped = cls._clamp_ring_vertex_radius(ring, centroid_lng, centroid_lat, r_cap)
+        return clamped if clamped else cls._fallback_disk_zone(lats, lngs, centroid_lat, centroid_lng)
+
+    @staticmethod
+    def _polygon_max_radius(ring_inclusive, centroid_lng, centroid_lat):
+        """Approximate the zone's outer radius (max vertex distance from centroid)."""
+        if not ring_inclusive:
+            return 0.0
+        ring = ring_inclusive[:-1] if ring_inclusive[0] == ring_inclusive[-1] else ring_inclusive
+        r = 0.0
+        for lng, lat in ring:
+            d = math.hypot(lng - centroid_lng, lat - centroid_lat)
+            if d > r:
+                r = d
+        return r
+
+    @staticmethod
+    def _scale_polygon_about_centroid(ring_inclusive, centroid_lng, centroid_lat, scale):
+        """Scale every vertex toward the centroid by `scale` (≤ 1.0 shrinks)."""
+        if scale >= 0.9999:
+            return ring_inclusive
+        scaled = []
+        for lng, lat in ring_inclusive:
+            sx = centroid_lng + (lng - centroid_lng) * scale
+            sy = centroid_lat + (lat - centroid_lat) * scale
+            scaled.append([round(sx, 7), round(sy, 7)])
+        return scaled
+
+    @classmethod
+    def _resolve_zone_overlaps(cls, zones):
+        """
+        Pairwise non-overlap pass.
+
+        Each `zones[i]` is a dict with keys: centroid (lng,lat), polygon (closed ring).
+        Treat zones as disks (max-vertex radius) and compute the largest scale ≤ 1
+        per zone such that no pair overlaps, then apply it to its polygon.
+
+        Mutates `zones` in place; safe for any number of zones (including 0/1).
+        """
+        n = len(zones)
+        if n < 2:
+            return
+        radii = [
+            cls._polygon_max_radius(z["polygon"], z["centroid"][0], z["centroid"][1])
+            for z in zones
+        ]
+        scales = [1.0] * n
+        gap = float(ZONE_NONOVERLAP_GAP)
+        min_scale = float(ZONE_NONOVERLAP_MIN_SCALE)
+
+        for i in range(n):
+            for j in range(i + 1, n):
+                ri, rj = radii[i] * scales[i], radii[j] * scales[j]
+                if ri <= 0 or rj <= 0:
+                    continue
+                cxi, cyi = zones[i]["centroid"]
+                cxj, cyj = zones[j]["centroid"]
+                dist = math.hypot(cxi - cxj, cyi - cyj)
+                if dist <= 1e-12:
+                    # Concentric clusters — shrink both to the floor; nothing else helps.
+                    scales[i] = min(scales[i], min_scale)
+                    scales[j] = min(scales[j], min_scale)
+                    continue
+                allowed = dist * gap
+                needed = ri + rj
+                if needed <= allowed:
+                    continue
+                # Shrink each proportionally to its current contribution.
+                shrink = allowed / needed
+                scales[i] = max(min_scale, scales[i] * shrink)
+                scales[j] = max(min_scale, scales[j] * shrink)
+
+        for i, z in enumerate(zones):
+            if scales[i] < 0.9999:
+                z["polygon"] = cls._scale_polygon_about_centroid(
+                    z["polygon"], z["centroid"][0], z["centroid"][1], scales[i]
+                )
+
+    @classmethod
+    def _fallback_disk_zone(cls, lats, lngs, center_lat, center_lng):
+        """Rounded disk when ellipse fitting is not feasible."""
         if len(lats) <= 1:
             return cls._make_circle(center_lng, center_lat, MIN_RADIUS_DEG)
-
-        dists = np.sqrt((lats - center_lat) ** 2 + (lngs - center_lng) ** 2)
+        dists = np.hypot(lngs - center_lng, lats - center_lat)
         median_dist = float(np.median(dists))
-        radius = float(np.clip(median_dist * 1.5, MIN_RADIUS_DEG, RADIUS_CAP_DEG))
+        radius = float(np.clip(median_dist * 1.5, MIN_RADIUS_DEG, HULL_RADIUS_MAX_DEG * 0.2))
         return cls._make_circle(center_lng, center_lat, radius)
 
     # ── Scoring + persistence of zones ──────────────────────────────────
@@ -621,12 +889,14 @@ class HotspotPipeline:
             if count < 3 and risk_level in ("critical", "high"):
                 risk_level = "medium"
 
-            polygon = self._zone_circle(lats, lngs, center_lat, center_lng)
+            polygon = self._zone_polygon_from_cluster(lats, lngs, center_lng, center_lat)
 
             hotspots.append(
                 {
                     "zoneName": f"Cluster-{cluster_id + 1} ({crime_type})",
                     "riskLevel": risk_level,
+                    "_centroid": (center_lng, center_lat),
+                    "_polygon": polygon,
                     "geometry": {
                         "type": "Polygon",
                         "coordinates": [polygon],
@@ -646,6 +916,16 @@ class HotspotPipeline:
             )
 
         if hotspots:
+            # Resolve any pairwise overlap before persisting.
+            zone_views = [
+                {"centroid": h["_centroid"], "polygon": h["_polygon"]} for h in hotspots
+            ]
+            self._resolve_zone_overlaps(zone_views)
+            for h, zv in zip(hotspots, zone_views):
+                h["geometry"]["coordinates"] = [zv["polygon"]]
+                h.pop("_centroid", None)
+                h.pop("_polygon", None)
+
             self.db.hotspots.delete_many({"algorithm": "K-Means"})
             self.db.hotspots.insert_many(hotspots)
 

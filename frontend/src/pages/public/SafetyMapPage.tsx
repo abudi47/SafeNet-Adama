@@ -87,7 +87,7 @@ export default function SafetyMapPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar toggleTheme={toggleTheme} t={t} />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-24 pb-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="mb-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
