@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import { useTranslation } from "react-i18next"
 import {
   Shield, ArrowLeft, Loader2, CheckCircle2, Copy, AlertTriangle,
-  Sun, Moon, Upload, MapPin, Navigation,
+  Sun, Moon, Upload, MapPin, Navigation, Wand2,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/contexts/ThemeContext"
@@ -136,6 +136,47 @@ export default function ReportCrimePage() {
       { enableHighAccuracy: true, timeout: 10000 }
     )
   }
+  const autoFillForTest = () => {
+    const samples = [
+      {
+        crimeType: "theft",
+        description:
+          "Around 9pm someone broke into my parked car near the Adama Stadium parking lot and stole a laptop bag and phone from the back seat. The window was smashed and I saw a man in a dark hoodie running away.",
+        location: "Adama Stadium parking lot, near gate 2",
+      },
+      {
+        crimeType: "burglary",
+        description:
+          "Came home from work and found my apartment door forced open. The TV, two phones and some jewelry are missing. Neighbors said they heard noises around 2pm but didn't see anyone.",
+        location: "Kebele 04, behind Bekele Molla Hotel, Adama",
+      },
+      {
+        crimeType: "assault",
+        description:
+          "Two men attacked my brother on his way home from work near the Dembela area. He has bruises on his face and a cut on his arm. They took his phone and ran toward the main road.",
+        location: "Dembela area, near the small bridge, Adama",
+      },
+    ]
+    const pick = samples[Math.floor(Math.random() * samples.length)]
+    setForm({
+      crimeType: pick.crimeType,
+      description: pick.description,
+      location: pick.location,
+      stationId: stations[0]?._id || "",
+      reporterName: "Abdurahman Test",
+      reporterPhone: "+251911223344",
+      reporterEmail: "abduxbaba@gmail.com",
+      isAnonymous: false,
+    })
+    toast({
+      title: "Test data filled",
+      description: stations[0]
+        ? `Form pre-filled. Station: ${stations[0].name}. Click Submit to test.`
+        : "Form pre-filled. Stations still loading — pick one before submitting.",
+      variant: "success",
+    })
+  }
+
   const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark")
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -240,6 +281,31 @@ export default function ReportCrimePage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Dev-only: auto-fill button (hidden in production builds) */}
+              {import.meta.env.DEV && (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-amber-400/60 bg-amber-50/60 dark:bg-amber-500/10 px-4 py-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Wand2 className="h-4 w-4 text-amber-600 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">Developer mode</p>
+                      <p className="text-[11px] text-amber-800/80 dark:text-amber-200/70 truncate">
+                        Skip manual typing while testing — fills all fields with sample data.
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={autoFillForTest}
+                    className="h-8 gap-1.5 border-amber-400/70 text-amber-900 hover:bg-amber-100 dark:text-amber-100 dark:hover:bg-amber-500/20 shrink-0"
+                  >
+                    <Wand2 className="h-3.5 w-3.5" />
+                    Auto-fill test data
+                  </Button>
+                </div>
+              )}
+
               {/* Crime Type */}
               <div className="space-y-2">
                 <Label>{t("public.selectCrimeType")} *</Label>

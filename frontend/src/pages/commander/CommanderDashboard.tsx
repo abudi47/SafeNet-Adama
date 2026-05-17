@@ -59,6 +59,8 @@ export default function CommanderDashboard() {
   const [selectedCase, setSelectedCase] = useState<Case | null>(null);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
+  const [showAllOfficers, setShowAllOfficers] = useState(false);
+  const [officerSearch, setOfficerSearch] = useState('');
 
   useEffect(() => {
     loadDashboardData();
@@ -94,7 +96,9 @@ export default function CommanderDashboard() {
     try {
       setLoadingSuggestions(true);
       setSelectedCase(caseItem);
-      
+      setShowAllOfficers(false);
+      setOfficerSearch('');
+
       const res = await api.get(`/cases/${caseItem._id}/assignment-suggestions`);
       setSuggestions(res.data.data.suggestions || []);
     } catch (error) {
@@ -316,9 +320,42 @@ export default function CommanderDashboard() {
                 <AlertCircle className="h-12 w-12 mx-auto mb-2 text-yellow-500" />
                 <p>No available officers found</p>
               </div>
-            ) : (
+            ) : (() => {
+              const q = officerSearch.trim().toLowerCase();
+              const filtered = q
+                ? suggestions.filter(s =>
+                    s.officer.fullName?.toLowerCase().includes(q) ||
+                    s.officer.badgeNumber?.toLowerCase().includes(q)
+                  )
+                : suggestions;
+              const visible = (showAllOfficers || q) ? filtered : filtered.slice(0, 5);
+              const hiddenCount = filtered.length - visible.length;
+              return (
               <div className="space-y-3">
-                {suggestions.map((suggestion, index) => (
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={officerSearch}
+                    onChange={(e) => setOfficerSearch(e.target.value)}
+                    placeholder="Search officer by name or badge..."
+                    className="flex-1 px-3 py-2 text-sm border rounded-md bg-background focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  {!q && suggestions.length > 5 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowAllOfficers(v => !v)}
+                    >
+                      {showAllOfficers ? 'Show top 5' : `Show all (${suggestions.length})`}
+                    </Button>
+                  )}
+                </div>
+                {visible.length === 0 && (
+                  <div className="text-center py-6 text-sm text-gray-500">
+                    No officers match “{officerSearch}”
+                  </div>
+                )}
+                {visible.map((suggestion, index) => (
                   <div
                     key={suggestion.officer._id}
                     className="p-4 border rounded-lg hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-0.5"
@@ -355,16 +392,34 @@ export default function CommanderDashboard() {
                       </div>
                       <Button
                         size="sm"
-                        onClick={() => assignCase(selectedCase._id, suggestion.officer._id)}
-                        disabled={suggestion.recommendation === 'not_recommended'}
+                        variant={suggestion.recommendation === 'not_recommended' ? 'outline' : 'default'}
+                        onClick={() => {
+                          if (suggestion.recommendation === 'not_recommended') {
+                            const ok = window.confirm(
+                              `${suggestion.officer.fullName} is not recommended (e.g. overloaded, on leave, or low performance). Assign anyway?`
+                            );
+                            if (!ok) return;
+                          }
+                          assignCase(selectedCase._id, suggestion.officer._id);
+                        }}
                       >
                         Assign
                       </Button>
                     </div>
                   </div>
                 ))}
+                {hiddenCount > 0 && !showAllOfficers && !q && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllOfficers(true)}
+                    className="w-full text-sm text-blue-600 hover:underline py-2"
+                  >
+                    Show {hiddenCount} more officer{hiddenCount === 1 ? '' : 's'}
+                  </button>
+                )}
               </div>
-            )}
+              );
+            })()}
           </CardContent>
         </Card>
       </div>

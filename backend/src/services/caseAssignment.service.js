@@ -54,8 +54,12 @@ async function getAssignmentSuggestions(caseDoc) {
         $facet: {
           activeCases: [
             {
+              // Only count cases the officer is currently working on.
+              // Once a case moves to under_review (sent to commander),
+              // pending_closure, closed, or rejected, it is no longer part
+              // of the officer's active workload for assignment scoring.
               $match: {
-                status: { $nin: ['closed', 'rejected'] }
+                status: { $in: ['assigned', 'investigating'] }
               }
             },
             { $unwind: '$assignedOfficerIds' },
@@ -206,8 +210,11 @@ async function getAssignmentSuggestions(caseDoc) {
     // Sort by score (highest first)
     suggestions.sort((a, b) => b.score - a.score);
 
-    // Return top 5 suggestions
-    return suggestions.slice(0, 5);
+    // Return ALL eligible officers (sorted, highest-scoring first) so a
+    // commander can still manually assign a specific officer who didn't make
+    // the top recommendations (e.g., overloaded, off-duty, or low closure
+    // rate). The frontend decides how many to show by default.
+    return suggestions;
   } catch (error) {
     console.error('[Assignment Service] Error generating suggestions:', error);
     throw error;
@@ -248,7 +255,11 @@ async function getStationWorkload(stationId) {
       {
         $match: {
           assignedOfficerIds: { $in: investigatorIds },
-          status: { $nin: ['closed', 'rejected'] }
+          // Active workload = cases the officer is currently working on.
+          // Excludes under_review/pending_closure (handed off) and
+          // closed/rejected (finished) so the Officer Workload table
+          // reflects real current load.
+          status: { $in: ['assigned', 'investigating'] }
         }
       },
       { $unwind: '$assignedOfficerIds' },

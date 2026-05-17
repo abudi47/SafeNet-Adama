@@ -405,12 +405,15 @@ async function getOfficerActions(actions, userId, stationId) {
     });
   }
 
-  // High priority cases assigned to officer
+  // High priority cases still actively handled by the officer.
+  // Exclude statuses where the officer has already handed the case off
+  // (under_review -> commander, pending_closure, closed, rejected) so the
+  // Action Center doesn't keep nagging after the officer has finished their duty.
   const highPriorityCases = await Case.countDocuments({
     stationId,
     assignedOfficerIds: userId,
     priority: { $in: ['high', 'critical'] },
-    status: { $nin: ['closed', 'rejected'] },
+    status: { $in: ['assigned', 'investigating'] },
     isDeleted: { $ne: true },
   });
 
