@@ -288,12 +288,15 @@ async function getInvestigatorActions(actions, userId, stationId) {
   if (!stationId) return;
 
   // Newly assigned cases
-  const newAssignments = await Case.countDocuments({
+  const newAssignedCases = await Case.find({
     stationId,
     assignedOfficerIds: userId,
     status: 'assigned',
     isDeleted: { $ne: true },
-  });
+  })
+    .select('_id')
+    .lean();
+  const newAssignments = newAssignedCases.length;
 
   if (newAssignments > 0) {
     actions.items.push({
@@ -303,7 +306,10 @@ async function getInvestigatorActions(actions, userId, stationId) {
       description: 'Start investigation',
       count: newAssignments,
       actionLabel: 'View Cases',
-      actionUrl: '/cases?status=assigned',
+      actionUrl:
+        newAssignments === 1
+          ? `/cases/${newAssignedCases[0]._id}`
+          : '/cases?status=assigned',
       icon: 'Briefcase',
     });
   }
@@ -362,12 +368,15 @@ async function getOfficerActions(actions, userId, stationId) {
   if (!stationId) return;
 
   // New assignments
-  const newAssignments = await Case.countDocuments({
+  const newAssignedCases = await Case.find({
     stationId,
     assignedOfficerIds: userId,
     status: 'assigned',
     isDeleted: { $ne: true },
-  });
+  })
+    .select('_id')
+    .lean();
+  const newAssignments = newAssignedCases.length;
 
   if (newAssignments > 0) {
     actions.items.push({
@@ -377,7 +386,10 @@ async function getOfficerActions(actions, userId, stationId) {
       description: 'Acknowledge and start',
       count: newAssignments,
       actionLabel: 'View',
-      actionUrl: '/cases?status=assigned',
+      actionUrl:
+        newAssignments === 1
+          ? `/cases/${newAssignedCases[0]._id}`
+          : '/cases?status=assigned',
       icon: 'Bell',
     });
   }

@@ -1,321 +1,110 @@
-# SafeNet Adama UPIIS - Documentation Index
+# SafeNet Adama UPIIS — Documentation Index
 
-## 📚 Quick Navigation
+## Quick navigation
 
-### 🎯 For Defense Presentation
-1. **[safenet-overall.html](./safenet-overall.html)** ⭐ **START HERE**
-   - Interactive defense presentation
-   - 11 sections with keyboard navigation
-   - Live ML demo capabilities
-   - Print-friendly for handouts
+### Defense presentation
+| File | Description |
+|------|-------------|
+| [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) | Main interactive presentation |
+| [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) | Quick reference card (print) |
+| [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) | Demo credentials |
 
-2. **[DEFENSE-QUICK-REFERENCE.md](./DEFENSE-QUICK-REFERENCE.md)** 📋 **PRINT THIS**
-   - Quick reference card
-   - Key statistics & talking points
-   - Demo flow (5 minutes)
-   - Q&A preparation
-   - Test credentials
+### Interactive visualizations
+| File | Description |
+|------|-------------|
+| [visualizations/database-schema.html](./visualizations/database-schema.html) | MongoDB schema explorer |
+| [visualizations/safenet-roles-visualization.html](./visualizations/safenet-roles-visualization.html) | Role hierarchy |
+| [visualizations/safenet-workflow-scenario.html](./visualizations/safenet-workflow-scenario.html) | Case lifecycle timeline |
+| [visualizations/system-overview.html](./visualizations/system-overview.html) | System overview |
+| [visualizations/role-workflows.html](./visualizations/role-workflows.html) | Role workflows |
 
-### 📊 Interactive Visualizations
-3. **[database-schema.html](./database-schema.html)**
-   - Interactive MongoDB schema
-   - Drag & drop collections
-   - Relationship visualization
-   - Click for details
+### Architecture
+| File | Description |
+|------|-------------|
+| [architecture/00-System-Overview.md](./architecture/00-System-Overview.md) | High-level architecture |
+| [architecture/SERVICES-ARCHITECTURE.md](./architecture/SERVICES-ARCHITECTURE.md) | Service layer details |
+| [architecture/CASE-ASSIGNMENT-OPTIMIZATION.md](./architecture/CASE-ASSIGNMENT-OPTIMIZATION.md) | AI assignment algorithm |
+| [architecture/ADMIN-BOTTLENECK-SOLUTION.md](./architecture/ADMIN-BOTTLENECK-SOLUTION.md) | Bottleneck analysis & fix |
+| [architecture/codebase-analysis.md](./architecture/codebase-analysis.md) | Codebase structure |
+| [architecture/CODEBASE-AUDIT.md](./architecture/CODEBASE-AUDIT.md) | Codebase audit |
 
-4. **[safenet-roles-visualization.html](./safenet-roles-visualization.html)**
-   - Role hierarchy diagram
-   - Permission matrix
-   - Workflow visualization
+### Guides
+| File | Description |
+|------|-------------|
+| [guides/COMPLETE-SYSTEM-GUIDE.md](./guides/COMPLETE-SYSTEM-GUIDE.md) | Comprehensive system guide |
+| [guides/ROLES-QUICK-REFERENCE.md](./guides/ROLES-QUICK-REFERENCE.md) | Role capabilities matrix |
+| [guides/ROLE-WORKFLOWS.md](./guides/ROLE-WORKFLOWS.md) | Per-role case transitions |
+| [guides/CASE-WORKFLOW.md](./guides/CASE-WORKFLOW.md) | Short lifecycle overview |
+| [guides/QUICK-START-NEW-FEATURES.md](./guides/QUICK-START-NEW-FEATURES.md) | New features quick start |
+| [guides/NEW-FEATURES-IMPLEMENTATION.md](./guides/NEW-FEATURES-IMPLEMENTATION.md) | Feature implementation guide |
+| [guides/IMPLEMENTATION-SUMMARY.md](./guides/IMPLEMENTATION-SUMMARY.md) | Implementation summary |
+| [guides/ASSIGNMENT-SUGGESTIONS-EXPLAINED.md](./guides/ASSIGNMENT-SUGGESTIONS-EXPLAINED.md) | Assignment scoring explained |
+| [guides/QUICK-REFERENCE.md](./guides/QUICK-REFERENCE.md) | General quick reference |
+| [guides/MULTI-STATION-SETUP-COMPLETE.md](./guides/MULTI-STATION-SETUP-COMPLETE.md) | Multi-station setup |
+| [guides/IMPLEMENTATION-COMPLETE.md](./guides/IMPLEMENTATION-COMPLETE.md) | Implementation complete summary |
 
-5. **[safenet-workflow-scenario.html](./safenet-workflow-scenario.html)**
-   - Step-by-step case lifecycle
-   - Interactive timeline
-   - Role transitions
+### Workflows
+| File | Description |
+|------|-------------|
+| [workflows/UPDATED-WORKFLOW.md](./workflows/UPDATED-WORKFLOW.md) | Distributed assignment workflow |
+| [workflows/WORKFLOW-UPDATE-COMPLETE.md](./workflows/WORKFLOW-UPDATE-COMPLETE.md) | Workflow change log |
+| [workflows/ACTION-CENTER-QUICK-GUIDE.md](./workflows/ACTION-CENTER-QUICK-GUIDE.md) | Action center guide |
+| [workflows/ACTION-CENTER-IMPLEMENTATION-COMPLETE.md](./workflows/ACTION-CENTER-IMPLEMENTATION-COMPLETE.md) | Action center implementation |
+| [workflows/UAT-CASE-LIFECYCLE-SCENARIO.md](./workflows/UAT-CASE-LIFECYCLE-SCENARIO.md) | UAT lifecycle scenario |
 
-### 📖 System Documentation
-6. **[00-System-Overview.md](./00-System-Overview.md)**
-   - High-level architecture
-   - Technology stack
-   - Key features
+### API (`api/`)
+- [01-Auth-API.md](./api/01-Auth-API.md) through [13-Public-API.md](./api/13-Public-API.md)
+- [04-Cases-API.md](./api/04-Cases-API.md) — cases & assignment endpoints
 
-7. **[COMPLETE-SYSTEM-GUIDE.md](./COMPLETE-SYSTEM-GUIDE.md)**
-   - Comprehensive system guide
-   - All features documented
-   - Setup instructions
+### Frontend & UI
+| File | Description |
+|------|-------------|
+| [frontend/UI-IMPROVEMENTS-FINAL.md](./frontend/UI-IMPROVEMENTS-FINAL.md) | Final UI improvements |
+| [frontend/DASHBOARD-REDESIGN-COMPLETE.md](./frontend/DASHBOARD-REDESIGN-COMPLETE.md) | Dashboard redesign |
+| [frontend/THEME-SYNC-COMPLETE.md](./frontend/THEME-SYNC-COMPLETE.md) | Theme sync |
+| [frontend/PAGES-REDESIGN-COMPLETE.md](./frontend/PAGES-REDESIGN-COMPLETE.md) | Pages redesign |
+| [frontend/WANTED-MISSING-PAGES-REDESIGN.md](./frontend/WANTED-MISSING-PAGES-REDESIGN.md) | Wanted/missing pages |
 
-8. **[SERVICES-ARCHITECTURE.md](./SERVICES-ARCHITECTURE.md)**
-   - Service layer details
-   - API architecture
-   - Integration patterns
+### Performance
+| File | Description |
+|------|-------------|
+| [performance/PERFORMANCE-OPTIMIZATIONS.md](./performance/PERFORMANCE-OPTIMIZATIONS.md) | Optimization details |
+| [performance/PERFORMANCE-QUICK-GUIDE.md](./performance/PERFORMANCE-QUICK-GUIDE.md) | Quick performance guide |
+| [performance/PERFORMANCE-SUMMARY.md](./performance/PERFORMANCE-SUMMARY.md) | Summary |
+| [performance/PERFORMANCE-CHECKLIST.md](./performance/PERFORMANCE-CHECKLIST.md) | Checklist |
+| [performance/PERFORMANCE-BEFORE-AFTER.md](./performance/PERFORMANCE-BEFORE-AFTER.md) | Before/after comparison |
 
-9. **[ROLES-QUICK-REFERENCE.md](./ROLES-QUICK-REFERENCE.md)**
-   - Role capabilities
-   - Permission matrix
-   - Access control rules
+### Testing
+| File | Description |
+|------|-------------|
+| [testing/QUICK-TEST-GUIDE.md](./testing/QUICK-TEST-GUIDE.md) | Quick test guide |
+| [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) | Test credentials |
 
-### 🔄 Workflow Documentation
-10. **[UPDATED-WORKFLOW.md](./UPDATED-WORKFLOW.md)**
-    - New distributed workflow
-    - Assignment process
-    - Status transitions
+### Changelogs
+| File | Description |
+|------|-------------|
+| [changelogs/SYSTEM-UPDATE-COMPLETE.md](./changelogs/SYSTEM-UPDATE-COMPLETE.md) | System update summary |
+| [changelogs/SYSTEM-READY.md](./changelogs/SYSTEM-READY.md) | System ready checklist |
+| [changelogs/FIXES-APPLIED.md](./changelogs/FIXES-APPLIED.md) | Fixes applied |
+| [changelogs/LOGIN-ISSUE-RESOLVED.md](./changelogs/LOGIN-ISSUE-RESOLVED.md) | Login fix |
+| [changelogs/SESSION-COMPLETE.md](./changelogs/SESSION-COMPLETE.md) | Session summary |
 
-11. **[CASE-ASSIGNMENT-OPTIMIZATION.md](./CASE-ASSIGNMENT-OPTIMIZATION.md)**
-    - AI assignment algorithm
-    - Scoring breakdown
-    - Optimization strategies
-
-12. **[ADMIN-BOTTLENECK-SOLUTION.md](./ADMIN-BOTTLENECK-SOLUTION.md)**
-    - Problem analysis
-    - Solution design
-    - Implementation details
-
-### 🆕 Recent Updates
-13. **[HTML-DOCS-UPDATE-COMPLETE.md](./HTML-DOCS-UPDATE-COMPLETE.md)** ✅
-    - Detailed changelog
-    - All HTML updates
-    - Verification checklist
-
-14. **[DOCUMENTATION-UPDATE-SUMMARY.md](./DOCUMENTATION-UPDATE-SUMMARY.md)** ✅
-    - Overall summary
-    - Key changes
-    - Defense readiness
-
-15. **[SYSTEM-UPDATE-COMPLETE.md](../SYSTEM-UPDATE-COMPLETE.md)**
-    - Backend updates
-    - Frontend updates
-    - Full implementation
-
-16. **[WORKFLOW-UPDATE-COMPLETE.md](../WORKFLOW-UPDATE-COMPLETE.md)**
-    - Workflow changes
-    - API additions
-    - Testing guide
-
-### 🚀 Implementation Guides
-17. **[NEW-FEATURES-IMPLEMENTATION.md](./NEW-FEATURES-IMPLEMENTATION.md)**
-    - Feature implementation
-    - Code examples
-    - Best practices
-
-18. **[QUICK-START-NEW-FEATURES.md](./QUICK-START-NEW-FEATURES.md)**
-    - Quick start guide
-    - Setup steps
-    - Common issues
-
-19. **[IMPLEMENTATION-SUMMARY.md](./IMPLEMENTATION-SUMMARY.md)**
-    - Implementation overview
-    - Completed features
-    - Future work
-
-### 📡 API Documentation
-20. **[api-plans/](./api-plans/)** - Detailed API specifications
-    - 01-Auth-API.md
-    - 02-Users-API.md
-    - 03-Stations-API.md
-    - 04-Cases-API.md ⭐ (Updated with assignment endpoints)
-    - 05-CriminalRecords-API.md
-    - 06-Evidence-API.md
-    - 07-Alerts-API.md
-    - 08-Patrols-API.md
-    - 09-Hotspots-API.md
-    - 10-Reports-API.md
-    - 11-Persons-API.md
-    - 12-AuditLogs-API.md
-    - 13-Public-API.md
-
-### 🔍 Analysis & Planning
-21. **[codebase-analysis.md](./codebase-analysis.md)**
-    - Codebase structure
-    - Component analysis
-    - Dependencies
-
-22. **[stitch-prompt.md](./stitch-prompt.md)**
-    - Project requirements
-    - Feature specifications
-    - Design decisions
+### Meta & project reports
+| File | Description |
+|------|-------------|
+| [meta/DOCUMENTATION-UPDATE-SUMMARY.md](./meta/DOCUMENTATION-UPDATE-SUMMARY.md) | Doc update summary |
+| [meta/HTML-DOCS-UPDATE-COMPLETE.md](./meta/HTML-DOCS-UPDATE-COMPLETE.md) | HTML doc updates |
+| [meta/TASK-COMPLETION-SUMMARY.md](./meta/TASK-COMPLETION-SUMMARY.md) | Task completion |
+| [meta/CONTEXT-SUMMARY.md](./meta/CONTEXT-SUMMARY.md) | Project context |
+| [meta/stitch-prompt.md](./meta/stitch-prompt.md) | Project requirements |
+| [project-reports/](./project-reports/) | Team progress report HTML |
 
 ---
 
-## 🎯 Defense Preparation Checklist
+## Recommended reading order
 
-### Day Before Defense
-- [ ] Review [DEFENSE-QUICK-REFERENCE.md](./DEFENSE-QUICK-REFERENCE.md)
-- [ ] Practice demo flow (5 minutes)
-- [ ] Test all services (backend, frontend, ML)
-- [ ] Verify test credentials work
-- [ ] Print quick reference card
-- [ ] Prepare backup slides (if needed)
+**First-time readers:** [architecture/00-System-Overview.md](./architecture/00-System-Overview.md) → [guides/ROLES-QUICK-REFERENCE.md](./guides/ROLES-QUICK-REFERENCE.md) → [workflows/UPDATED-WORKFLOW.md](./workflows/UPDATED-WORKFLOW.md)
 
-### 1 Hour Before Defense
-- [ ] Open [safenet-overall.html](./safenet-overall.html) in browser
-- [ ] Test keyboard navigation (1-9, 0, ?)
-- [ ] Verify ML service is running
-- [ ] Login as CMD-001 and test assignment flow
-- [ ] Review Q&A responses
-- [ ] Deep breath! 😊
+**Defense prep:** [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) → [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) → [architecture/CASE-ASSIGNMENT-OPTIMIZATION.md](./architecture/CASE-ASSIGNMENT-OPTIMIZATION.md)
 
-### During Defense
-- [ ] Start with Section 1 (Overview)
-- [ ] Navigate to Section 3 (Roles) for workflow
-- [ ] Show Section 10 (Lifecycle) for assignment
-- [ ] Demo live system (if available)
-- [ ] Reference quick reference card for statistics
-- [ ] Answer questions confidently
-
----
-
-## 📊 Key Files by Purpose
-
-### For Presentation
-```
-docs/safenet-overall.html          ← Main presentation
-docs/DEFENSE-QUICK-REFERENCE.md    ← Quick reference
-docs/database-schema.html          ← Schema visualization
-```
-
-### For Technical Deep-Dive
-```
-docs/SERVICES-ARCHITECTURE.md      ← Service layer
-docs/CASE-ASSIGNMENT-OPTIMIZATION.md ← AI algorithm
-docs/api-plans/04-Cases-API.md     ← API details
-```
-
-### For Implementation Review
-```
-docs/SYSTEM-UPDATE-COMPLETE.md     ← Backend/frontend
-docs/WORKFLOW-UPDATE-COMPLETE.md   ← Workflow changes
-docs/HTML-DOCS-UPDATE-COMPLETE.md  ← Documentation
-```
-
-### For Q&A Preparation
-```
-docs/DEFENSE-QUICK-REFERENCE.md    ← Q&A section
-docs/ADMIN-BOTTLENECK-SOLUTION.md  ← Problem/solution
-docs/COMPLETE-SYSTEM-GUIDE.md      ← Full system
-```
-
----
-
-## 🔗 External Resources
-
-### Live System (if running)
-- Frontend: http://localhost:5173
-- Backend API: http://localhost:5000
-- ML Service: http://localhost:5001
-- API Docs: http://localhost:5000/api-docs
-
-### Test Credentials
-```
-Commander:
-  Badge: CMD-001
-  Password: Commander@2026
-
-Admin:
-  Badge: ADM-001
-  Password: Admin@2026
-
-Investigator:
-  Badge: INV-001
-  Password: Investigator@2026
-```
-
-### Quick Commands
-```bash
-# Start all services
-cd backend && npm run dev &
-cd frontend && npm run dev &
-cd ml-service && python app.py &
-
-# Check health
-curl http://localhost:5000/api/health
-curl http://localhost:5001/api/ml/health
-```
-
----
-
-## 📈 Documentation Statistics
-
-| Category | Count | Status |
-|----------|-------|--------|
-| HTML Presentations | 4 | ✅ Updated |
-| Markdown Docs | 20+ | ✅ Complete |
-| API Specifications | 13 | ✅ Complete |
-| Implementation Guides | 5 | ✅ Complete |
-| Update Summaries | 3 | ✅ New |
-| Total Pages | 40+ | ✅ Defense-Ready |
-
----
-
-## 🎓 Recommended Reading Order
-
-### For First-Time Readers
-1. [00-System-Overview.md](./00-System-Overview.md) - Start here
-2. [ROLES-QUICK-REFERENCE.md](./ROLES-QUICK-REFERENCE.md) - Understand roles
-3. [UPDATED-WORKFLOW.md](./UPDATED-WORKFLOW.md) - Learn workflow
-4. [safenet-overall.html](./safenet-overall.html) - Interactive presentation
-
-### For Defense Preparation
-1. [DEFENSE-QUICK-REFERENCE.md](./DEFENSE-QUICK-REFERENCE.md) - Quick reference
-2. [safenet-overall.html](./safenet-overall.html) - Main presentation
-3. [CASE-ASSIGNMENT-OPTIMIZATION.md](./CASE-ASSIGNMENT-OPTIMIZATION.md) - AI details
-4. [DOCUMENTATION-UPDATE-SUMMARY.md](./DOCUMENTATION-UPDATE-SUMMARY.md) - Recent changes
-
-### For Technical Review
-1. [SERVICES-ARCHITECTURE.md](./SERVICES-ARCHITECTURE.md) - Architecture
-2. [api-plans/04-Cases-API.md](./api-plans/04-Cases-API.md) - API details
-3. [SYSTEM-UPDATE-COMPLETE.md](../SYSTEM-UPDATE-COMPLETE.md) - Implementation
-4. [codebase-analysis.md](./codebase-analysis.md) - Code structure
-
----
-
-## 🆘 Troubleshooting
-
-### Can't find a document?
-- Check this index file
-- Use file search: `Ctrl+P` in VS Code
-- Check parent directory: `../`
-
-### Presentation not working?
-- Open `safenet-overall.html` in modern browser (Chrome/Firefox/Edge)
-- Check JavaScript console for errors
-- Try different browser if issues persist
-
-### Demo not working?
-- Verify all services running: `ps aux | grep node`
-- Check ports: `lsof -i :5000,5001,5173`
-- Review logs: `tail -f backend/logs/app.log`
-
-### Need help?
-- Review [COMPLETE-SYSTEM-GUIDE.md](./COMPLETE-SYSTEM-GUIDE.md)
-- Check [QUICK-START-NEW-FEATURES.md](./QUICK-START-NEW-FEATURES.md)
-- Consult [SYSTEM-UPDATE-COMPLETE.md](../SYSTEM-UPDATE-COMPLETE.md)
-
----
-
-## 📞 Quick Contacts
-
-### Documentation Issues
-- Check [HTML-DOCS-UPDATE-COMPLETE.md](./HTML-DOCS-UPDATE-COMPLETE.md)
-- Review [DOCUMENTATION-UPDATE-SUMMARY.md](./DOCUMENTATION-UPDATE-SUMMARY.md)
-
-### Implementation Issues
-- Check [SYSTEM-UPDATE-COMPLETE.md](../SYSTEM-UPDATE-COMPLETE.md)
-- Review [WORKFLOW-UPDATE-COMPLETE.md](../WORKFLOW-UPDATE-COMPLETE.md)
-
-### Defense Questions
-- Review [DEFENSE-QUICK-REFERENCE.md](./DEFENSE-QUICK-REFERENCE.md)
-- Check Q&A section in [safenet-overall.html](./safenet-overall.html)
-
----
-
-## 🎉 You're Ready!
-
-All documentation is complete and defense-ready. Follow the checklist above, practice your demo, and you'll do great!
-
-**Good luck with your defense! 🚀**
-
----
-
-**Last Updated:** 2026-05-01
-**Version:** 1.0 - Distributed Assignment Workflow
-**Status:** ✅ Complete & Defense-Ready
+**Technical review:** [architecture/SERVICES-ARCHITECTURE.md](./architecture/SERVICES-ARCHITECTURE.md) → [api/04-Cases-API.md](./api/04-Cases-API.md) → [changelogs/SYSTEM-UPDATE-COMPLETE.md](./changelogs/SYSTEM-UPDATE-COMPLETE.md)
