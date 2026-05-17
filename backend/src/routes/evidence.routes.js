@@ -148,7 +148,7 @@ router.get('/:id', ctrl.getById);
  */
 router.post(
   '/',
-  authorize('officer', 'investigator'),
+  authorize('officer', 'investigator', 'commander', 'admin'),
   evidenceUpload.array('files', 10),
   [
     body('caseId').isMongoId().withMessage('Valid case ID is required'),

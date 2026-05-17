@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { AuthProvider, useAuth } from "@/contexts/AuthContext"
 import { ThemeProvider } from "@/contexts/ThemeContext"
 import { Toaster } from "@/components/ui/toaster"
+import { Spinner } from "@/components/ui/spinner"
 
 /* ── Lazy-loaded pages for code splitting ── */
 const DashboardLayout = lazy(() => import("@/components/layout/DashboardLayout"))
@@ -40,10 +41,7 @@ function PageLoader() {
   return (
     <div className="flex h-screen items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-4">
-        <div className="relative">
-          <div className="h-12 w-12 rounded-full border-4 border-muted" />
-          <div className="absolute inset-0 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        </div>
+        <Spinner size="xl" />
         <p className="text-sm text-muted-foreground animate-pulse">Loading...</p>
       </div>
     </div>
@@ -54,7 +52,7 @@ function InlineLoader() {
   return (
     <div className="flex flex-1 items-center justify-center py-20">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-3 border-primary border-t-transparent" />
+        <Spinner size="lg" />
         <p className="text-xs text-muted-foreground">Loading page...</p>
       </div>
     </div>

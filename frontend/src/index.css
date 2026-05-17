@@ -366,3 +366,97 @@ input[type="button"],
     min-width: 44px;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Sonner toast animations
+   Override sonner's default subtle motion with a richer slide + scale +
+   glow entry, a soft swipe-style exit, and per-variant accent borders.
+   ───────────────────────────────────────────────────────────────────────── */
+@keyframes safenet-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(120%, 0, 0) scale(0.85);
+    filter: blur(4px);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(-6px, 0, 0) scale(1.02);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes safenet-toast-out {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(120%, 0, 0) scale(0.9);
+  }
+}
+
+@keyframes safenet-toast-glow {
+  0%, 100% { box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.25); }
+  50%      { box-shadow: 0 14px 38px -10px rgba(37, 99, 235, 0.35); }
+}
+
+/* Entry */
+[data-sonner-toaster] [data-sonner-toast][data-mounted="true"] {
+  animation:
+    safenet-toast-in 480ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    safenet-toast-glow 2.4s ease-in-out 480ms 1 both;
+  will-change: transform, opacity, filter;
+}
+
+/* Exit / swipe-out / removed */
+[data-sonner-toaster] [data-sonner-toast][data-removed="true"],
+[data-sonner-toaster] [data-sonner-toast][data-swiping="true"][data-swipe-out="true"] {
+  animation: safenet-toast-out 320ms cubic-bezier(0.4, 0, 1, 1) both !important;
+}
+
+/* While swiping, follow the finger smoothly */
+[data-sonner-toaster] [data-sonner-toast][data-swiping="true"] {
+  transition: transform 120ms ease-out;
+}
+
+/* Subtle hover lift */
+[data-sonner-toaster] [data-sonner-toast]:hover {
+  transform: translate3d(-2px, -1px, 0) scale(1.01);
+  transition: transform 200ms ease-out;
+}
+
+/* Variant accent: left border + icon pop */
+[data-sonner-toaster] [data-sonner-toast] {
+  border-left-width: 3px !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="success"] { border-left-color: var(--success); }
+[data-sonner-toaster] [data-sonner-toast][data-type="error"]   { border-left-color: var(--destructive); }
+[data-sonner-toaster] [data-sonner-toast][data-type="warning"] { border-left-color: var(--warning); }
+[data-sonner-toaster] [data-sonner-toast][data-type="info"]    { border-left-color: var(--info); }
+[data-sonner-toaster] [data-sonner-toast][data-type="loading"] { border-left-color: var(--primary); }
+
+/* Icon pulse on entry */
+@keyframes safenet-toast-icon-pop {
+  0%   { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  60%  { transform: scale(1.15) rotate(0); opacity: 1; }
+  100% { transform: scale(1); }
+}
+[data-sonner-toaster] [data-sonner-toast][data-mounted="true"] [data-icon] {
+  animation: safenet-toast-icon-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] [data-sonner-toast][data-mounted="true"],
+  [data-sonner-toaster] [data-sonner-toast][data-removed="true"],
+  [data-sonner-toaster] [data-sonner-toast][data-mounted="true"] [data-icon] {
+    animation: none !important;
+  }
+  [data-sonner-toaster] [data-sonner-toast]:hover { transform: none; }
+}

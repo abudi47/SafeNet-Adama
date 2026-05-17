@@ -14,6 +14,7 @@ import {
   FileText,
   UserCheck
 } from 'lucide-react';
+import { Spinner } from '@/components/ui/spinner';
 
 interface Case {
   _id: string;
@@ -311,9 +312,9 @@ export default function CommanderDashboard() {
                 <p>Click on a case to see suggestions</p>
               </div>
             ) : loadingSuggestions ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                <p className="mt-2 text-gray-600 dark:text-gray-400">Analyzing officers...</p>
+              <div className="flex flex-col items-center justify-center gap-2 py-8">
+                <Spinner size="lg" />
+                <p className="text-sm text-muted-foreground">Analyzing officers...</p>
               </div>
             ) : suggestions.length === 0 ? (
               <div className="text-center py-8 text-gray-500">

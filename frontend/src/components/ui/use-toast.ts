@@ -1,46 +1,29 @@
 import * as React from "react"
+import { toast as sonnerToast } from "sonner"
 
-const TOAST_LIMIT = 5
-const TOAST_REMOVE_DELAY = 5000
+/**
+ * Backwards-compatible toast shim, backed by `sonner`.
+ *
+ * The previous in-house toast system was replaced by `sonner` (see
+ * `./toaster.tsx`). To avoid touching ~25 pages that already call
+ * `useToast()` / `toast({ title, description, variant })`, this module
+ * keeps the exact same surface and forwards every call to `sonner`.
+ *
+ * For new code prefer importing directly from `sonner`:
+ *
+ *   import { toast } from "sonner"
+ *   toast.success("Saved")
+ *   toast.promise(api.assign(...), { loading: ..., success: ..., error: ... })
+ */
 
 export type ToastVariant = "default" | "destructive" | "success" | "warning"
 
 export type Toast = {
-  id: string
+  id: string | number
   title?: string
   description?: string
   variant?: ToastVariant
   duration?: number
-}
-
-type ToastAction =
-  | { type: "ADD_TOAST"; toast: Toast }
-  | { type: "DISMISS_TOAST"; toastId: string }
-  | { type: "REMOVE_TOAST"; toastId: string }
-
-let count = 0
-
-function genId() {
-  count = (count + 1) % Number.MAX_SAFE_INTEGER
-  return count.toString()
-}
-
-const listeners: Array<(toasts: Toast[]) => void> = []
-let memoryState: Toast[] = []
-
-function dispatch(action: ToastAction) {
-  switch (action.type) {
-    case "ADD_TOAST":
-      memoryState = [action.toast, ...memoryState].slice(0, TOAST_LIMIT)
-      break
-    case "DISMISS_TOAST":
-      memoryState = memoryState.filter((t) => t.id !== action.toastId)
-      break
-    case "REMOVE_TOAST":
-      memoryState = memoryState.filter((t) => t.id !== action.toastId)
-      break
-  }
-  listeners.forEach((listener) => listener([...memoryState]))
 }
 
 type ToastInput = {
@@ -50,44 +33,42 @@ type ToastInput = {
   duration?: number
 }
 
-function toast(props: ToastInput) {
-  const id = genId()
-  const duration = props.duration ?? TOAST_REMOVE_DELAY
+function toast(props: ToastInput): string | number {
+  const { title, description, variant = "default", duration } = props
+  const message = title ?? description ?? ""
+  const opts = {
+    description: title ? description : undefined,
+    duration,
+  }
 
-  dispatch({
-    type: "ADD_TOAST",
-    toast: { ...props, id, duration },
-  })
-
-  setTimeout(() => {
-    dispatch({ type: "REMOVE_TOAST", toastId: id })
-  }, duration)
-
-  return id
+  switch (variant) {
+    case "success":
+      return sonnerToast.success(message, opts)
+    case "destructive":
+      return sonnerToast.error(message, opts)
+    case "warning":
+      return sonnerToast.warning(message, opts)
+    default:
+      return sonnerToast(message, opts)
+  }
 }
 
-function dismiss(toastId: string) {
-  dispatch({ type: "DISMISS_TOAST", toastId })
+function dismiss(toastId?: string | number) {
+  sonnerToast.dismiss(toastId)
 }
 
 function useToast() {
-  const [toasts, setToasts] = React.useState<Toast[]>(memoryState)
-
-  React.useEffect(() => {
-    listeners.push(setToasts)
-    return () => {
-      const index = listeners.indexOf(setToasts)
-      if (index > -1) {
-        listeners.splice(index, 1)
-      }
-    }
-  }, [])
-
-  return {
-    toasts,
-    toast,
-    dismiss,
-  }
+  // The old API exposed `{ toasts, toast, dismiss }`. `sonner` manages its
+  // own state internally, so `toasts` is intentionally an empty array kept
+  // for backwards compatibility with any consumer that still destructures it.
+  return React.useMemo(
+    () => ({
+      toasts: [] as Toast[],
+      toast,
+      dismiss,
+    }),
+    []
+  )
 }
 
 export { useToast, toast, dismiss }

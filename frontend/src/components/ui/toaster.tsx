@@ -1,27 +1,45 @@
-import { AnimatePresence, motion } from "framer-motion"
+import { Toaster as SonnerToaster } from "sonner"
+import { useTheme } from "@/contexts/ThemeContext"
 
-import { useToast } from "./use-toast"
-import { Toast } from "./toast"
-
+/**
+ * App-wide toast renderer, backed by `sonner`.
+ *
+ * Themed via Tailwind tokens (--card, --border, --foreground, ...)
+ * so it blends with the rest of the SafeNet UI in both light and
+ * dark modes. The legacy `useToast({ title, description, variant })`
+ * API in `./use-toast.ts` is preserved as a thin shim that forwards
+ * to `sonner`, so existing pages keep working unchanged.
+ */
 export function Toaster() {
-  const { toasts, dismiss } = useToast()
+  const { resolvedTheme } = useTheme()
 
   return (
-    <div className="fixed top-0 right-0 z-[100] flex max-h-screen w-full flex-col gap-2 p-4 sm:max-w-[400px] pointer-events-none">
-      <AnimatePresence mode="popLayout">
-        {toasts.map((t) => (
-          <motion.div
-            key={t.id}
-            layout
-            initial={{ opacity: 0, x: 100, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 60, scale: 0.95, transition: { duration: 0.15 } }}
-            transition={{ type: "spring" as const, stiffness: 400, damping: 30 }}
-          >
-            <Toast toast={t} onDismiss={dismiss} />
-          </motion.div>
-        ))}
-      </AnimatePresence>
-    </div>
+    <SonnerToaster
+      position="top-right"
+      richColors
+      closeButton
+      expand
+      theme={resolvedTheme}
+      duration={5000}
+      visibleToasts={5}
+      offset={16}
+      gap={10}
+      toastOptions={{
+        classNames: {
+          toast:
+            "group toast group-[.toaster]:bg-card group-[.toaster]:text-foreground " +
+            "group-[.toaster]:border-border group-[.toaster]:shadow-xl " +
+            "group-[.toaster]:rounded-xl group-[.toaster]:backdrop-blur-sm",
+          title: "text-sm font-semibold",
+          description: "group-[.toast]:text-muted-foreground text-xs leading-relaxed",
+          actionButton:
+            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground rounded-md",
+          cancelButton:
+            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground rounded-md",
+          closeButton:
+            "group-[.toast]:bg-card group-[.toast]:border-border group-[.toast]:text-muted-foreground hover:group-[.toast]:text-foreground",
+        },
+      }}
+    />
   )
 }
