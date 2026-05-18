@@ -454,28 +454,167 @@ export default function LandingPage() {
               </motion.div>
             </motion.div>
 
-            {/* Right Column - Visual Element */}
+            {/* Right Column - Intelligence Dashboard Visual */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
               className="lg:col-span-6 flex justify-center items-center"
             >
-              <div className="relative w-full flex justify-center">
-                <motion.img
-                  src="/logo.png"
-                  alt="SafeNet"
-                  loading="eager"
-                  decoding="async"
-                  className="relative block w-[min(72%,280px)] sm:w-[56%] mx-auto mt-10 rounded-lg object-cover lg:mx-0 lg:ml-20 transition-transform duration-300 hover:scale-105"
-                  style={{ willChange: prefersReducedMotion ? "auto" : "transform" }}
-                  animate={prefersReducedMotion ? undefined : { y: [0, -14, 0] }}
-                  transition={prefersReducedMotion ? undefined : {
-                    repeat: Infinity,
-                    duration: 5,
-                    ease: "easeInOut",
-                  }}
-                />
+              <div className="relative w-full max-w-[560px] aspect-square mx-auto mt-10 lg:mt-0">
+                {/* Radial radar rings */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden>
+                  <div className="absolute w-[88%] h-[88%] rounded-full border border-primary/15" />
+                  <div className="absolute w-[68%] h-[68%] rounded-full border border-primary/20" />
+                  <div className="absolute w-[48%] h-[48%] rounded-full border border-primary/25" />
+                  {!prefersReducedMotion && (
+                    <motion.div
+                      className="absolute w-[88%] h-[88%] rounded-full"
+                      style={{
+                        background:
+                          "conic-gradient(from 0deg, transparent 0deg, hsl(var(--primary)/0.18) 60deg, transparent 90deg)",
+                        willChange: "transform",
+                      }}
+                      animate={{ rotate: 360 }}
+                      transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
+                    />
+                  )}
+                </div>
+
+                {/* Center "Intelligence Dashboard" label */}
+                <motion.div
+                  initial={{ opacity: 0, y: -8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                  className="absolute left-1/2 -translate-x-1/2 top-[6%] z-20 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/80 backdrop-blur-md shadow-sm"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-xs font-semibold text-foreground">Intelligence Dashboard</span>
+                </motion.div>
+
+                {/* Center logo */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <motion.img
+                    src="/logo.png"
+                    alt="SafeNet"
+                    loading="eager"
+                    decoding="async"
+                    className="relative z-10 block w-[46%] sm:w-[44%] rounded-lg object-contain drop-shadow-2xl"
+                    style={{ willChange: prefersReducedMotion ? "auto" : "transform" }}
+                    animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
+                    transition={prefersReducedMotion ? undefined : {
+                      repeat: Infinity,
+                      duration: 5,
+                      ease: "easeInOut",
+                    }}
+                  />
+                </div>
+
+                {/* Top-right badge: Connecting Officers Globally */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="absolute -top-2 right-0 sm:-right-2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/90 backdrop-blur-md shadow-md"
+                >
+                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap">Connecting Officers Globally</span>
+                </motion.div>
+
+                {/* Predictive Analytics chart card (top-right) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.75 }}
+                  className="absolute top-[14%] right-[-4%] sm:right-[2%] z-20 w-[180px] sm:w-[200px] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-xl p-3"
+                >
+                  <p className="text-[11px] font-semibold leading-tight mb-2">
+                    Predictive Analytics<br />Effectiveness
+                  </p>
+                  <svg viewBox="0 0 160 70" className="w-full h-[60px]" aria-hidden>
+                    {/* y-axis grid */}
+                    {[0, 1, 2, 3].map((i) => (
+                      <line key={i} x1="18" y1={10 + i * 15} x2="158" y2={10 + i * 15} stroke="currentColor" strokeOpacity="0.08" />
+                    ))}
+                    {/* bars */}
+                    {[
+                      { x: 22, h: 18, c: "hsl(217 91% 60%)" },
+                      { x: 44, h: 26, c: "hsl(217 91% 60%)" },
+                      { x: 66, h: 34, c: "hsl(199 89% 48%)" },
+                      { x: 88, h: 42, c: "hsl(199 89% 48%)" },
+                      { x: 110, h: 50, c: "hsl(160 84% 39%)" },
+                      { x: 132, h: 58, c: "hsl(160 84% 39%)" },
+                    ].map((b, i) => (
+                      <rect key={i} x={b.x} y={70 - b.h} width="14" height={b.h} rx="2" fill={b.c} />
+                    ))}
+                    {/* trend line */}
+                    <polyline
+                      points="29,52 51,44 73,36 95,28 117,20 139,12"
+                      fill="none"
+                      stroke="hsl(160 84% 39%)"
+                      strokeWidth="1.5"
+                    />
+                    {/* arrow */}
+                    <polygon points="139,12 134,14 138,18" fill="hsl(160 84% 39%)" />
+                    {/* x-axis labels */}
+                    <g fontSize="6" fill="currentColor" opacity="0.5">
+                      {["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((m, i) => (
+                        <text key={m} x={29 + i * 22} y="68" textAnchor="middle">{m}</text>
+                      ))}
+                    </g>
+                  </svg>
+                </motion.div>
+
+                {/* Live System Status card (mid-right) */}
+                <motion.div
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.9 }}
+                  className="absolute bottom-[12%] right-[-2%] sm:right-[-4%] z-20 w-[200px] sm:w-[220px] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-xl p-3"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-[11px] font-semibold">Live System Status</p>
+                    <span className="flex items-center gap-1 text-[9px] font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Online
+                    </span>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {[
+                      { icon: Building2, label: "Stations online", value: `${publicStats?.stations ?? 4}` },
+                      { icon: Users, label: "Officers connected", value: `${publicStats?.officers ?? 100}+` },
+                      { icon: FileText, label: "Cases tracked", value: `${publicStats?.cases ?? 0}` },
+                      { icon: Activity, label: "Uptime", value: "99%" },
+                    ].map((row, i) => {
+                      const Icon = row.icon
+                      return (
+                        <li key={i} className="flex items-center justify-between gap-2 text-[10px] leading-tight">
+                          <span className="flex items-center gap-1.5 text-foreground/70 min-w-0">
+                            <Icon className="w-3 h-3 text-primary shrink-0" />
+                            <span className="truncate">{row.label}</span>
+                          </span>
+                          <span className="font-semibold text-foreground tabular-nums shrink-0">{row.value}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </motion.div>
+
+                {/* Bottom-left badge: Data-Driven Decisions */}
+                <motion.div
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.85 }}
+                  className="absolute bottom-[6%] left-[-2%] sm:left-[2%] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/90 backdrop-blur-md shadow-md"
+                >
+                  <span className="w-2 h-2 rounded-full bg-primary" />
+                  <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap">Data-Driven Decisions</span>
+                </motion.div>
+
+                {/* Soft glow behind the logo */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none -z-0">
+                  <div className="w-[55%] h-[55%] rounded-full bg-primary/20 blur-3xl" />
+                </div>
               </div>
             </motion.div>
           </div>
