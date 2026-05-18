@@ -217,7 +217,7 @@ export function Header({ onTrackClick }: HeaderProps) {
                             className="hidden sm:flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary shadow-lg shadow-primary/20"
                             onClick={() => navigate("/login")}
                         >
-                            <LogIn className="w-4 h-4" />
+                            <LogIn className="w-4 h-4 shrink-0 text-red-500" aria-hidden />
                             <span className="hidden lg:inline">{t("header.officerPortal")}</span>
                         </Button>
 
@@ -293,7 +293,7 @@ export function Header({ onTrackClick }: HeaderProps) {
                                         navigate("/login")
                                     }}
                                 >
-                                    <LogIn className="w-4 h-4" />
+                                    <LogIn className="w-4 h-4 shrink-0 text-red-500" aria-hidden />
                                     {t("header.officerPortal")}
                                 </Button>
                             </div>

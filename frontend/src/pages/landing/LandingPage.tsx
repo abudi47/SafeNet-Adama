@@ -3,11 +3,12 @@ import { Link, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { motion, useInView, AnimatePresence, useReducedMotion } from "framer-motion"
 import {
-  Shield, ArrowRight, FileText, Search, Bell, MapPin,
+  ArrowRight, FileText, Search, Bell, MapPin,
   BarChart3, Fingerprint, Phone, Mail, MapPinned,
   ChevronRight, CheckCircle2, Clock, Users, Lock,
   Radio, Flame, Eye, Zap, Globe,
   AlertTriangle,
+  AlertCircle,
   Activity,
   ShieldCheck, Brain,
   Heart,
@@ -431,14 +432,14 @@ export default function LandingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start mb-4 sm:mb-6"
+                className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center lg:justify-start mb-8 sm:mb-12"
               >
                 <Button
                   size="lg"
-                  className="bg-destructive hover:bg-destructive/90 text-white px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 shadow-lg hover:shadow-destructive/30 group"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 shadow-lg hover:shadow-primary/30 group"
                   onClick={() => navigate("/report")}
                 >
-                  <Siren className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:rotate-6" />
+                  <Siren className="h-4 w-4 sm:h-5 sm:w-5 text-red-500 transition-transform duration-300 group-hover:rotate-6" aria-hidden />
                   {t("landing.reportCrime")}
                 </Button>
                 <Button
@@ -450,23 +451,6 @@ export default function LandingPage() {
                   {t("landing.trackYourCase")}
                   <Search className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-1" />
                 </Button>
-              </motion.div>
-
-              {/* Tertiary link for staff */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.75 }}
-                className="flex justify-center lg:justify-start mb-8 sm:mb-12"
-              >
-                <button
-                  onClick={() => navigate("/login")}
-                  className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors duration-200 group"
-                >
-                  <Shield className="h-3.5 w-3.5" />
-                  {t("landing.officerPortal")}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </button>
               </motion.div>
             </motion.div>
 
@@ -665,7 +649,10 @@ export default function LandingPage() {
                     </li>
                   ))}
                 </ul>
-                <Button className="w-full h-12 text-base font-semibold rounded-xl group-hover:scale-[1.02] transition-transform duration-300" variant="destructive" onClick={() => navigate("/report")}>
+                <Button className="w-full h-12 text-base font-semibold rounded-xl group-hover:scale-[1.02] transition-transform duration-300 gap-2" variant="destructive" onClick={() => navigate("/report")}>
+                  <span className="inline-flex rounded-full bg-white p-1 shadow-sm shrink-0" aria-hidden>
+                    <AlertCircle className="h-3.5 w-3.5 text-red-600" />
+                  </span>
                   {t("landing.reportNow")} <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform duration-300" />
                 </Button>
               </div>
