@@ -222,11 +222,18 @@ function HeatLayer({ points }: { points: [number, number, number][] }) {
   useEffect(() => {
     if (!points.length) return
     const heat = (L as any).heatLayer(points, {
-      radius: 30,
-      blur: 20,
+      radius: 45,
+      blur: 30,
       maxZoom: 17,
       max: 1.0,
-      gradient: { 0.2: "#10b981", 0.4: "#f59e0b", 0.6: "#ef4444", 0.8: "#dc2626", 1.0: "#7f1d1d" },
+      minOpacity: 0.5,
+      gradient: {
+        0.1: "#16a34a",   // low — solid green
+        0.35: "#eab308",  // medium — yellow
+        0.55: "#f97316",  // high — orange
+        0.75: "#ef4444",  // critical — red
+        1.0:  "#991b1b",  // peak — deep red
+      },
     }).addTo(map)
     return () => { map.removeLayer(heat) }
   }, [map, points])
@@ -245,7 +252,7 @@ function HotspotMap({
   const [tileKey, setTileKey] = useState<TileLayerKey>("dark")
   const [expanded, setExpanded] = useState(false)
   const [showLegend, setShowLegend] = useState(true)
-  const [showHeatmap, setShowHeatmap] = useState(false)
+  const [showHeatmap, setShowHeatmap] = useState(true)
   const [visibleRisks, setVisibleRisks] = useState<Set<string>>(new Set(["low", "medium", "high", "critical"]))
   const mapRef = useRef<L.Map | null>(null)
   const ADAMA_CENTER: LatLngTuple = [8.54, 39.27]
@@ -409,9 +416,9 @@ function HotspotMap({
                 pathOptions={{
                   color: isFocused ? "#fff" : feature.color,
                   fillColor: feature.color,
-                  fillOpacity: isFocused ? 0.5 : isHighRisk ? 0.35 : 0.2,
+                  fillOpacity: showHeatmap ? 0 : isFocused ? 0.5 : isHighRisk ? 0.35 : 0.2,
                   weight: isFocused ? 4 : isHighRisk ? 3 : 2,
-                  dashArray: isFocused ? "6 3" : undefined,
+                  dashArray: isFocused ? "6 3" : isHighRisk ? undefined : "4 4",
                 }}
                 eventHandlers={{ click: () => onFocusClear() }}
               >

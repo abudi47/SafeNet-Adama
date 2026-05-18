@@ -2,8 +2,10 @@ import { useState, useEffect, useMemo } from "react"
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { useTranslation } from "react-i18next"
-import { Shield, ArrowLeft, Flame, MapPin, ShieldAlert, BarChart3, Sun, Moon, Map as MapIcon, Satellite } from "lucide-react"
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet"
+import { Shield, ArrowLeft, Flame, MapPin, ShieldAlert, BarChart3, Sun, Moon, Map as MapIcon, Satellite, Activity } from "lucide-react"
+import { MapContainer, TileLayer, useMap, Polygon, Popup } from "react-leaflet"
+import L from "leaflet"
+import "leaflet.heat"
 import { Button } from "@/components/ui/button"
 import { useTheme } from "@/contexts/ThemeContext"
 import { useAuth } from "@/contexts/AuthContext"
@@ -20,10 +22,51 @@ const ADAMA_CENTER: [number, number] = [8.54, 39.27]
 
 const RISK_COLORS: Record<string, string> = {
   critical: "#dc2626",
-  high: "#ef4444",
-  medium: "#f59e0b",
+  high: "#f97316",
+  medium: "#facc15",
   low: "#22c55e",
 }
+
+const RISK_INTENSITY: Record<string, number> = {
+  critical: 1.0,
+  high: 0.75,
+  medium: 0.5,
+  low: 0.25,
+}
+
+/* ── Heatmap layer (powered by leaflet.heat) ── */
+function HeatmapLayer({ points }: { points: [number, number, number][] }) {
+  const map = useMap()
+  useEffect(() => {
+    if (points.length === 0) return
+    const layer = (L as any).heatLayer(points, {
+      radius: 50,
+      blur: 35,
+      maxZoom: 17,
+      max: 1.0,
+      minOpacity: 0.45,
+      gradient: {
+        0.1: "#16a34a",   // low — solid green
+        0.35: "#eab308",  // medium — yellow
+        0.55: "#f97316",  // high — orange
+        0.75: "#ef4444",  // critical — red
+        1.0:  "#991b1b",  // peak — deep red
+      },
+    }).addTo(map)
+    return () => { map.removeLayer(layer) }
+  }, [points, map])
+  return null
+}
+
+/* ── Polygon outline for each cluster, colored by risk ── */
+function getClusterPolygon(spot: any): [number, number][] | null {
+  const geo = spot.geometry?.coordinates
+  if (spot.geometry?.type === "Polygon" && Array.isArray(geo?.[0])) {
+    return geo[0].map((p: number[]) => [p[1], p[0]] as [number, number])
+  }
+  return null
+}
+
 
 function getHotspotCoords(spot: any): [number, number] | null {
   const geo = spot.geometry?.coordinates
@@ -149,8 +192,12 @@ export default function SafetyMapPage() {
           <div className="mb-10">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-xl font-bold mb-1">{t("public.safety.mapTitle")}</h2>
-                <p className="text-sm text-muted-foreground">{t("public.safety.mapDesc")}</p>
+                <h2 className="text-xl font-extrabold tracking-wide mb-1 uppercase">
+                  Adama City AI-Predicted Safety Map
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Interactive map showing AI-predicted crime risk probability. Intensity and color density indicate risk levels.
+                </p>
               </div>
               <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-1 shrink-0">
                 <button
@@ -183,7 +230,7 @@ export default function SafetyMapPage() {
                 </button>
               </div>
             </div>
-            <div className="rounded-xl border border-border overflow-hidden" style={{ height: 420 }}>
+            <div className="relative rounded-xl border border-border overflow-hidden" style={{ height: 420 }}>
               {loading ? (
                 <Skeleton className="h-full w-full" />
               ) : (
@@ -211,40 +258,87 @@ export default function SafetyMapPage() {
                     />
                   )}
                   <FitBounds positions={hotspots.map(getHotspotCoords).filter(Boolean) as [number, number][]} />
+                  <HeatmapLayer
+                    points={hotspots
+                      .map((spot) => {
+                        const pos = getHotspotCoords(spot)
+                        if (!pos) return null
+                        const intensity = RISK_INTENSITY[spot.riskLevel] ?? 0.4
+                        return [pos[0], pos[1], intensity] as [number, number, number]
+                      })
+                      .filter(Boolean) as [number, number, number][]}
+                  />
+
+                  {/* Cluster boundary outlines */}
                   {hotspots.map((spot) => {
-                    const pos = getHotspotCoords(spot)
-                    if (!pos) return null
+                    const ring = getClusterPolygon(spot)
+                    if (!ring) return null
                     const color = RISK_COLORS[spot.riskLevel] || RISK_COLORS.low
-                    const radius = spot.riskLevel === "critical" ? 28 : spot.riskLevel === "high" ? 22 : spot.riskLevel === "medium" ? 16 : 10
+                    const isHigh = spot.riskLevel === "critical" || spot.riskLevel === "high"
                     return (
-                      <CircleMarker
+                      <Polygon
                         key={spot._id}
-                        center={pos}
-                        radius={radius}
-                        pathOptions={{ color, fillColor: color, fillOpacity: 0.25, weight: 2 }}
+                        positions={ring}
+                        pathOptions={{
+                          color,
+                          weight: isHigh ? 2.5 : 1.5,
+                          opacity: 0.9,
+                          fillOpacity: 0,
+                          dashArray: isHigh ? undefined : "4 4",
+                        }}
                       >
                         <Popup>
                           <div className="text-sm space-y-1">
                             <p className="font-semibold">{spot.zoneName || "Zone"}</p>
-                            <p className="capitalize text-muted-foreground">{spot.crimeType?.replace(/_/g, " ")}</p>
+                            {spot.crimeType && (
+                              <p className="capitalize text-muted-foreground">
+                                {spot.crimeType.replace(/_/g, " ")}
+                              </p>
+                            )}
                             <Badge variant={riskBadge(spot.riskLevel)} className="text-[10px]">
                               {spot.riskLevel?.toUpperCase()} RISK
                             </Badge>
                           </div>
                         </Popup>
-                      </CircleMarker>
+                      </Polygon>
                     )
                   })}
                 </MapContainer>
               )}
-            </div>
-            <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-muted-foreground">
-              {Object.entries(RISK_COLORS).map(([level, color]) => (
-                <div key={level} className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color }} />
-                  <span className="capitalize">{level}</span>
+
+              {/* Floating MODEL STATUS overlay */}
+              {!loading && (
+                <div className="absolute bottom-3 left-3 z-[1000] rounded-lg border border-border bg-card/90 backdrop-blur-md shadow-lg px-3 py-2 text-[11px] leading-tight pointer-events-none">
+                  <div className="flex items-center gap-1.5 font-semibold">
+                    <Activity className="w-3 h-3 text-emerald-500" />
+                    <span>MODEL STATUS:</span>
+                    <span className="text-emerald-600 dark:text-emerald-400">Active.</span>
+                  </div>
+                  <div className="font-semibold mt-0.5">
+                    LAST UPDATE: <span className="font-normal">{new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })} EAT.</span>
+                  </div>
+                  <div className="text-muted-foreground">
+                    (Prediction Window: 20:00–00:00 EAT)
+                  </div>
                 </div>
-              ))}
+              )}
+            </div>
+
+            {/* Gradient legend */}
+            <div className="mt-3 space-y-1.5">
+              <div
+                className="h-2.5 w-full rounded-full"
+                style={{
+                  background:
+                    "linear-gradient(to right, #dc2626 0%, #ef4444 15%, #f97316 40%, #facc15 70%, #22c55e 100%)",
+                }}
+              />
+              <div className="flex justify-between text-[11px] font-medium text-muted-foreground px-0.5">
+                <span className="text-red-600 dark:text-red-400">Critical</span>
+                <span className="text-orange-500">High</span>
+                <span className="text-yellow-500">Medium</span>
+                <span className="text-emerald-600 dark:text-emerald-400">Low</span>
+              </div>
             </div>
           </div>
 

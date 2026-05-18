@@ -486,7 +486,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 }}
-                  className="absolute left-1/2 -translate-x-1/2 top-[6%] z-20 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/80 backdrop-blur-md shadow-sm"
+                  className="absolute left-1/2 -translate-x-1/2 top-[6%] z-20 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="text-xs font-semibold text-foreground">Intelligence Dashboard</span>
@@ -515,7 +515,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="absolute -top-2 right-0 sm:-right-2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/90 backdrop-blur-md shadow-md"
+                  className="absolute -top-2 right-0 sm:-right-2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full"
                 >
                   <span className="w-2 h-2 rounded-full bg-primary" />
                   <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap">Connecting Officers Globally</span>
@@ -526,7 +526,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.75 }}
-                  className="absolute top-[14%] right-[-4%] sm:right-[2%] z-20 w-[180px] sm:w-[200px] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-xl p-3"
+                  className="absolute top-[14%] right-[-4%] sm:right-[2%] z-20 w-[180px] sm:w-[200px] p-3"
                 >
                   <p className="text-[11px] font-semibold leading-tight mb-2">
                     Predictive Analytics<br />Effectiveness
@@ -570,7 +570,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.9 }}
-                  className="absolute bottom-[12%] right-[-2%] sm:right-[-4%] z-20 w-[200px] sm:w-[220px] rounded-xl border border-border bg-card/95 backdrop-blur-md shadow-xl p-3"
+                  className="absolute bottom-[12%] right-[-2%] sm:right-[-4%] z-20 w-[200px] sm:w-[220px] p-3"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-[11px] font-semibold">Live System Status</p>
@@ -605,7 +605,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.85 }}
-                  className="absolute bottom-[6%] left-[-2%] sm:left-[2%] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-card/90 backdrop-blur-md shadow-md"
+                  className="absolute bottom-[6%] left-[-2%] sm:left-[2%] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full"
                 >
                   <span className="w-2 h-2 rounded-full bg-primary" />
                   <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap">Data-Driven Decisions</span>
