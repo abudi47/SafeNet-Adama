@@ -392,7 +392,7 @@ export default function LandingPage() {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-20">
-          <div className="grid lg:grid-cols-12 gap-8 sm:gap-12 items-center">
+          <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
             {/* Left Column - Main Content */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -409,7 +409,7 @@ export default function LandingPage() {
                 transition={{ delay: 0.3 }}
                 className="mb-6"
               >
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl  pt-20 font-extrabold tracking-tight leading-[1.15] text-foreground">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl pt-2 sm:pt-6 lg:pt-20 font-extrabold tracking-tight leading-[1.15] text-foreground">
                   UPIIS - Urban Police
                   Integrated Information
                   System
@@ -461,7 +461,7 @@ export default function LandingPage() {
               transition={{ duration: 0.7, delay: 0.2 }}
               className="lg:col-span-6 flex justify-center items-center"
             >
-              <div className="relative w-full max-w-[560px] aspect-square mx-auto mt-10 lg:mt-0">
+              <div className="relative w-full max-w-[300px] sm:max-w-[440px] lg:max-w-[560px] aspect-square mx-auto mt-6 lg:mt-0">
                 {/* Radial radar rings */}
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden>
                   <div className="absolute w-[88%] h-[88%] rounded-full border border-primary/15" />
@@ -515,7 +515,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="absolute -top-2 right-0 sm:-right-2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full"
+                  className="absolute -top-2 right-0 sm:-right-2 z-20 hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full"
                 >
                   <span className="w-2 h-2 rounded-full bg-primary" />
                   <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap">Connecting Officers Globally</span>
@@ -526,7 +526,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.75 }}
-                  className="absolute top-[14%] right-[-4%] sm:right-[2%] z-20 w-[180px] sm:w-[200px] p-3"
+                  className="absolute top-[14%] right-[-4%] sm:right-[2%] z-20 hidden lg:block w-[180px] sm:w-[200px] p-3"
                 >
                   <p className="text-[11px] font-semibold leading-tight mb-2">
                     Predictive Analytics<br />Effectiveness
@@ -570,7 +570,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.9 }}
-                  className="absolute bottom-[12%] right-[-2%] sm:right-[-4%] z-20 w-[200px] sm:w-[220px] p-3"
+                  className="absolute bottom-[12%] right-[-2%] sm:right-[-4%] z-20 hidden lg:block w-[200px] sm:w-[220px] p-3"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-[11px] font-semibold">Live System Status</p>
@@ -605,7 +605,7 @@ export default function LandingPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.85 }}
-                  className="absolute bottom-[6%] left-[-2%] sm:left-[2%] z-20 flex items-center gap-2 px-3 py-1.5 rounded-full"
+                  className="absolute bottom-[6%] left-[-2%] sm:left-[2%] z-20 hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full"
                 >
                   <span className="w-2 h-2 rounded-full bg-primary" />
                   <span className="text-[11px] sm:text-xs font-semibold whitespace-nowrap">Data-Driven Decisions</span>
@@ -615,6 +615,20 @@ export default function LandingPage() {
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none -z-0">
                   <div className="w-[55%] h-[55%] rounded-full bg-primary/20 blur-3xl" />
                 </div>
+              </div>
+
+              {/* Mobile-only compact status row — replaces hidden floating panels */}
+              <div className="flex lg:hidden items-center justify-center gap-3 mt-4 flex-wrap">
+                <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  System Online
+                </span>
+                <span className="text-muted-foreground text-xs">·</span>
+                <span className="text-xs text-muted-foreground">{publicStats?.stations ?? 4} Stations</span>
+                <span className="text-muted-foreground text-xs">·</span>
+                <span className="text-xs text-muted-foreground">{publicStats?.officers ?? 100}+ Officers</span>
+                <span className="text-muted-foreground text-xs">·</span>
+                <span className="text-xs text-muted-foreground">99% Uptime</span>
               </div>
             </motion.div>
           </div>
