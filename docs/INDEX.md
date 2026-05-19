@@ -15,6 +15,7 @@
 | [visualizations/database-schema.html](./visualizations/database-schema.html) | MongoDB schema explorer |
 | [visualizations/safenet-roles-visualization.html](./visualizations/safenet-roles-visualization.html) | Role hierarchy |
 | [visualizations/safenet-workflow-scenario.html](./visualizations/safenet-workflow-scenario.html) | Case lifecycle timeline |
+| [visualizations/ml-service-role-scenarios.html](./visualizations/ml-service-role-scenarios.html) | ML service roles & scenarios (interactive) |
 | [visualizations/system-overview.html](./visualizations/system-overview.html) | System overview |
 | [visualizations/role-workflows.html](./visualizations/role-workflows.html) | Role workflows |
 
@@ -32,6 +33,7 @@
 | File | Description |
 |------|-------------|
 | [guides/COMPLETE-SYSTEM-GUIDE.md](./guides/COMPLETE-SYSTEM-GUIDE.md) | Comprehensive system guide |
+| [guides/ML-SERVICE-ROLE-GUIDE.md](./guides/ML-SERVICE-ROLE-GUIDE.md) | ML service usage by role and scenario |
 | [guides/ROLES-QUICK-REFERENCE.md](./guides/ROLES-QUICK-REFERENCE.md) | Role capabilities matrix |
 | [guides/ROLE-WORKFLOWS.md](./guides/ROLE-WORKFLOWS.md) | Per-role case transitions |
 | [guides/CASE-WORKFLOW.md](./guides/CASE-WORKFLOW.md) | Short lifecycle overview |

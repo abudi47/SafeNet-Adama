@@ -425,6 +425,7 @@ Station-level leadership providing case assignment, team management, and closure
 
 ### Documentation
 - Complete System Guide: `docs/guides/COMPLETE-SYSTEM-GUIDE.md`
+- ML Service Role Guide: `docs/guides/ML-SERVICE-ROLE-GUIDE.md`
 - API Documentation: `http://localhost:5000/api-docs`
 - System Overview: `docs/00-System-Overview.md`
 

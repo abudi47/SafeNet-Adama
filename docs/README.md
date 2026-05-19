@@ -26,7 +26,8 @@ See [INDEX.md](./INDEX.md) for a detailed file-by-file index.
 ### New to the project
 1. [guides/COMPLETE-SYSTEM-GUIDE.md](./guides/COMPLETE-SYSTEM-GUIDE.md) — full system overview
 2. [guides/ROLES-QUICK-REFERENCE.md](./guides/ROLES-QUICK-REFERENCE.md) — role capabilities
-3. [architecture/00-System-Overview.md](./architecture/00-System-Overview.md) — high-level architecture
+3. [guides/ML-SERVICE-ROLE-GUIDE.md](./guides/ML-SERVICE-ROLE-GUIDE.md) — ML service usage by role and scenario
+4. [architecture/00-System-Overview.md](./architecture/00-System-Overview.md) — high-level architecture
 
 ### Developers
 1. [architecture/SERVICES-ARCHITECTURE.md](./architecture/SERVICES-ARCHITECTURE.md) — backend, frontend, ML services
@@ -35,7 +36,8 @@ See [INDEX.md](./INDEX.md) for a detailed file-by-file index.
 
 ### Defense / presentation
 1. [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) — main interactive presentation
-2. [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) — print-friendly quick reference
+2. [visualizations/ml-service-role-scenarios.html](./visualizations/ml-service-role-scenarios.html) — ML service roles & scenarios
+3. [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) — print-friendly quick reference
 3. [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) — demo login credentials
 
 ### Case workflow

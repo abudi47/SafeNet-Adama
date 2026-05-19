@@ -14,7 +14,7 @@ import {
   Heart,
   Rocket,
   Building2,
-  Siren,
+  ShieldAlert,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -436,17 +436,17 @@ export default function LandingPage() {
               >
                 <Button
                   size="lg"
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 shadow-lg hover:shadow-primary/30 group"
+                  className="rounded-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary shadow-lg shadow-primary/20 text-primary-foreground px-6 sm:px-8 py-3 font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 group"
                   onClick={() => navigate("/report")}
                 >
-                  <Siren className="h-4 w-4 sm:h-5 sm:w-5 text-red-500 transition-transform duration-300 group-hover:rotate-6" aria-hidden />
+                  <ShieldAlert className="h-4 w-4 sm:h-5 sm:w-5 text-primary-foreground transition-transform duration-300 group-hover:rotate-6" aria-hidden />
                   {t("landing.reportCrime")}
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   className="border-2 border-border hover:border-primary text-foreground hover:text-primary px-6 sm:px-8 py-3 rounded-lg font-bold text-base sm:text-lg transition-transform duration-200 hover:scale-[1.03] inline-flex items-center gap-3 bg-background/50 backdrop-blur-sm group"
-                  onClick={() => scrollTo("services")}
+                  onClick={() => scrollTo("track")}
                 >
                   {t("landing.trackYourCase")}
                   <Search className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-1" />
@@ -932,7 +932,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <Badge variant="destructive" className="mb-4 rounded-full">
-              <Siren className="w-3.5 h-3.5 mr-1.5" /> Emergency
+              <AlertCircle className="w-3.5 h-3.5 mr-1.5" /> Emergency
             </Badge>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
               {t("landing.needHelp")}

@@ -130,25 +130,16 @@ export default function SafetyMapPage() {
   return (
     <div className="min-h-screen bg-background">
       <Navbar toggleTheme={toggleTheme} t={t} />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-10">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
-                <ShieldAlert className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold tracking-tight">{t("public.safetyTitle")}</h1>
-                <p className="text-muted-foreground">{t("public.safetySubtitle")}</p>
-              </div>
+          <div className="mb-6 flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
+              <ShieldAlert className="w-6 h-6 text-primary" />
             </div>
-            <Link
-              to={isAuthenticated ? "/dashboard" : "/"}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">{isAuthenticated ? t("nav.dashboard") : t("common.backToHome")}</span>
-            </Link>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">{t("public.safetyTitle")}</h1>
+              <p className="text-muted-foreground">{t("public.safetySubtitle")}</p>
+            </div>
           </div>
 
           {/* Stats */}
@@ -288,16 +279,40 @@ export default function SafetyMapPage() {
                         }}
                       >
                         <Popup>
-                          <div className="text-sm space-y-1">
-                            <p className="font-semibold">{spot.zoneName || "Zone"}</p>
-                            {spot.crimeType && (
-                              <p className="capitalize text-muted-foreground">
-                                {spot.crimeType.replace(/_/g, " ")}
-                              </p>
-                            )}
+                          <div className="text-sm space-y-2 min-w-[200px]">
+                            <div>
+                              <p className="font-semibold text-base">{spot.zoneName || "Zone"}</p>
+                              {spot.crimeType && (
+                                <p className="text-muted-foreground">
+                                  {spot.crimeType.replace(/_/g, " ")}
+                                </p>
+                              )}
+                            </div>
                             <Badge variant={riskBadge(spot.riskLevel)} className="text-[10px]">
                               {spot.riskLevel?.toUpperCase()} RISK
                             </Badge>
+                            {spot.confidenceScore && (
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <Activity className="w-3.5 h-3.5" />
+                                <span>Confidence: {Math.round(spot.confidenceScore * 100)}%</span>
+                              </div>
+                            )}
+                            {spot.predictedCount && (
+                              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                <BarChart3 className="w-3.5 h-3.5" />
+                                <span>Predicted Incidents: {spot.predictedCount}</span>
+                              </div>
+                            )}
+                            {spot.algorithm && (
+                              <p className="text-[10px] text-muted-foreground italic">
+                                AI Model: {spot.algorithm}
+                              </p>
+                            )}
+                            {spot.lastUpdated && (
+                              <p className="text-[10px] text-muted-foreground">
+                                Updated: {new Date(spot.lastUpdated).toLocaleDateString()}
+                              </p>
+                            )}
                           </div>
                         </Popup>
                       </Polygon>
@@ -382,9 +397,28 @@ export default function SafetyMapPage() {
                           {t("public.safety.primaryCrime")}: <span className="font-medium text-foreground">{spot.crimeType.replace(/_/g, " ")}</span>
                         </p>
                       )}
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <MapPin className="w-3 h-3" />
-                        {spot.geometry?.coordinates ? t("public.safety.locationMapped") : t("public.safety.areaZone")}
+                      <div className="space-y-2">
+                        {spot.confidenceScore && (
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">AI Confidence</span>
+                            <span className="font-medium">{Math.round(spot.confidenceScore * 100)}%</span>
+                          </div>
+                        )}
+                        {spot.predictedCount && (
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Predicted Incidents</span>
+                            <span className="font-medium">{spot.predictedCount}</span>
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1 border-t border-border/50">
+                          <MapPin className="w-3 h-3" />
+                          {spot.geometry?.coordinates ? t("public.safety.locationMapped") : t("public.safety.areaZone")}
+                          {spot.lastUpdated && (
+                            <span className="ml-auto">
+                              Updated {new Date(spot.lastUpdated).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

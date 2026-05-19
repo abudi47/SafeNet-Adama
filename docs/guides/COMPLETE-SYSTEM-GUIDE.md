@@ -742,6 +742,8 @@ npm run preview  # Preview production build
 ### Purpose
 The ML service provides **AI-powered crime hotspot prediction** and pattern analysis using machine learning algorithms.
 
+> **Role & scenario guide:** See [ML-SERVICE-ROLE-GUIDE.md](./ML-SERVICE-ROLE-GUIDE.md) for how each officer role consumes ML outputs (patrol geofencing, hotspots dashboard, public safety map).
+
 ### Technology Stack
 - **Runtime**: Python 3
 - **Framework**: Flask

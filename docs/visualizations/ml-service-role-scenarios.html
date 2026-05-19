@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeNet UPIIS — ML Service Role & Scenario Guide</title>
+<style>
+  :root {
+    --bg: #0a0e27;
+    --surface: #12162e;
+    --card: #181d3a;
+    --border: rgba(99,179,237,0.12);
+    --text: #e0e6ed;
+    --muted: #8892b0;
+    --accent: #63b3ed;
+    --purple: #b794f4;
+    --green: #48bb78;
+    --amber: #f6ad55;
+    --red: #fc8181;
+    --cyan: #4fd1c5;
+    --pink: #ed64a6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .header {
+    text-align: center;
+    padding: 36px 20px 24px;
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0a0e27 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .header p { color: var(--muted); font-size: 0.95rem; max-width: 720px; margin: 0 auto; }
+
+  .nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 16px 8px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(10,14,39,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: all 0.25s ease;
+  }
+  .nav-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+  .nav-btn.active {
+    color: #fff;
+    border-color: var(--accent);
+    background: rgba(99,179,237,0.15);
+    box-shadow: 0 0 16px rgba(99,179,237,0.2);
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; }
+  section { display: none; animation: fadeIn 0.4s ease; }
+  section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  h2 { font-size: 1.35rem; color: var(--accent); margin-bottom: 8px; }
+  h3 { font-size: 1.05rem; color: #ccd6f6; margin: 24px 0 10px; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+  .stat .num { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .stat .label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .algo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .algo-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .algo-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .algo-card.kmeans::before { background: var(--accent); }
+  .algo-card.rf::before { background: var(--purple); }
+  .algo-card h4 { font-size: 1rem; margin-bottom: 8px; }
+  .algo-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; }
+  .algo-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(255,255,255,0.05);
+    color: var(--cyan);
+  }
+
+  .risk-bar {
+    display: flex;
+    gap: 6px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .risk-chip {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .risk-low { background: rgba(72,187,120,0.15); color: var(--green); border: 1px solid rgba(72,187,120,0.3); }
+  .risk-medium { background: rgba(246,173,85,0.15); color: var(--amber); border: 1px solid rgba(246,173,85,0.3); }
+  .risk-high { background: rgba(252,129,129,0.15); color: var(--red); border: 1px solid rgba(252,129,129,0.3); }
+  .risk-critical { background: rgba(237,100,166,0.2); color: var(--pink); border: 1px solid rgba(237,100,166,0.4); }
+
+  .callout {
+    background: rgba(99,179,237,0.08);
+    border: 1px solid rgba(99,179,237,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.88rem;
+    color: #a8b2d1;
+    margin-top: 20px;
+  }
+  .callout strong { color: var(--accent); }
+
+  /* Architecture diagram */
+  .arch-diagram {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 24px 0;
+  }
+  .arch-layer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .arch-layer-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .arch-nodes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .arch-node {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 120px;
+    border: 1px solid;
+  }
+  .node-db { background: rgba(79,209,197,0.1); border-color: rgba(79,209,197,0.3); color: var(--cyan); }
+  .node-ml { background: rgba(183,148,244,0.12); border-color: rgba(183,148,244,0.35); color: var(--purple); }
+  .node-be { background: rgba(99,179,237,0.1); border-color: rgba(99,179,237,0.3); color: var(--accent); }
+  .node-fe { background: rgba(246,173,85,0.1); border-color: rgba(246,173,85,0.3); color: var(--amber); }
+
+  .arch-arrow {
+    text-align: center;
+    color: var(--muted);
+    font-size: 1.4rem;
+    padding: 4px 0;
+  }
+  .arch-arrow span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+
+  /* Role matrix */
+  .matrix-wrap { overflow-x: auto; margin: 20px 0; }
+  table.matrix {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 800px;
+  }
+  .matrix th {
+    text-align: left;
+    padding: 12px 14px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .matrix td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .matrix tr:hover td { background: rgba(255,255,255,0.02); }
+  .matrix .role-name { font-weight: 700; color: #ccd6f6; }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--red); opacity: 0.7; }
+  .primary { color: var(--amber); font-weight: 700; }
+  .dash { color: var(--muted); }
+
+  .role-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .role-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .role-card:hover, .role-card.selected {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .role-card.selected { background: rgba(99,179,237,0.08); }
+  .role-icon { font-size: 1.8rem; margin-bottom: 8px; }
+  .role-card h4 { font-size: 0.95rem; margin-bottom: 6px; }
+  .role-card p { font-size: 0.8rem; color: var(--muted); }
+  .role-detail {
+    display: none;
+    margin-top: 20px;
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 24px;
+    animation: fadeIn 0.3s ease;
+  }
+  .role-detail.visible { display: block; }
+  .role-detail ul { list-style: none; margin-top: 12px; }
+  .role-detail li {
+    padding: 6px 0;
+    font-size: 0.85rem;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .role-detail li::before { content: '→'; color: var(--accent); font-weight: bold; flex-shrink: 0; }
+
+  /* Scenarios */
+  .scenario-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .scenario-tab {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .scenario-tab:hover { color: var(--text); }
+  .scenario-tab.active {
+    color: #fff;
+    border-color: var(--purple);
+    background: rgba(183,148,244,0.15);
+  }
+
+  .scenario-panel { display: none; }
+  .scenario-panel.active { display: block; animation: fadeIn 0.35s ease; }
+
+  .scenario-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .scenario-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .scenario-header h3 { margin: 0; font-size: 1.15rem; }
+  .who-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  .flow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 20px 0;
+  }
+  .flow-step {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px 0;
+    position: relative;
+  }
+  .flow-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 48px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--purple));
+    opacity: 0.4;
+  }
+  .flow-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .flow-content {
+    flex: 1;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .flow-content h5 { font-size: 0.9rem; margin-bottom: 4px; color: #ccd6f6; }
+  .flow-content p { font-size: 0.82rem; color: var(--muted); }
+  .flow-content code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--cyan);
+    background: rgba(0,0,0,0.2);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .use-case {
+    background: rgba(72,187,120,0.08);
+    border: 1px solid rgba(72,187,120,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    color: #a8b2d1;
+    margin-top: 16px;
+  }
+  .use-case::before { content: '💡 Use case: '; font-weight: 700; color: var(--green); }
+
+  /* Patrol sequence visual */
+  .seq-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 16px 0;
+    margin: 16px 0;
+  }
+  .seq-box {
+    flex: 1;
+    min-width: 110px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+  .seq-box .icon { font-size: 1.4rem; margin-bottom: 6px; }
+  .seq-box strong { display: block; color: #ccd6f6; margin-bottom: 4px; font-size: 0.78rem; }
+  .seq-box span { color: var(--muted); font-size: 0.7rem; }
+  .seq-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--accent);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  /* Lifecycle */
+  .lifecycle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 24px 0;
+  }
+  .lc-node {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 130px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .lc-node.highlight { border-color: var(--purple); background: rgba(183,148,244,0.1); }
+  .lc-arrow { color: var(--accent); font-size: 1.3rem; }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .note-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .note-card strong { color: #ccd6f6; display: block; margin-bottom: 4px; font-size: 0.85rem; }
+
+  .footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 640px) {
+    .header h1 { font-size: 1.5rem; }
+    .seq-row { flex-direction: column; }
+    .seq-arrow { transform: rotate(90deg); justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ML Service — Role & Scenario Guide</h1>
+  <p>Visual guide to how SafeNet's crime hotspot ML engine works and how each role uses it — from training to patrol geofencing.</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" data-section="overview">Overview</button>
+  <button class="nav-btn" data-section="architecture">Architecture</button>
+  <button class="nav-btn" data-section="roles">Roles</button>
+  <button class="nav-btn" data-section="scenarios">Scenarios</button>
+  <button class="nav-btn" data-section="lifecycle">Lifecycle</button>
+</nav>
+
+<div class="container">
+
+  <!-- OVERVIEW -->
+  <section id="overview" class="active">
+    <h2>What the ML Service Does</h2>
+    <p class="subtitle">A Flask microservice (port 5001) that analyzes geolocated case data. The browser never calls it directly — the Node backend proxies via <code>ML_SERVICE_URL</code>.</p>
+
+    <div class="stat-row">
+      <div class="stat"><div class="num">2</div><div class="label">ML Algorithms</div></div>
+      <div class="stat"><div class="num">4</div><div class="label">Risk Levels</div></div>
+      <div class="stat"><div class="num">7</div><div class="label">Scenarios</div></div>
+      <div class="stat"><div class="num">3d</div><div class="label">Auto Retrain</div></div>
+    </div>
+
+    <div class="algo-grid">
+      <div class="algo-card kmeans">
+        <h4>🎯 K-Means Clustering</h4>
+        <p>Groups incident GPS points into patrol zones. Picks optimal K (4–8) using silhouette score.</p>
+        <span class="algo-tag">Output: GeoJSON polygons + riskLevel + zoneName</span>
+      </div>
+      <div class="algo-card rf">
+        <h4>🌲 Random Forest Classifier</h4>
+        <p>Predicts crime type by location, time, and case features. Hyperparameter tuning via RandomizedSearchCV.</p>
+        <span class="algo-tag">Output: 10×10 probability grid</span>
+      </div>
+    </div>
+
+    <h3>Risk Scoring Formula</h3>
+    <p class="subtitle" style="margin-bottom:12px">Density 50% + Severity 30% + Recency 20% → four risk levels per zone</p>
+    <div class="risk-bar">
+      <div class="risk-chip risk-low">LOW</div>
+      <div class="risk-chip risk-medium">MEDIUM</div>
+      <div class="risk-chip risk-high">HIGH</div>
+      <div class="risk-chip risk-critical">CRITICAL</div>
+    </div>
+
+    <div class="callout">
+      <strong>Key design choice:</strong> Most users read <em>cached hotspot polygons from MongoDB</em>, not live ML calls. The ML service runs for training, on-demand prediction, model status, and crime trends. Officer patrol geofencing always uses stored polygons.
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <h2>System Architecture</h2>
+    <p class="subtitle">Data flows from cases → ML pipeline → hotspots collection → consumers</p>
+
+    <div class="arch-diagram">
+      <div class="arch-layer">
+        <div class="arch-layer-title">Data Layer — MongoDB</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-db">📁 cases<br><small>GPS + crimeType</small></div>
+          <div class="arch-node node-db">📍 hotspots<br><small>ML-trained zones</small></div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓<span>Cases feed training</span></div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-title">ml-service — Flask :5001</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-ml">HotspotPipeline</div>
+          <div class="arch-node node-ml">K-Means</div>
+          <div class="arch-node node-ml">Random Forest</div>
+          <div class="arch-node node-ml">models/*.joblib</div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓<span>ML_SERVICE_URL proxy</span></div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-title">Node Backend</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-be">hotspots.controller</div>
+          <div class="arch-node node-be">public.controller</div>
+          <div class="arch-node node-be">geofencing.service</div>
+          <div class="arch-node node-be">patrols.controller</div>
+        </div>
+      </div>
+
+      <div class="arch-arrow">↓<span>REST + WebSocket</span></div>
+
+      <div class="arch-layer">
+        <div class="arch-layer-title">Frontend Consumers</div>
+        <div class="arch-nodes">
+          <div class="arch-node node-fe">HotspotsPage<br><small>admin / commander / cso</small></div>
+          <div class="arch-node node-fe">SafetyMapPage<br><small>public /safety</small></div>
+          <div class="arch-node node-fe">PatrolsPage<br><small>officer geofencing</small></div>
+        </div>
+      </div>
+    </div>
+
+    <h3>API Routes at a Glance</h3>
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead>
+          <tr><th>Route</th><th>Calls ML?</th><th>Who Can Access</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>GET /api/hotspots</code></td><td class="no">MongoDB only</td><td>Any authenticated</td></tr>
+          <tr><td><code>GET /api/hotspots/model-status</code></td><td class="yes">→ /api/ml/model-info</td><td>Any authenticated</td></tr>
+          <tr><td><code>GET /api/hotspots/crime-trends</code></td><td class="yes">→ /api/ml/crime-trends</td><td>Any authenticated</td></tr>
+          <tr><td><code>POST /api/hotspots/predict</code></td><td class="yes">→ /api/ml/predict</td><td><strong>Commander + Admin</strong></td></tr>
+          <tr><td><code>POST /api/hotspots/retrain</code></td><td class="yes">→ /api/ml/retrain</td><td><strong>Commander + Admin</strong></td></tr>
+          <tr><td><code>GET /api/public/hotspots</code></td><td class="no">MongoDB only</td><td>Public (no auth)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section id="roles">
+    <h2>Role × ML Feature Matrix</h2>
+    <p class="subtitle">Click a role card below for details. Officers consume ML passively — they never open the Hotspots page.</p>
+
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Hotspots UI</th>
+            <th>Predict / Retrain</th>
+            <th>Crime Trends</th>
+            <th>Patrol Geofencing</th>
+            <th>Feeds Training Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="role-name">🌍 Public</td><td class="yes">Safety map /safety</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td></tr>
+          <tr><td class="role-name">🎧 CSO</td><td class="yes">Yes /hotspots</td><td class="no">No</td><td class="yes">Yes</td><td class="dash">—</td><td class="yes">Creates FIRs</td></tr>
+          <tr><td class="role-name">⭐ Commander</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Supervisor alerts</td><td class="yes">Yes</td></tr>
+          <tr><td class="role-name">🔧 Admin</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Supervisor alerts</td><td class="yes">Yes</td></tr>
+          <tr><td class="role-name">👮 Officer</td><td class="no">No UI</td><td class="no">No</td><td class="no">No</td><td class="primary">PRIMARY CONSUMER</td><td class="yes">Evidence / cases</td></tr>
+          <tr><td class="role-name">🔍 Investigator</td><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="dash">—</td><td class="yes">Case updates</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="role-cards">
+      <div class="role-card" data-role="public">
+        <div class="role-icon">🌍</div>
+        <h4>Public User</h4>
+        <p>Views cached risk zones on the safety map — no login required.</p>
+      </div>
+      <div class="role-card" data-role="cso">
+        <div class="role-icon">🎧</div>
+        <h4>CSO</h4>
+        <p>Analytics viewer — sees hotspots & trends but cannot retrain.</p>
+      </div>
+      <div class="role-card" data-role="commander">
+        <div class="role-icon">⭐</div>
+        <h4>Commander</h4>
+        <p>Full ML operator — predict, retrain, and receives patrol alerts.</p>
+      </div>
+      <div class="role-card" data-role="admin">
+        <div class="role-icon">🔧</div>
+        <h4>Admin</h4>
+        <p>Same ML powers as commander — system-wide oversight.</p>
+      </div>
+      <div class="role-card selected" data-role="officer">
+        <div class="role-icon">👮</div>
+        <h4>Officer</h4>
+        <p>Primary ML consumer via patrol geofencing — no dashboard access.</p>
+      </div>
+      <div class="role-card" data-role="investigator">
+        <div class="role-icon">🔍</div>
+        <h4>Investigator</h4>
+        <p>Zero ML touchpoints — only contributes case GPS data.</p>
+      </div>
+    </div>
+
+    <div id="role-detail" class="role-detail visible">
+      <h3 id="role-detail-title">👮 Officer — ML Usage</h3>
+      <ul id="role-detail-list">
+        <li>No access to /hotspots page or ML dashboard</li>
+        <li>Starts patrol on /patrols — GPS pings sent every few seconds</li>
+        <li>Geofencing checks position against ML-trained hotspot polygons</li>
+        <li>Enters high/critical zone → SMS/push warning + alert (requires ack)</li>
+        <li>Commander at same station receives supervisor alert via socket</li>
+        <li>30-minute cooldown per zone prevents alert spam</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section id="scenarios">
+    <h2>Seven Scenarios</h2>
+    <p class="subtitle">Select a scenario to see the step-by-step flow</p>
+
+    <div class="scenario-tabs">
+      <button class="scenario-tab active" data-scenario="s1">1 · Training</button>
+      <button class="scenario-tab" data-scenario="s2">2 · Prediction</button>
+      <button class="scenario-tab" data-scenario="s3">3 · Dashboard</button>
+      <button class="scenario-tab" data-scenario="s4">4 · Public Map</button>
+      <button class="scenario-tab" data-scenario="s5">5 · Patrol Geofencing</button>
+      <button class="scenario-tab" data-scenario="s6">6 · Investigator</button>
+      <button class="scenario-tab" data-scenario="s7">7 · Data Input</button>
+    </div>
+
+    <!-- S1 Training -->
+    <div class="scenario-panel active" id="s1">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(183,148,244,0.2);color:var(--purple);border:2px solid var(--purple);">1</div>
+        <div>
+          <h3>Model Training (Background or Manual)</h3>
+          <span class="who-badge" style="background:rgba(183,148,244,0.15);color:var(--purple);">Triggered by: APScheduler (3 days) or Commander/Admin</span>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-dot">1</div><div class="flow-content"><h5>Retrain triggered</h5><p><code>POST /api/hotspots/retrain</code> → Flask <code>/api/ml/retrain</code></p></div></div>
+        <div class="flow-step"><div class="flow-dot">2</div><div class="flow-content"><h5>Ingest cases</h5><p>HotspotPipeline reads all geolocated cases from MongoDB</p></div></div>
+        <div class="flow-step"><div class="flow-dot">3</div><div class="flow-content"><h5>K-Means clustering</h5><p>Optimal K (4–8) selected via silhouette score</p></div></div>
+        <div class="flow-step"><div class="flow-dot">4</div><div class="flow-content"><h5>Random Forest training</h5><p>Trains on tabular features if ≥2 crime types exist</p></div></div>
+        <div class="flow-step"><div class="flow-dot">5</div><div class="flow-content"><h5>Persist results</h5><p>Risk zones written to <code>hotspots</code> collection + models saved as <code>.joblib</code></p></div></div>
+      </div>
+      <div class="use-case">Everyone benefits — public map, CSO dashboard, and officer geofencing use updated polygons after the 60-second cache expires.</div>
+    </div>
+
+    <!-- S2 Prediction -->
+    <div class="scenario-panel" id="s2">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(99,179,237,0.2);color:var(--accent);border:2px solid var(--accent);">2</div>
+        <div>
+          <h3>On-Demand Prediction</h3>
+          <span class="who-badge" style="background:rgba(99,179,237,0.15);color:var(--accent);">Commander & Admin only</span>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-dot">1</div><div class="flow-content"><h5>Open predict dialog</h5><p>Filter by crimeType and algorithm on HotspotsPage</p></div></div>
+        <div class="flow-step"><div class="flow-dot">2</div><div class="flow-content"><h5>Run prediction</h5><p><code>POST /api/hotspots/predict</code> → Flask <code>/api/ml/predict</code></p></div></div>
+        <div class="flow-step"><div class="flow-dot">3</div><div class="flow-content"><h5>Results returned</h5><p>Cluster summaries + RF probability grid displayed on map</p></div></div>
+        <div class="flow-step"><div class="flow-dot">4</div><div class="flow-content"><h5>Offline fallback</h5><p>If ML service asleep → cached hotspots from MongoDB with mlOffline flag</p></div></div>
+      </div>
+      <div class="use-case">Ad-hoc analysis before a major operation or after a spike in reports — no need to wait for scheduled retrain.</div>
+    </div>
+
+    <!-- S3 Dashboard -->
+    <div class="scenario-panel" id="s3">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(246,173,85,0.2);color:var(--amber);border:2px solid var(--amber);">3</div>
+        <div>
+          <h3>Analytics Dashboard</h3>
+          <span class="who-badge" style="background:rgba(246,173,85,0.15);color:var(--amber);">CSO (read-only) · Commander · Admin</span>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-dot">📊</div><div class="flow-content"><h5>GET /api/hotspots</h5><p>Zone list with risk filters, confidence scores, predicted counts</p></div></div>
+        <div class="flow-step"><div class="flow-dot">🤖</div><div class="flow-content"><h5>GET /api/hotspots/model-status</h5><p>Is ML online? When was it last trained?</p></div></div>
+        <div class="flow-step"><div class="flow-dot">📈</div><div class="flow-content"><h5>GET /api/hotspots/crime-trends</h5><p>Monthly crime counts by type — 6-month trend chart</p></div></div>
+      </div>
+      <div class="use-case">CSO spots a crime spike during intake; commander plans patrols targeting high/critical zones shown on the map.</div>
+    </div>
+
+    <!-- S4 Public -->
+    <div class="scenario-panel" id="s4">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(79,209,197,0.2);color:var(--cyan);border:2px solid var(--cyan);">4</div>
+        <div>
+          <h3>Public Safety Map</h3>
+          <span class="who-badge" style="background:rgba(79,209,197,0.15);color:var(--cyan);">Anyone — no login</span>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-dot">🗺</div><div class="flow-content"><h5>Visit /safety</h5><p>SafetyMapPage loads without authentication</p></div></div>
+        <div class="flow-step"><div class="flow-dot">📍</div><div class="flow-content"><h5>GET /api/public/hotspots</h5><p>Reads cached MongoDB hotspots — no live ML call</p></div></div>
+        <div class="flow-step"><div class="flow-dot">🎨</div><div class="flow-content"><h5>Map rendered</h5><p>Heatmap + polygon overlays colored by riskLevel (low → critical)</p></div></div>
+      </div>
+      <div class="use-case">Citizens check neighborhood safety. Data reflects last ML training run, not real-time prediction.</div>
+    </div>
+
+    <!-- S5 Patrol -->
+    <div class="scenario-panel" id="s5">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(252,129,129,0.2);color:var(--red);border:2px solid var(--red);">5</div>
+        <div>
+          <h3>Officer Patrol Geofencing</h3>
+          <span class="who-badge" style="background:rgba(252,129,129,0.15);color:var(--red);">Officer — primary operational ML use</span>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">Officers never open HotspotsPage. ML reaches them through GPS geofencing on active patrol.</p>
+
+      <div class="seq-row">
+        <div class="seq-box"><div class="icon">👮</div><strong>Officer</strong><span>GPS ping every few sec</span></div>
+        <div class="seq-arrow">→</div>
+        <div class="seq-box"><div class="icon">📡</div><strong>Patrol API</strong><span>PUT /patrols/:id/location</span></div>
+        <div class="seq-arrow">→</div>
+        <div class="seq-box"><div class="icon">🛡</div><strong>Geofencing</strong><span>Point-in-polygon test</span></div>
+        <div class="seq-arrow">→</div>
+        <div class="seq-box"><div class="icon">📍</div><strong>Hotspots DB</strong><span>ML-trained polygons</span></div>
+        <div class="seq-arrow">→</div>
+        <div class="seq-box"><div class="icon">🚨</div><strong>Alerts</strong><span>SMS + socket + ack</span></div>
+        <div class="seq-arrow">→</div>
+        <div class="seq-box"><div class="icon">⭐</div><strong>Commander</strong><span>Supervisor notified</span></div>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-dot">⚠</div><div class="flow-content"><h5>High / Critical zone entry</h5><p>SMS/push via sendHotspotWarning · Alert requires acknowledgment</p></div></div>
+        <div class="flow-step"><div class="flow-dot">📢</div><div class="flow-content"><h5>All zone entries</h5><p>Alert record created · Socket event <code>patrol:hotspot_entry</code></p></div></div>
+        <div class="flow-step"><div class="flow-dot">⏱</div><div class="flow-content"><h5>Cooldown</h5><p>30-minute cooldown per officer per hotspot prevents spam</p></div></div>
+        <div class="flow-step"><div class="flow-dot">↩</div><div class="flow-content"><h5>Zone exit</h5><p>Socket event <code>patrol:hotspot_exit</code> fired</p></div></div>
+      </div>
+      <div class="use-case">Officer enters a K-Means high-risk theft cluster — phone buzzes, alert appears, commander is notified in real time.</div>
+    </div>
+
+    <!-- S6 Investigator -->
+    <div class="scenario-panel" id="s6">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(136,146,176,0.2);color:var(--muted);border:2px solid var(--muted);">6</div>
+        <div>
+          <h3>Investigator — No Direct ML Access</h3>
+          <span class="who-badge" style="background:rgba(136,146,176,0.15);color:var(--muted);">Indirect data contributor only</span>
+        </div>
+      </div>
+      <div class="notes-grid">
+        <div class="note-card"><strong>✗ Cannot access</strong>Hotspots page, patrols, ML APIs, crime trends, or geofencing alerts from the UI.</div>
+        <div class="note-card"><strong>✓ Does contribute</strong>Case GPS locations when creating or updating investigations — feeds the next training cycle.</div>
+        <div class="note-card"><strong>ML relationship</strong>Investigators improve model accuracy silently. They never see hotspot outputs.</div>
+      </div>
+    </div>
+
+    <!-- S7 Data -->
+    <div class="scenario-panel" id="s7">
+      <div class="scenario-header">
+        <div class="scenario-num" style="background:rgba(72,187,120,0.2);color:var(--green);border:2px solid var(--green);">7</div>
+        <div>
+          <h3>Data Contribution — All Case-Creating Roles</h3>
+          <span class="who-badge" style="background:rgba(72,187,120,0.15);color:var(--green);">CSO · Officer · Investigator · Commander · Admin</span>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-dot">📝</div><div class="flow-content"><h5>Case filed with GPS</h5><p>CSO creates FIR · Officer links evidence · Investigator updates location</p></div></div>
+        <div class="flow-step"><div class="flow-dot">💾</div><div class="flow-content"><h5>Stored in MongoDB</h5><p><code>location.coordinates.coordinates</code> — minimum 10 cases needed to train</p></div></div>
+        <div class="flow-step"><div class="flow-dot">🔄</div><div class="flow-content"><h5>Next retrain picks it up</h5><p>Scheduled (3 days) or manual retrain incorporates new data into zones</p></div></div>
+      </div>
+      <div class="use-case">Every geolocated case makes future hotspot predictions more accurate — no one needs to interact with ML directly.</div>
+    </div>
+  </section>
+
+  <!-- LIFECYCLE -->
+  <section id="lifecycle">
+    <h2>End-to-End Data Lifecycle</h2>
+    <p class="subtitle">From case filing to commander alert — the complete ML value chain</p>
+
+    <div class="lifecycle">
+      <div class="lc-node">📝 Cases filed<br><small>with GPS</small></div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-node">💾 MongoDB<br><small>cases collection</small></div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-node highlight">🤖 ML Retrain<br><small>scheduled / manual</small></div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-node highlight">📍 hotspots +<br><small>joblib models</small></div>
+    </div>
+
+    <div class="lifecycle" style="margin-top:8px;">
+      <div class="lc-node">🗺 Public map</div>
+      <div class="lc-node">📊 HotspotsPage</div>
+      <div class="lc-node">👮 Patrol geofencing</div>
+      <div class="lc-arrow">→</div>
+      <div class="lc-node" style="border-color:var(--red);background:rgba(252,129,129,0.1);">🚨 Alerts + SMS<br><small>→ Commander</small></div>
+    </div>
+
+    <h3>Implementation Notes</h3>
+    <div class="notes-grid">
+      <div class="note-card"><strong>Officers never call ML directly</strong>They consume stored polygons via geofencing only.</div>
+      <div class="note-card"><strong>CSO is a viewer</strong>Can see analytics but cannot retrain or predict.</div>
+      <div class="note-card"><strong>Commander + Admin = ML operators</strong>Only roles that trigger predict/retrain.</div>
+      <div class="note-card"><strong>Investigators = zero touchpoints</strong>No UI access to any ML feature.</div>
+      <div class="note-card"><strong>Offline resilience</strong>Cached MongoDB hotspots keep map + geofencing working when Flask is asleep.</div>
+      <div class="note-card"><strong>Mobile app</strong>No hotspot/ML integration — patrol geofencing is web-only today.</div>
+    </div>
+  </section>
+
+</div>
+
+<div class="footer">
+  SafeNet Adama UPIIS · ML Service Role Guide · May 2026 ·
+  <a href="../guides/ML-SERVICE-ROLE-GUIDE.md" style="color:var(--accent);">Markdown version</a>
+</div>
+
+<script>
+  // Main nav tabs
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.section).classList.add('active');
+    });
+  });
+
+  // Scenario tabs
+  document.querySelectorAll('.scenario-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.scenario-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.scenario-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.scenario).classList.add('active');
+    });
+  });
+
+  // Role cards
+  const roleDetails = {
+    public: {
+      title: '🌍 Public User — ML Usage',
+      items: [
+        'Visits /safety — no login required',
+        'GET /api/public/hotspots reads cached MongoDB zones',
+        'Sees heatmap + polygons colored by riskLevel',
+        'Data reflects last training run, not live ML',
+        'Cannot trigger predict, retrain, or see trends'
+      ]
+    },
+    cso: {
+      title: '🎧 CSO — ML Usage',
+      items: [
+        'Access /hotspots analytics dashboard',
+        'Views zone list, map overlays, crime trend charts',
+        'Can check model status (is ML online?)',
+        'Cannot click Retrain or Run Prediction buttons',
+        'Creates FIRs with GPS — feeds future training data'
+      ]
+    },
+    commander: {
+      title: '⭐ Commander — ML Usage',
+      items: [
+        'Full HotspotsPage access with predict + retrain buttons',
+        'POST /api/hotspots/predict and /retrain (ML operator)',
+        'Views crime trends to plan patrol assignments',
+        'Receives supervisor alerts when officers enter hotspots',
+        'Socket event patrol:hotspot_entry for real-time monitoring'
+      ]
+    },
+    admin: {
+      title: '🔧 Admin — ML Usage',
+      items: [
+        'Same ML operator powers as commander',
+        'Can retrain model and run on-demand predictions',
+        'System-wide hotspot analytics and crime trends',
+        'Receives supervisor alerts for patrol hotspot entries',
+        'Strategic oversight of ML model health via model-status'
+      ]
+    },
+    officer: {
+      title: '👮 Officer — ML Usage',
+      items: [
+        'No access to /hotspots page or ML dashboard',
+        'Starts patrol on /patrols — GPS pings sent every few seconds',
+        'Geofencing checks position against ML-trained hotspot polygons',
+        'Enters high/critical zone → SMS/push warning + alert (requires ack)',
+        'Commander at same station receives supervisor alert via socket',
+        '30-minute cooldown per zone prevents alert spam'
+      ]
+    },
+    investigator: {
+      title: '🔍 Investigator — ML Usage',
+      items: [
+        'Zero ML touchpoints in the current codebase',
+        'No hotspots, patrols, trends, or geofencing UI access',
+        'Contributes indirectly by updating case GPS locations',
+        'Case data feeds next scheduled or manual retrain',
+        'Never sees hotspot outputs or risk zone analytics'
+      ]
+    }
+  };
+
+  document.querySelectorAll('.role-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      const role = card.dataset.role;
+      const detail = roleDetails[role];
+      document.getElementById('role-detail-title').textContent = detail.title;
+      document.getElementById('role-detail-list').innerHTML = detail.items.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('role-detail').classList.add('visible');
+    });
+  });
+</script>
+</body>
+</html>

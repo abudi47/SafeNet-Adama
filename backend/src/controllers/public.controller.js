@@ -252,7 +252,7 @@ exports.getHotspots = async (req, res, next) => {
 
     const [hotspots, total] = await Promise.all([
       Hotspot.find()
-        .select('zoneName riskLevel geometry crimeType lastUpdated')
+        .select('zoneName riskLevel geometry crimeType confidenceScore predictedCount algorithm lastUpdated')
         .sort({ riskLevel: -1 })
         .skip(skip)
         .limit(limit)

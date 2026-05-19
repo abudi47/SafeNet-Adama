@@ -317,6 +317,12 @@ python app.py                 # starts on port 5001
 
 ---
 
+## Role & scenario guide
+
+For how each SafeNet role (officer, CSO, commander, admin, public) consumes ML outputs — patrol geofencing, hotspots dashboard, public safety map — see [`docs/guides/ML-SERVICE-ROLE-GUIDE.md`](../docs/guides/ML-SERVICE-ROLE-GUIDE.md).
+
+---
+
 ## Tuning reference
 
 All constants are at the top of `pipeline.py`:

@@ -119,6 +119,85 @@ RISK_THRESHOLDS = {"critical": 0.75, "high": 0.50, "medium": 0.25}
 MODEL_DIR = os.path.join(os.path.dirname(__file__), "models")
 os.makedirs(MODEL_DIR, exist_ok=True)
 
+# Known landmarks/areas in Adama, Ethiopia with approximate coordinates
+# Used to provide descriptive location names for crime hotspots
+ADAMA_LANDMARKS = [
+    # Central Adama
+    {"name": "Adama Central (Mercato)", "lat": 8.5410, "lng": 39.2700},
+    {"name": "Adama Stadium Area", "lat": 8.5370, "lng": 39.2680},
+    {"name": "Adama Bus Terminal", "lat": 8.5390, "lng": 39.2750},
+    {"name": "Walter Hospital Area", "lat": 8.5440, "lng": 39.2720},
+    {"name": "Adama Medical College", "lat": 8.5380, "lng": 39.2760},
+    # East side
+    {"name": "ASTU Campus", "lat": 8.5480, "lng": 39.2900},
+    {"name": "Kile Area", "lat": 8.5350, "lng": 39.2850},
+    {"name": "Bole Area", "lat": 8.5300, "lng": 39.2950},
+    # South/East
+    {"name": "Dima Area", "lat": 8.5250, "lng": 39.2800},
+    {"name": "Gelan Town", "lat": 8.5000, "lng": 39.2500},
+    # North
+    {"name": "Geda Area", "lat": 8.5550, "lng": 39.2650},
+    # West/Industrial
+    {"name": "Adama Industrial Zone", "lat": 8.5200, "lng": 39.2600},
+    {"name": "Dire Road Area", "lat": 8.5450, "lng": 39.2550},
+    # Additional coverage points
+    {"name": "Kara Area", "lat": 8.5320, "lng": 39.2650},
+    {"name": "Abadir Area", "lat": 8.5380, "lng": 39.2850},
+    {"name": "Meki Road Area", "lat": 8.5150, "lng": 39.2700},
+    {"name": "Awash Melkasa Road", "lat": 8.5500, "lng": 39.2800},
+]
+
+# Maximum distance to assign a landmark name (in km)
+MAX_LANDMARK_DISTANCE_KM = 2.0
+
+def _haversine_distance(lat1, lng1, lat2, lng2):
+    """Calculate the great circle distance between two points (in km)."""
+    R = 6371  # Earth's radius in kilometers
+    lat1_rad, lat2_rad = math.radians(lat1), math.radians(lat2)
+    delta_lat = math.radians(lat2 - lat1)
+    delta_lng = math.radians(lng2 - lng1)
+    
+    a = (math.sin(delta_lat / 2) ** 2 + 
+         math.cos(lat1_rad) * math.cos(lat2_rad) * math.sin(delta_lng / 2) ** 2)
+    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+    return R * c
+
+def _get_location_name(lat, lng):
+    """
+    Resolve coordinates to the nearest Adama landmark name.
+    Returns the nearest landmark name if within MAX_LANDMARK_DISTANCE_KM, 
+    otherwise returns a quadrant-based name.
+    """
+    if not ADAMA_LANDMARKS:
+        return None
+    
+    # Find the nearest landmark
+    nearest_landmark = None
+    min_distance = float('inf')
+    
+    for landmark in ADAMA_LANDMARKS:
+        dist = _haversine_distance(lat, lng, landmark["lat"], landmark["lng"])
+        if dist < min_distance:
+            min_distance = dist
+            nearest_landmark = landmark
+    
+    # If within reasonable distance, use the landmark name
+    if nearest_landmark and min_distance <= MAX_LANDMARK_DISTANCE_KM:
+        return nearest_landmark["name"]
+    
+    # Fallback: use directional quadrant based on city center
+    # Adama city center approx: 8.54, 39.27
+    city_center_lat, city_center_lng = 8.54, 39.27
+    
+    if lat > city_center_lat and lng > city_center_lng:
+        return "Northeast Adama"
+    elif lat > city_center_lat and lng <= city_center_lng:
+        return "Northwest Adama"
+    elif lat <= city_center_lat and lng > city_center_lng:
+        return "Southeast Adama"
+    else:
+        return "Southwest Adama"
+
 
 class HotspotPipeline:
     def __init__(self, mongo_uri):
@@ -891,9 +970,16 @@ class HotspotPipeline:
 
             polygon = self._zone_polygon_from_cluster(lats, lngs, center_lng, center_lat)
 
+            # Get descriptive location name based on centroid coordinates
+            location_name = _get_location_name(center_lat, center_lng)
+            if location_name:
+                zone_name = f"{location_name} ({crime_type})"
+            else:
+                zone_name = f"Zone-{cluster_id + 1} ({crime_type})"
+
             hotspots.append(
                 {
-                    "zoneName": f"Cluster-{cluster_id + 1} ({crime_type})",
+                    "zoneName": zone_name,
                     "riskLevel": risk_level,
                     "_centroid": (center_lng, center_lat),
                     "_polygon": polygon,
