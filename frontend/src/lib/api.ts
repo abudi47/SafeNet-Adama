@@ -90,6 +90,8 @@ export const casesAPI = {
   getTimeline: (id: string) => api.get(`/cases/${id}/timeline`),
   getStats: (params?: Record<string, any>) => api.get('/cases/stats', { params }),
   remove: (id: string, reason?: string) => api.delete(`/cases/${id}`, { data: reason ? { reason } : {} }),
+  downloadClosureReport: (id: string) =>
+    api.get(`/cases/${id}/closure-report`, { responseType: 'blob' }),
 };
 
 // Evidence API

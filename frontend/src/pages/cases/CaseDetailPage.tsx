@@ -4,6 +4,7 @@ import { motion } from "framer-motion"
 import {
   ArrowLeft,
   FileText,
+  Download,
   MapPin,
   User as UserIcon,
   Phone,
@@ -198,6 +199,30 @@ export default function CaseDetailPage() {
   const [deleteReason, setDeleteReason] = useState("")
   const [deleting, setDeleting] = useState(false)
   const canDelete = user?.role === "admin" || user?.role === "commander"
+
+  const [downloadingReport, setDownloadingReport] = useState(false)
+
+  async function handleDownloadReport() {
+    if (!id) return
+    setDownloadingReport(true)
+    try {
+      const response = await casesAPI.downloadClosureReport(id)
+      const blob = new Blob([response.data], { type: 'application/pdf' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `Case-Closure-Report-${caseData?.caseNumber ?? id}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      toast({ title: 'Report downloaded', variant: 'success' })
+    } catch {
+      toast({ title: 'Failed to download report', description: 'Could not generate the closure report.', variant: 'destructive' })
+    } finally {
+      setDownloadingReport(false)
+    }
+  }
 
   const isAssigned = caseData?.assignedOfficerIds?.some(
     (o: any) => (typeof o === "string" ? o : o._id) === user?._id
@@ -530,6 +555,20 @@ export default function CaseDetailPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {caseData.status === 'closed' && (
+            <Button
+              variant="default"
+              size="sm"
+              className="bg-green-700 hover:bg-green-800 text-white"
+              onClick={handleDownloadReport}
+              disabled={downloadingReport}
+            >
+              {downloadingReport
+                ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                : <Download className="mr-2 h-4 w-4" />}
+              {downloadingReport ? 'Generating...' : 'Download Closure Report'}
+            </Button>
+          )}
           {canManage && (<>
             {canAssign && (
             <Dialog open={assignOpen} onOpenChange={setAssignOpen}>

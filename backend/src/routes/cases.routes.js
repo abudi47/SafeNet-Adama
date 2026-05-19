@@ -509,4 +509,38 @@ router.get('/:id/assignment-suggestions', authorize('commander', 'admin'), ctrl.
  */
 router.get('/station/:stationId/workload', authorize('commander', 'admin'), ctrl.getStationWorkload);
 
+/**
+ * @swagger
+ * /api/cases/{id}/closure-report:
+ *   get:
+ *     tags: [Cases]
+ *     summary: Download case closure PDF report
+ *     description: Generates and downloads a comprehensive colorised PDF report for a closed case. Includes evidence, suspects, persons, timeline and closure summary.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: PDF binary stream
+ *         content:
+ *           application/pdf:
+ *             schema:
+ *               type: string
+ *               format: binary
+ *       400:
+ *         description: Case is not closed
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.get(
+  '/:id/closure-report',
+  authorize('admin', 'commander', 'cso', 'officer', 'investigator'),
+  ctrl.generateClosureReport
+);
+
 module.exports = router;

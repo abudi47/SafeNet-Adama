@@ -747,3 +747,75 @@ exports.getStationWorkload = async (req, res, next) => {
     next(err);
   }
 };
+
+// Case closure PDF report
+exports.generateClosureReport = async (req, res, next) => {
+  try {
+    const { generateCaseClosureReport } = require('../services/caseClosureReport.service');
+    const { Person } = require('../models');
+
+    const caseDoc = await Case.findById(req.params.id)
+      .populate('assignedOfficerIds', 'fullName badgeNumber role rank')
+      .populate('suspectIds', 'fullName nationalId wantedStatus photo gender dateOfBirth address physicalDescription criminalHistory')
+      .populate('evidenceIds', 'qrCode type description status mediaUrls createdAt collectedBy')
+      .populate('personIds', 'fullName type phone address nationalId statement')
+      .populate('stationId', 'name stationCode district')
+      .populate('notes.addedBy', 'fullName badgeNumber')
+      .populate('createdBy', 'fullName badgeNumber')
+      .lean();
+
+    if (!caseDoc || caseDoc.isDeleted) {
+      return res.status(404).json({ success: false, message: 'Case not found' });
+    }
+
+    if (caseDoc.status !== 'closed') {
+      return res.status(400).json({ success: false, message: 'Report can only be generated for closed cases.' });
+    }
+
+    const stationDenied = enforceStationScope(req, caseDoc);
+    if (stationDenied) {
+      return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
+    }
+
+    // Fetch persons linked via the persons collection
+    const personRecords = await Person.find({
+      caseIds: caseDoc._id,
+      isDeleted: { $ne: true },
+    }).lean();
+
+    // Build a compact timeline from audit logs
+    const timelineEntries = await AuditLog.find({
+      entityType: 'person',
+      action: { $in: ['PERSON_CREATED', 'PERSON_UPDATED', 'PERSON_DELETED'] },
+      'details.affectedCaseIds': String(req.params.id),
+    })
+      .populate('userId', 'fullName badgeNumber')
+      .sort({ timestamp: 1 })
+      .lean()
+      .then((logs) =>
+        logs.map((log) => ({
+          _id: `audit-${log._id}`,
+          text: log.action === 'PERSON_CREATED'
+            ? `Person registered: ${log.details?.fullName || 'unknown'}`
+            : log.action === 'PERSON_DELETED'
+              ? `Person archived: ${log.details?.fullName || 'unknown'}`
+              : `Person updated: ${log.details?.fullName || 'unknown'}`,
+          type: 'person_record',
+          user: log.userId,
+          createdAt: log.timestamp,
+        }))
+      );
+
+    const pdfBuffer = await generateCaseClosureReport(caseDoc, personRecords, timelineEntries);
+
+    const filename = `Case-Closure-Report-${caseDoc.caseNumber.replace(/\//g, '-')}.pdf`;
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${filename}"`,
+      'Content-Length': pdfBuffer.length,
+    });
+    res.send(pdfBuffer);
+  } catch (err) {
+    next(err);
+  }
+};
