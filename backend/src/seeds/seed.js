@@ -1,8 +1,9 @@
 /**
  * SafeNet UPIIS — Development Seed Script
  *
- * Seeds all 11 MongoDB collections with realistic sample data
- * for the Adama City Police system.
+ * Seeds all MongoDB collections with realistic sample data for Adama City.
+ * Uses 3 stations (ADM-01 Central, ADM-02 East, ADM-03 West) and badges
+ * that match the login Quick Fill UI (ADM-001, CMD-01, CSO-01-01, …).
  *
  * Usage: npm run seed
  */
@@ -10,210 +11,31 @@
 require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
 const mongoose = require('mongoose');
 const {
-  User,
-  Station,
   Case,
   CriminalRecord,
   Evidence,
   Alert,
   Hotspot,
   PatrolLog,
-  AuditLog,
   Report,
   Person,
 } = require('../models');
+const {
+  clearDatabase,
+  seedStations,
+  seedUsers,
+  logQuickCredentials,
+} = require('./multiStationSeed.lib');
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/safenet_upiis';
 
-async function clearAll() {
-  console.log('Clearing existing data...');
-  await Promise.all([
-    User.deleteMany({}),
-    Station.deleteMany({}),
-    Case.deleteMany({}),
-    CriminalRecord.deleteMany({}),
-    Evidence.deleteMany({}),
-    Alert.deleteMany({}),
-    Hotspot.deleteMany({}),
-    PatrolLog.deleteMany({}),
-    Report.deleteMany({}),
-    Person.deleteMany({}),
-  ]);
-  // AuditLog is immutable so we drop the collection directly
-  await mongoose.connection.db.collection('audit_logs').drop().catch(() => {});
-}
-
-async function seedStations() {
-  console.log('Seeding stations...');
-  return Station.insertMany([
-    {
-      stationCode: 'ADA-01',
-      name: 'Adama Central Police Station',
-      district: 'Adama City',
-      coordinates: { type: 'Point', coordinates: [39.2671, 8.5469] },
-      contactPhone: '+251 221 100 100',
-    },
-    {
-      stationCode: 'ADA-02',
-      name: 'Adama East District Station',
-      district: 'East Adama',
-      coordinates: { type: 'Point', coordinates: [39.2805, 8.5520] },
-      contactPhone: '+251 221 100 200',
-    },
-    {
-      stationCode: 'ADA-03',
-      name: 'Adama West District Station',
-      district: 'West Adama',
-      coordinates: { type: 'Point', coordinates: [39.2510, 8.5400] },
-      contactPhone: '+251 221 100 300',
-    },
-    {
-      stationCode: 'ADA-04',
-      name: 'Adama North District Station',
-      district: 'North Adama',
-      coordinates: { type: 'Point', coordinates: [39.2650, 8.5600] },
-      contactPhone: '+251 221 100 400',
-    },
-  ]);
-}
-
-async function seedUsers(stations) {
-  console.log('Seeding users...');
-  return User.create([
-    {
-      badgeNumber: 'POL-001',
-      fullName: 'Admin Dawit Mengistu',
-      email: 'dawit.admin@safenet.gov.et',
-      passwordHash: 'Admin@2026',
-      role: 'admin',
-      stationId: stations[0]._id,
-      phone: '+251 911 000 001',
-      rank: 'Superintendent',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-002',
-      fullName: 'Cmd. Ibrahim Hassan',
-      email: 'ibrahim.cmd@safenet.gov.et',
-      passwordHash: 'Commander@2026',
-      role: 'commander',
-      stationId: stations[0]._id,
-      phone: '+251 911 000 002',
-      rank: 'Deputy Commissioner',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-010',
-      fullName: 'Meron Tadesse',
-      email: 'meron.cso@safenet.gov.et',
-      passwordHash: 'CsoUser@2026',
-      role: 'cso',
-      stationId: stations[0]._id,
-      phone: '+251 911 000 010',
-      rank: 'Sergeant',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-042',
-      fullName: 'Inv. Sara Bekele',
-      email: 'sara.inv@safenet.gov.et',
-      passwordHash: 'Investigator@2026',
-      role: 'investigator',
-      stationId: stations[0]._id,
-      phone: '+251 911 000 042',
-      rank: 'Inspector',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-043',
-      fullName: 'Inv. Teklu Abera',
-      email: 'teklu.inv@safenet.gov.et',
-      passwordHash: 'Investigator@2026',
-      role: 'investigator',
-      stationId: stations[1]._id,
-      phone: '+251 911 000 043',
-      rank: 'Inspector',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-067',
-      fullName: 'Off. Alemu Worku',
-      email: 'alemu.off@safenet.gov.et',
-      passwordHash: 'Officer@2026',
-      role: 'officer',
-      stationId: stations[0]._id,
-      phone: '+251 911 000 067',
-      rank: 'Constable',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-068',
-      fullName: 'Off. Hana Girma',
-      email: 'hana.off@safenet.gov.et',
-      passwordHash: 'Officer@2026',
-      role: 'officer',
-      stationId: stations[1]._id,
-      phone: '+251 911 000 068',
-      rank: 'Constable',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'POL-069',
-      fullName: 'Off. Yonas Tadesse',
-      email: 'yonas.off@safenet.gov.et',
-      passwordHash: 'Officer@2026',
-      role: 'officer',
-      stationId: stations[2]._id,
-      phone: '+251 911 000 069',
-      rank: 'Constable',
-      status: 'active',
-    },
-    // One CSO per district — same password for quick multi-station QA (see LoginPage).
-    {
-      badgeNumber: 'TST-ADA01',
-      fullName: 'Test CSO — Central (ADA-01)',
-      email: 'district.test.ada01@safenet.gov.et',
-      passwordHash: 'DistrictTest@2026',
-      role: 'cso',
-      stationId: stations[0]._id,
-      phone: '+251 900 001 001',
-      rank: 'Sergeant',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'TST-ADA02',
-      fullName: 'Test CSO — East (ADA-02)',
-      email: 'district.test.ada02@safenet.gov.et',
-      passwordHash: 'DistrictTest@2026',
-      role: 'cso',
-      stationId: stations[1]._id,
-      phone: '+251 900 002 002',
-      rank: 'Sergeant',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'TST-ADA03',
-      fullName: 'Test CSO — West (ADA-03)',
-      email: 'district.test.ada03@safenet.gov.et',
-      passwordHash: 'DistrictTest@2026',
-      role: 'cso',
-      stationId: stations[2]._id,
-      phone: '+251 900 003 003',
-      rank: 'Sergeant',
-      status: 'active',
-    },
-    {
-      badgeNumber: 'TST-ADA04',
-      fullName: 'Test CSO — North (ADA-04)',
-      email: 'district.test.ada04@safenet.gov.et',
-      passwordHash: 'DistrictTest@2026',
-      role: 'cso',
-      stationId: stations[3]._id,
-      phone: '+251 900 004 004',
-      rank: 'Sergeant',
-      status: 'active',
-    },
-  ]);
+function userAtStation(users, stationIndex, role, badgeSuffix) {
+  const { STATIONS } = require('./stations.config');
+  const prefix = STATIONS[stationIndex].stationCode.split('-')[1];
+  if (badgeSuffix) {
+    return users.find((u) => u.badgeNumber === badgeSuffix) || users.find((u) => u.role === role && u.badgeNumber.includes(prefix));
+  }
+  return users.find((u) => u.role === role && u.badgeNumber.includes(`-${prefix}-`)) || users.find((u) => u.role === role);
 }
 
 async function seedCriminalRecords() {
@@ -271,9 +93,11 @@ async function seedCriminalRecords() {
 
 async function seedCases(users, stations, criminalRecords) {
   console.log('Seeding cases...');
-  const admin = users.find((u) => u.role === 'admin');
-  const cso = users.find((u) => u.role === 'cso');
-  const investigators = users.filter((u) => u.role === 'investigator');
+  const admin = users.find((u) => u.badgeNumber === 'ADM-001');
+  const cso = userAtStation(users, 0, 'cso', 'CSO-01-01');
+  const invCentral = userAtStation(users, 0, 'investigator', 'INV-01-01');
+  const invEast = userAtStation(users, 1, 'investigator', 'INV-02-01');
+  const investigators = [invCentral, invEast].filter(Boolean);
 
   return Case.create([
     {
@@ -356,8 +180,8 @@ async function seedCases(users, stations, criminalRecords) {
 
 async function seedEvidence(cases, users) {
   console.log('Seeding evidence...');
-  const officer = users.find((u) => u.role === 'officer');
-  const investigator = users.find((u) => u.role === 'investigator');
+  const officer = users.find((u) => u.badgeNumber === 'OFF-01-01');
+  const investigator = users.find((u) => u.badgeNumber === 'INV-01-01');
 
   return Evidence.create([
     {
@@ -445,8 +269,8 @@ async function seedPersons(cases) {
 
 async function seedAlerts(users, cases) {
   console.log('Seeding alerts...');
-  const commander = users.find((u) => u.role === 'commander');
-  const officers = users.filter((u) => u.role === 'officer');
+  const commander = users.find((u) => u.badgeNumber === 'CMD-01');
+  const officers = users.filter((u) => u.role === 'officer' && u.badgeNumber.startsWith('OFF-01-'));
   const allFieldUsers = users.filter((u) => ['officer', 'investigator'].includes(u.role));
 
   return Alert.insertMany([
@@ -566,7 +390,11 @@ async function seedHotspots() {
 
 async function seedPatrolLogs(users, stations) {
   console.log('Seeding patrol logs...');
-  const officers = users.filter((u) => u.role === 'officer');
+  const officers = [
+    users.find((u) => u.badgeNumber === 'OFF-01-01'),
+    users.find((u) => u.badgeNumber === 'OFF-02-01'),
+    users.find((u) => u.badgeNumber === 'OFF-03-01'),
+  ].filter(Boolean);
 
   return PatrolLog.insertMany([
     {
@@ -610,11 +438,11 @@ async function seedPatrolLogs(users, stations) {
 
 async function seedAuditLogs(users) {
   console.log('Seeding audit logs...');
-  const admin = users.find((u) => u.role === 'admin');
-  const cso = users.find((u) => u.role === 'cso');
-  const investigator = users.find((u) => u.role === 'investigator');
-  const officer = users.find((u) => u.role === 'officer');
-  const commander = users.find((u) => u.role === 'commander');
+  const admin = users.find((u) => u.badgeNumber === 'ADM-001');
+  const cso = users.find((u) => u.badgeNumber === 'CSO-01-01');
+  const investigator = users.find((u) => u.badgeNumber === 'INV-01-01');
+  const officer = users.find((u) => u.badgeNumber === 'OFF-01-01');
+  const commander = users.find((u) => u.badgeNumber === 'CMD-01');
 
   // Use direct insertMany to bypass immutability hooks
   await mongoose.connection.db.collection('audit_logs').insertMany([
@@ -640,7 +468,7 @@ async function seedAuditLogs(users) {
       userId: admin._id,
       action: 'CASE_ASSIGNED',
       entityType: 'case',
-      details: { caseNumber: 'FIR-2026-0042', assignedTo: ['POL-042'] },
+      details: { caseNumber: 'FIR-2026-0042', assignedTo: ['INV-01-01'] },
       ipAddress: '192.168.1.10',
       timestamp: new Date('2026-03-13T10:00:00'),
     },
@@ -706,8 +534,8 @@ async function seedAuditLogs(users) {
 
 async function seedReports(users, stations) {
   console.log('Seeding reports...');
-  const admin = users.find((u) => u.role === 'admin');
-  const commander = users.find((u) => u.role === 'commander');
+  const admin = users.find((u) => u.badgeNumber === 'ADM-001');
+  const commander = users.find((u) => u.badgeNumber === 'CMD-01');
 
   return Report.insertMany([
     {
@@ -772,9 +600,12 @@ async function seed() {
     console.log(`\nConnecting to MongoDB: ${MONGODB_URI}\n`);
     await mongoose.connect(MONGODB_URI);
 
-    await clearAll();
+    console.log('Clearing existing data...');
+    await clearDatabase({ dropAuditLogs: true });
 
+    console.log('Seeding stations...');
     const stations = await seedStations();
+    console.log('Seeding users...');
     const users = await seedUsers(stations);
     const criminalRecords = await seedCriminalRecords();
     const cases = await seedCases(users, stations, criminalRecords);
@@ -799,6 +630,7 @@ async function seed() {
     console.log(`  Patrol Logs:      3`);
     console.log(`  Audit Logs:       10`);
     console.log(`  Reports:          2`);
+    logQuickCredentials(stations);
     console.log('\nDatabase seeded successfully!\n');
 
     await mongoose.disconnect();

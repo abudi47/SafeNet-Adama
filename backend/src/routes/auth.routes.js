@@ -24,7 +24,7 @@ const ctrl = require('../controllers/auth.controller');
  *             properties:
  *               badgeNumber:
  *                 type: string
- *                 example: POL-001
+ *                 example: ADM-001
  *               password:
  *                 type: string
  *                 example: Admin@2026

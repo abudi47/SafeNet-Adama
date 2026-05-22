@@ -46,7 +46,7 @@
       "headers": [{"name": "Content-Type", "value": "application/json"}],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"badgeNumber\": \"POL-001\",\n  \"password\": \"Admin@2026\"\n}"
+        "text": "{\n  \"badgeNumber\": \"ADM-001\",\n  \"password\": \"Admin@2026\"\n}"
       }
     },
     {

@@ -292,7 +292,7 @@ export default function LandingPage() {
 
   const stats = [
     {
-      value: publicStats?.stations ?? 4,
+      value: publicStats?.stations ?? 3,
       suffix: "+",
       label: t("landing.stationsConnected"),
       icon: Building2,
@@ -581,7 +581,7 @@ export default function LandingPage() {
                   </div>
                   <ul className="space-y-1.5">
                     {[
-                      { icon: Building2, label: "Stations online", value: `${publicStats?.stations ?? 4}` },
+                      { icon: Building2, label: "Stations online", value: `${publicStats?.stations ?? 3}` },
                       { icon: Users, label: "Officers connected", value: `${publicStats?.officers ?? 100}+` },
                       { icon: FileText, label: "Cases tracked", value: `${publicStats?.cases ?? 0}` },
                       { icon: Activity, label: "Uptime", value: "99%" },
@@ -624,7 +624,7 @@ export default function LandingPage() {
                   System Online
                 </span>
                 <span className="text-muted-foreground text-xs">·</span>
-                <span className="text-xs text-muted-foreground">{publicStats?.stations ?? 4} Stations</span>
+                <span className="text-xs text-muted-foreground">{publicStats?.stations ?? 3} Stations</span>
                 <span className="text-muted-foreground text-xs">·</span>
                 <span className="text-xs text-muted-foreground">{publicStats?.officers ?? 100}+ Officers</span>
                 <span className="text-muted-foreground text-xs">·</span>

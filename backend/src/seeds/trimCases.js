@@ -2,7 +2,7 @@
  * SafeNet UPIIS — Case Trim
  *
  * Reduces the cases collection to a target size with FAIR distribution
- * across the 4 stations. Newest cases are kept first; the rest are removed.
+ * across the 3 stations. Newest cases are kept first; the rest are removed.
  *
  * Usage:
  *   node src/seeds/trimCases.js                       # default: keep 500 total (~125 / station)

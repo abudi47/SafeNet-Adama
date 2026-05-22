@@ -3,14 +3,14 @@
  *
  * Assigns a `stationId` to every Case that currently has none, by:
  *   1. Using the case's GPS (location.coordinates) to find the nearest active station.
- *   2. Falling back to a default station (ADA-01 by default; pass --default=<stationCode>).
+ *   2. Falling back to a default station (ADM-01 by default; pass --default=<stationCode>).
  *
  * Required when migrating from the legacy public-submit flow that left
  * `stationId` null on citizen reports.
  *
  * Usage:
  *   node src/seeds/backfillCaseStations.js
- *   node src/seeds/backfillCaseStations.js --default=ADA-01
+ *   node src/seeds/backfillCaseStations.js --default=ADM-01
  *   node src/seeds/backfillCaseStations.js --dry-run
  */
 
@@ -21,7 +21,7 @@ const { Case, Station } = require('../models');
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/safenet_upiis';
 
 function parseArgs(argv) {
-  const args = { dryRun: false, defaultCode: 'ADA-01' };
+  const args = { dryRun: false, defaultCode: 'ADM-01' };
   for (const arg of argv.slice(2)) {
     if (arg === '--dry-run') args.dryRun = true;
     else if (arg.startsWith('--default=')) args.defaultCode = arg.split('=')[1];

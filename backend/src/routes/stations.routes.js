@@ -121,7 +121,7 @@ router.get('/:id/stats', ctrl.getStationStats);
  *             properties:
  *               stationCode:
  *                 type: string
- *                 example: ADA-05
+ *                 example: ADM-04
  *               name:
  *                 type: string
  *                 example: Adama South District Station

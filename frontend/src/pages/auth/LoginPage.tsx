@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 
-/** Test credentials for multi-station setup */
+/** Test credentials — 3 stations: ADM-01 Central, ADM-02 East, ADM-03 West */
 const STATION_TEST_CREDENTIALS = [
   // Station 01 - Central
   { station: "Central", badge: "CMD-01", pass: "Commander@2026", role: "Commander" },
