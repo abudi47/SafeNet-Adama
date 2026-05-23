@@ -52,23 +52,27 @@ async function notifyStaffAssignment(caseDoc, officerIds, notes, actingUser) {
 
   const assigneeIdSet = new Set(assignees.map((a) => a._id.toString()));
 
-  for (const officer of assignees) {
-    if (!officer.email) continue;
-    const result = await email.sendStaffCaseAssignedToOfficer({
-      to: officer.email,
-      staffName: officer.fullName,
-      caseNumber: caseDoc.caseNumber,
-      crimeType: caseDoc.crimeType,
-      notes,
-      assignerLabel,
-      link,
-    });
-    if (!result.sent) {
-      console.warn(
-        `[Email] staff assignment (officer) not sent for ${caseDoc.caseNumber} → ${officer.email}: ${result.reason || 'unknown'}`
-      );
-    }
-  }
+  const assigneeSends = assignees
+    .filter((officer) => officer.email)
+    .map((officer) =>
+      email
+        .sendStaffCaseAssignedToOfficer({
+          to: officer.email,
+          staffName: officer.fullName,
+          caseNumber: caseDoc.caseNumber,
+          crimeType: caseDoc.crimeType,
+          notes,
+          assignerLabel,
+          link,
+        })
+        .then((result) => {
+          if (!result.sent) {
+            console.warn(
+              `[Email] staff assignment (officer) not sent for ${caseDoc.caseNumber} → ${officer.email}: ${result.reason || 'unknown'}`
+            );
+          }
+        })
+    );
 
   const broadcastPool = await loadStationLeadsAndAdmins(caseDoc.stationId);
   const broadcastRecipients = excludeActor(
@@ -76,24 +80,30 @@ async function notifyStaffAssignment(caseDoc, officerIds, notes, actingUser) {
     actingUser
   );
 
-  for (const u of broadcastRecipients) {
-    if (!u.email) continue;
-    const result = await email.sendStaffCaseAssignmentNotice({
-      to: u.email,
-      staffName: u.fullName,
-      caseNumber: caseDoc.caseNumber,
-      crimeType: caseDoc.crimeType,
-      assigneeSummary,
-      notes,
-      assignerLabel,
-      link,
-    });
-    if (!result.sent) {
-      console.warn(
-        `[Email] staff assignment (notice) not sent for ${caseDoc.caseNumber} → ${u.email}: ${result.reason || 'unknown'}`
-      );
-    }
-  }
+  const noticeSends = broadcastRecipients
+    .filter((u) => u.email)
+    .map((u) =>
+      email
+        .sendStaffCaseAssignmentNotice({
+          to: u.email,
+          staffName: u.fullName,
+          caseNumber: caseDoc.caseNumber,
+          crimeType: caseDoc.crimeType,
+          assigneeSummary,
+          notes,
+          assignerLabel,
+          link,
+        })
+        .then((result) => {
+          if (!result.sent) {
+            console.warn(
+              `[Email] staff assignment (notice) not sent for ${caseDoc.caseNumber} → ${u.email}: ${result.reason || 'unknown'}`
+            );
+          }
+        })
+    );
+
+  await Promise.allSettled([...assigneeSends, ...noticeSends]);
 }
 
 /**
@@ -114,24 +124,30 @@ async function notifyStaffStatusChange(caseDoc, { previousStatus, newStatus, rea
 
   const link = portalCaseLink(caseDoc._id);
 
-  for (const u of recipients) {
-    if (!u.email) continue;
-    const result = await email.sendStaffCaseStatusChanged({
-      to: u.email,
-      staffName: u.fullName,
-      caseNumber: caseDoc.caseNumber,
-      crimeType: caseDoc.crimeType,
-      previousStatus,
-      newStatus,
-      reason,
-      link,
-    });
-    if (!result.sent) {
-      console.warn(
-        `[Email] staff status change not sent for ${caseDoc.caseNumber} → ${u.email}: ${result.reason || 'unknown'}`
-      );
-    }
-  }
+  const sends = recipients
+    .filter((u) => u.email)
+    .map((u) =>
+      email
+        .sendStaffCaseStatusChanged({
+          to: u.email,
+          staffName: u.fullName,
+          caseNumber: caseDoc.caseNumber,
+          crimeType: caseDoc.crimeType,
+          previousStatus,
+          newStatus,
+          reason,
+          link,
+        })
+        .then((result) => {
+          if (!result.sent) {
+            console.warn(
+              `[Email] staff status change not sent for ${caseDoc.caseNumber} → ${u.email}: ${result.reason || 'unknown'}`
+            );
+          }
+        })
+    );
+
+  await Promise.allSettled(sends);
 }
 
 module.exports = {

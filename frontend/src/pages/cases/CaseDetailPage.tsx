@@ -359,10 +359,21 @@ export default function CaseDetailPage() {
     if (!id) return
     setStatusChanging(newStatus)
     try {
-      await casesAPI.updateStatus(id, newStatus)
+      const { data } = await casesAPI.updateStatus(id, newStatus)
+      const updated = data?.data
+      if (updated) {
+        setCaseData((prev) =>
+          prev
+            ? {
+                ...prev,
+                status: updated.status,
+                notes: Array.isArray(updated.notes) ? updated.notes : prev.notes,
+              }
+            : updated,
+        )
+      }
       toast({ title: "Status updated", description: `Case is now ${label(newStatus)}.`, variant: "success" })
-      fetchCase()
-      fetchTimeline()
+      void fetchTimeline()
     } catch {
       toast({ title: "Error", description: "Failed to update status.", variant: "destructive" })
     } finally {

@@ -3,6 +3,7 @@ const { logAudit } = require('../middleware/auditLogger');
 const { emitCaseUpdate } = require('../config/socket');
 const { sendCaseStatusUpdate } = require('../services/email.service');
 const { notifyStaffAssignment, notifyStaffStatusChange } = require('../services/caseStaffEmail.service');
+const { deferPostResponse } = require('../utils/deferPostResponse');
 
 // Roles whose access is bounded to their own station. Admin is intentionally absent
 // (full cross-station access); officer/investigator have an additional assignment check.
@@ -208,31 +209,32 @@ exports.update = async (req, res, next) => {
 exports.updateStatus = async (req, res, next) => {
   try {
     const { status, reason } = req.body;
-    const caseDoc = await Case.findById(req.params.id);
+    const existing = await Case.findById(req.params.id)
+      .select('status stationId assignedOfficerIds caseNumber crimeType reporterInfo')
+      .lean();
 
-    if (!caseDoc) {
+    if (!existing) {
       return res.status(404).json({ success: false, message: 'Case not found' });
     }
 
-    const stationDenied = enforceStationScope(req, caseDoc);
+    const stationDenied = enforceStationScope(req, existing);
     if (stationDenied) {
       return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
     }
 
     if (['officer', 'investigator'].includes(req.user.role)) {
-      const isAssigned = caseDoc.assignedOfficerIds.some(id => id.toString() === req.user._id.toString());
+      const isAssigned = existing.assignedOfficerIds.some((id) => id.toString() === req.user._id.toString());
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
     }
 
-    const validTransitions = Case.VALID_TRANSITIONS[caseDoc.status] || [];
+    const validTransitions = Case.VALID_TRANSITIONS[existing.status] || [];
     if (!validTransitions.includes(status)) {
       return res.status(400).json({
         success: false,
-        message: `Invalid status transition: ${caseDoc.status} → ${status}. Allowed: ${validTransitions.join(', ')}`,
+        message: `Invalid status transition: ${existing.status} → ${status}. Allowed: ${validTransitions.join(', ')}`,
       });
     }
 
-    // Role-based transition restrictions
     const ROLE_ALLOWED_TRANSITIONS = {
       cso: {
         pending: ['registered', 'rejected'],
@@ -249,74 +251,73 @@ exports.updateStatus = async (req, res, next) => {
         under_review: ['pending_closure', 'investigating'],
         pending_closure: ['closed'],
       },
-      admin: null, // admin can do all transitions
+      admin: null,
     };
 
     const allowed = ROLE_ALLOWED_TRANSITIONS[req.user.role];
     if (allowed !== null && allowed !== undefined) {
-      const roleTransitions = allowed[caseDoc.status] || [];
+      const roleTransitions = allowed[existing.status] || [];
       if (!roleTransitions.includes(status)) {
         return res.status(403).json({
           success: false,
-          message: `Your role (${req.user.role}) cannot transition from ${caseDoc.status} to ${status}.`,
+          message: `Your role (${req.user.role}) cannot transition from ${existing.status} to ${status}.`,
         });
       }
     }
 
-    const prevStatus = caseDoc.status;
-    caseDoc.status = status;
-    caseDoc.notes.push({
+    const prevStatus = existing.status;
+    const noteEntry = {
       text: reason
         ? `Status changed: ${prevStatus} → ${status}. Reason: ${reason}`
         : `Status changed: ${prevStatus} → ${status}`,
       addedBy: req.user._id,
       type: 'status_change',
-    });
-    await caseDoc.save();
+    };
 
-    await logAudit({
-      userId: req.user._id,
-      action: 'CASE_STATUS_CHANGED',
-      entityType: 'case',
-      entityId: caseDoc._id,
-      details: { caseNumber: caseDoc.caseNumber, from: prevStatus, to: status, reason },
-      req,
-    });
+    const caseDoc = await Case.findByIdAndUpdate(
+      req.params.id,
+      { $set: { status }, $push: { notes: noteEntry } },
+      { new: true, runValidators: true }
+    );
 
     emitCaseUpdate(caseDoc, 'status_changed');
 
-    await notifyStaffStatusChange(caseDoc, {
-      previousStatus: prevStatus,
-      newStatus: status,
-      reason,
-      actingUser: req.user,
-    });
-
     res.json({ success: true, data: caseDoc });
 
-    // Fire reporter email in background after response is sent
-    if (caseDoc.reporterInfo?.email) {
-      sendCaseStatusUpdate({
-        to: caseDoc.reporterInfo.email,
-        reporterName: caseDoc.reporterInfo.name,
-        caseNumber: caseDoc.caseNumber,
-        previousStatus: prevStatus,
-        newStatus: status,
-        reason,
-      })
-        .then((emailResult) => {
-          if (!emailResult.sent) {
-            console.warn(
-              `[Email] case status update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
-            );
-          } else {
-            console.log(`[Email] case status update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
-          }
-        })
-        .catch((err) => {
-          console.error(`[Email] case status update error for ${caseDoc.caseNumber}:`, err.message);
-        });
-    }
+    deferPostResponse(async () => {
+      await Promise.allSettled([
+        logAudit({
+          userId: req.user._id,
+          action: 'CASE_STATUS_CHANGED',
+          entityType: 'case',
+          entityId: caseDoc._id,
+          details: { caseNumber: caseDoc.caseNumber, from: prevStatus, to: status, reason },
+          req,
+        }),
+        notifyStaffStatusChange(caseDoc, {
+          previousStatus: prevStatus,
+          newStatus: status,
+          reason,
+          actingUser: req.user,
+        }),
+        existing.reporterInfo?.email
+          ? sendCaseStatusUpdate({
+              to: existing.reporterInfo.email,
+              reporterName: existing.reporterInfo.name,
+              caseNumber: caseDoc.caseNumber,
+              previousStatus: prevStatus,
+              newStatus: status,
+              reason,
+            }).then((emailResult) => {
+              if (!emailResult.sent) {
+                console.warn(
+                  `[Email] case status update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+                );
+              }
+            })
+          : Promise.resolve(),
+      ]);
+    });
   } catch (err) {
     next(err);
   }
@@ -376,44 +377,41 @@ exports.assign = async (req, res, next) => {
     }
     await caseDoc.save();
 
-    await logAudit({
-      userId: req.user._id,
-      action: 'CASE_ASSIGNED',
-      entityType: 'case',
-      entityId: caseDoc._id,
-      details: { caseNumber: caseDoc.caseNumber, assignedTo: officerIds },
-      req,
-    });
-
     emitCaseUpdate(caseDoc, 'assigned');
-
-    await notifyStaffAssignment(caseDoc, officerIds, notes, req.user);
 
     res.json({ success: true, data: caseDoc });
 
-    // Fire reporter email in background after response is sent
-    if (prevStatus !== caseDoc.status && caseDoc.reporterInfo?.email) {
-      sendCaseStatusUpdate({
-        to: caseDoc.reporterInfo.email,
-        reporterName: caseDoc.reporterInfo.name,
-        caseNumber: caseDoc.caseNumber,
-        previousStatus: prevStatus,
-        newStatus: caseDoc.status,
-        reason: notes,
-      })
-        .then((emailResult) => {
-          if (!emailResult.sent) {
-            console.warn(
-              `[Email] case assignment update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
-            );
-          } else {
-            console.log(`[Email] case assignment update sent for ${caseDoc.caseNumber} to ${caseDoc.reporterInfo.email}`);
-          }
-        })
-        .catch((err) => {
-          console.error(`[Email] case assignment update error for ${caseDoc.caseNumber}:`, err.message);
-        });
-    }
+    const reporterEmail = caseDoc.reporterInfo?.email;
+    const reporterName = caseDoc.reporterInfo?.name;
+    deferPostResponse(async () => {
+      await Promise.allSettled([
+        logAudit({
+          userId: req.user._id,
+          action: 'CASE_ASSIGNED',
+          entityType: 'case',
+          entityId: caseDoc._id,
+          details: { caseNumber: caseDoc.caseNumber, assignedTo: officerIds },
+          req,
+        }),
+        notifyStaffAssignment(caseDoc, officerIds, notes, req.user),
+        prevStatus !== caseDoc.status && reporterEmail
+          ? sendCaseStatusUpdate({
+              to: reporterEmail,
+              reporterName,
+              caseNumber: caseDoc.caseNumber,
+              previousStatus: prevStatus,
+              newStatus: caseDoc.status,
+              reason: notes,
+            }).then((emailResult) => {
+              if (!emailResult.sent) {
+                console.warn(
+                  `[Email] case assignment update not sent for ${caseDoc.caseNumber}: ${emailResult.reason || 'unknown-reason'}`
+                );
+              }
+            })
+          : Promise.resolve(),
+      ]);
+    });
   } catch (err) {
     next(err);
   }
