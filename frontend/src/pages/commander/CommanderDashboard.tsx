@@ -15,6 +15,8 @@ import {
   UserCheck
 } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
+import { useToast } from '@/components/ui/use-toast';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface Case {
   _id: string;
@@ -54,6 +56,7 @@ interface StationWorkload {
 
 export default function CommanderDashboard() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [unassignedCases, setUnassignedCases] = useState<Case[]>([]);
   const [workload, setWorkload] = useState<StationWorkload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -62,6 +65,8 @@ export default function CommanderDashboard() {
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [showAllOfficers, setShowAllOfficers] = useState(false);
   const [officerSearch, setOfficerSearch] = useState('');
+  const [selectedOfficerIds, setSelectedOfficerIds] = useState<string[]>([]);
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
     loadDashboardData();
@@ -99,6 +104,7 @@ export default function CommanderDashboard() {
       setSelectedCase(caseItem);
       setShowAllOfficers(false);
       setOfficerSearch('');
+      setSelectedOfficerIds([]);
 
       const res = await api.get(`/cases/${caseItem._id}/assignment-suggestions`);
       setSuggestions(res.data.data.suggestions || []);
@@ -110,19 +116,55 @@ export default function CommanderDashboard() {
     }
   };
 
-  const assignCase = async (caseId: string, officerId: string) => {
-    try {
-      await casesAPI.assign(caseId, [officerId]);
+  const toggleOfficerSelection = (officerId: string) => {
+    setSelectedOfficerIds((prev) =>
+      prev.includes(officerId) ? prev.filter((id) => id !== officerId) : [...prev, officerId],
+    );
+  };
 
-      // Refresh data
+  const assignSelectedOfficers = async () => {
+    if (!selectedCase || selectedOfficerIds.length === 0) return;
+
+    const notRecommended = selectedOfficerIds.filter((id) => {
+      const match = suggestions.find((s) => s.officer._id === id);
+      return match?.recommendation === 'not_recommended';
+    });
+
+    if (notRecommended.length > 0) {
+      const names = notRecommended
+        .map((id) => suggestions.find((s) => s.officer._id === id)?.officer.fullName)
+        .filter(Boolean)
+        .join(', ');
+      const ok = window.confirm(
+        `${names} ${notRecommended.length === 1 ? 'is' : 'are'} not recommended (overloaded or low score). Assign anyway?`,
+      );
+      if (!ok) return;
+    }
+
+    setAssigning(true);
+    const assignedCount = selectedOfficerIds.length;
+    try {
+      await casesAPI.assign(selectedCase._id, selectedOfficerIds);
+
       await loadDashboardData();
       setSelectedCase(null);
       setSuggestions([]);
-      
-      alert('Case assigned successfully!');
+      setSelectedOfficerIds([]);
+
+      toast({
+        title: 'Case assigned',
+        description: `${assignedCount} officer(s) assigned. The case list has been updated.`,
+        variant: 'success',
+      });
     } catch (error: any) {
       console.error('Error assigning case:', error);
-      alert(error.response?.data?.message || 'Failed to assign case');
+      toast({
+        title: 'Assignment failed',
+        description: error.response?.data?.message || 'Failed to assign case. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setAssigning(false);
     }
   };
 
@@ -331,8 +373,14 @@ export default function CommanderDashboard() {
                 : suggestions;
               const visible = (showAllOfficers || q) ? filtered : filtered.slice(0, 5);
               const hiddenCount = filtered.length - visible.length;
+              const allVisibleSelected =
+                visible.length > 0 && visible.every((s) => selectedOfficerIds.includes(s.officer._id));
+
               return (
               <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">
+                  Select one or more officers and investigators, then assign together.
+                </p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
@@ -351,22 +399,60 @@ export default function CommanderDashboard() {
                     </Button>
                   )}
                 </div>
+                {visible.length > 0 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 text-xs"
+                      onClick={() => {
+                        if (allVisibleSelected) {
+                          const visibleIds = new Set(visible.map((s) => s.officer._id));
+                          setSelectedOfficerIds((prev) => prev.filter((id) => !visibleIds.has(id)));
+                        } else {
+                          const ids = visible.map((s) => s.officer._id);
+                          setSelectedOfficerIds((prev) => [...new Set([...prev, ...ids])]);
+                        }
+                      }}
+                    >
+                      {allVisibleSelected ? 'Deselect visible' : 'Select all visible'}
+                    </Button>
+                    <span className="text-xs text-muted-foreground">
+                      {selectedOfficerIds.length} selected
+                    </span>
+                  </div>
+                )}
                 {visible.length === 0 && (
                   <div className="text-center py-6 text-sm text-gray-500">
                     No officers match “{officerSearch}”
                   </div>
                 )}
-                {visible.map((suggestion, index) => (
-                  <div
+                {visible.map((suggestion) => {
+                  const isSelected = selectedOfficerIds.includes(suggestion.officer._id);
+                  return (
+                  <label
                     key={suggestion.officer._id}
-                    className="p-4 border rounded-lg hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/10 transition-all duration-300 hover:-translate-y-0.5"
+                    className={`flex cursor-pointer items-start gap-3 p-4 border rounded-lg transition-all duration-200 ${
+                      isSelected
+                        ? 'border-blue-500 bg-blue-50/80 dark:bg-blue-950/20 shadow-md shadow-blue-500/10'
+                        : 'hover:border-blue-500 hover:shadow-md hover:shadow-blue-500/10 hover:-translate-y-0.5'
+                    }`}
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleOfficerSelection(suggestion.officer._id)}
+                      className="mt-1"
+                    />
+                    <div className="flex flex-1 items-start justify-between gap-2 min-w-0">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           {getRecommendationIcon(suggestion.recommendation)}
                           <span className="font-semibold">{suggestion.officer.fullName}</span>
                           <Badge variant="outline">{suggestion.officer.badgeNumber}</Badge>
+                          <Badge variant="secondary" className="capitalize">
+                            {suggestion.officer.role}
+                          </Badge>
                         </div>
                         <div className="mt-2 space-y-1">
                           <div className="flex items-center gap-2">
@@ -391,24 +477,43 @@ export default function CommanderDashboard() {
                           </div>
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        variant={suggestion.recommendation === 'not_recommended' ? 'outline' : 'default'}
-                        onClick={() => {
-                          if (suggestion.recommendation === 'not_recommended') {
-                            const ok = window.confirm(
-                              `${suggestion.officer.fullName} is not recommended (e.g. overloaded, on leave, or low performance). Assign anyway?`
-                            );
-                            if (!ok) return;
-                          }
-                          assignCase(selectedCase._id, suggestion.officer._id);
-                        }}
-                      >
-                        Assign
-                      </Button>
                     </div>
+                  </label>
+                );
+                })}
+                <div className="sticky bottom-0 flex flex-col gap-2 border-t bg-card pt-3">
+                  <p className="text-xs text-muted-foreground text-center">
+                    {selectedOfficerIds.length === 0
+                      ? 'Select at least one officer or investigator'
+                      : `${selectedOfficerIds.length} officer(s) ready to assign`}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1"
+                      disabled={selectedOfficerIds.length === 0 || assigning}
+                      onClick={() => setSelectedOfficerIds([])}
+                    >
+                      Clear
+                    </Button>
+                    <Button
+                      type="button"
+                      className="flex-1"
+                      disabled={selectedOfficerIds.length === 0 || assigning}
+                      onClick={assignSelectedOfficers}
+                    >
+                      {assigning ? (
+                        <>
+                          <Spinner size="sm" className="mr-2" />
+                          Assigning...
+                        </>
+                      ) : (
+                        `Assign selected (${selectedOfficerIds.length})`
+                      )}
+                    </Button>
                   </div>
-                ))}
+                </div>
                 {hiddenCount > 0 && !showAllOfficers && !q && (
                   <button
                     type="button"
