@@ -1,4 +1,5 @@
 const { Case, CriminalRecord, Hotspot, Person, Station } = require('../models');
+const { resolveCaseLocation } = require('../utils/caseLocation');
 const { emitPublicReport } = require('../config/socket');
 const { uploadFile } = require('../services/cloudinary.service');
 const { sendReportSubmissionConfirmation } = require('../services/email.service');
@@ -21,14 +22,6 @@ exports.submitReport = async (req, res, next) => {
     const { crimeType, description, location, reporterInfo } = req.body;
     const stationIdInput = req.body.stationId;
     const coordsInput = req.body.coordinates;
-
-    let sanitizedLocation = location;
-    if (location) {
-      const coords = location.coordinates?.coordinates;
-      if (!Array.isArray(coords) || coords.length < 2 || coords.some((c) => c == null || c === '')) {
-        sanitizedLocation = location.address ? { address: location.address } : undefined;
-      }
-    }
 
     let resolvedStationId = null;
     if (stationIdInput) {
@@ -65,10 +58,20 @@ exports.submitReport = async (req, res, next) => {
       });
     }
 
+    const stationDoc = await Station.findById(resolvedStationId)
+      .select('name district coordinates')
+      .lean();
+
+    const { location: resolvedLocation } = resolveCaseLocation({
+      location,
+      coordinates: coordsInput,
+      station: stationDoc,
+    });
+
     const newCase = await Case.create({
       crimeType,
       description,
-      location: sanitizedLocation,
+      location: resolvedLocation,
       reporterInfo,
       status: 'pending',
       priority: 'medium',

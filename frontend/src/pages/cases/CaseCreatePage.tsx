@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { useNavigate, Link } from "react-router-dom"
 import { motion } from "framer-motion"
-import { ArrowLeft, FilePlus, Loader2, Paperclip } from "lucide-react"
+import { ArrowLeft, FilePlus, Loader2, Navigation, Paperclip } from "lucide-react"
 import { casesAPI, stationsAPI } from "@/lib/api"
 import { useAuth } from "@/contexts/AuthContext"
 import { useToast } from "@/components/ui/use-toast"
@@ -51,6 +51,8 @@ export default function CaseCreatePage() {
 
   const [stations, setStations] = useState<Station[]>([])
   const [submitting, setSubmitting] = useState(false)
+  const [coords, setCoords] = useState<{ lng: number; lat: number } | null>(null)
+  const [locating, setLocating] = useState(false)
 
   const canChooseStation =
     user?.role === "admin" || user?.role === "commander" || user?.role === "cso"
@@ -78,6 +80,34 @@ export default function CaseCreatePage() {
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
+  function useMyLocation() {
+    if (!("geolocation" in navigator)) {
+      toast({
+        title: "Location not supported",
+        description: "Your browser does not support geolocation. Coordinates will use the assigned station.",
+        variant: "destructive",
+      })
+      return
+    }
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lng: pos.coords.longitude, lat: pos.coords.latitude })
+        setLocating(false)
+        toast({ title: "Location captured", description: "Incident coordinates will be saved with this case." })
+      },
+      () => {
+        setLocating(false)
+        toast({
+          title: "Location unavailable",
+          description: "Could not get GPS. The server will use station coordinates if no pin is provided.",
+          variant: "destructive",
+        })
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    )
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
 
@@ -93,6 +123,16 @@ export default function CaseCreatePage() {
         priority: form.priority,
         description: form.description || undefined,
         location: form.locationAddress ? { address: form.locationAddress } : undefined,
+      }
+      if (coords) {
+        payload.coordinates = coords
+        payload.location = {
+          ...(form.locationAddress ? { address: form.locationAddress } : {}),
+          coordinates: {
+            type: "Point",
+            coordinates: [coords.lng, coords.lat],
+          },
+        }
       }
 
       if (form.reporterName || form.reporterPhone || form.reporterNationalId) {
@@ -253,15 +293,36 @@ export default function CaseCreatePage() {
           <CardHeader>
             <CardTitle className="text-base">Location</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-3">
             <div className="space-y-2">
-              <Label htmlFor="locationAddress">Address</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="locationAddress">Address</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={useMyLocation}
+                  disabled={locating}
+                >
+                  {locating ? (
+                    <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Navigation className="mr-2 h-3.5 w-3.5" />
+                  )}
+                  Use my location
+                </Button>
+              </div>
               <Input
                 id="locationAddress"
                 placeholder="Street address or location description"
                 value={form.locationAddress}
                 onChange={(e) => updateField("locationAddress", e.target.value)}
               />
+              {coords && (
+                <p className="text-xs text-muted-foreground">
+                  GPS: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

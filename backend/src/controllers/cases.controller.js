@@ -1,4 +1,5 @@
-const { Case, CriminalRecord, AuditLog } = require('../models');
+const { Case, CriminalRecord, AuditLog, Station } = require('../models');
+const { resolveCaseLocation } = require('../utils/caseLocation');
 const { logAudit } = require('../middleware/auditLogger');
 const { emitCaseUpdate } = require('../config/socket');
 const { sendCaseStatusUpdate } = require('../services/email.service');
@@ -134,26 +135,32 @@ exports.getById = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { crimeType, description, priority, location, reporterInfo, stationId, suspectIds } = req.body;
+    const { crimeType, description, priority, location, reporterInfo, stationId, suspectIds, coordinates } =
+      req.body;
 
-    // Sanitize location: strip empty/invalid coordinates so the 2dsphere index doesn't reject the doc
-    let sanitizedLocation = location;
-    if (location) {
-      const coords = location.coordinates?.coordinates;
-      if (!Array.isArray(coords) || coords.length < 2 || coords.some((c) => c == null || c === '')) {
-        sanitizedLocation = { address: location.address };
-      }
+    const resolvedStationId = stationId || req.user.stationId;
+    let station = null;
+    if (resolvedStationId) {
+      station = await Station.findById(resolvedStationId)
+        .select('name district coordinates')
+        .lean();
     }
+
+    const { location: resolvedLocation } = resolveCaseLocation({
+      location,
+      coordinates,
+      station,
+    });
 
     const caseDoc = await Case.create({
       crimeType,
       description,
       priority,
-      location: sanitizedLocation,
+      location: resolvedLocation,
       reporterInfo,
       suspectIds,
       status: 'registered',
-      stationId: stationId || req.user.stationId,
+      stationId: resolvedStationId,
       createdBy: req.user._id,
     });
 
@@ -193,6 +200,18 @@ exports.update = async (req, res, next) => {
     const updates = {};
     for (const key of allowed) {
       if (req.body[key] !== undefined) updates[key] = req.body[key];
+    }
+
+    if (updates.location !== undefined) {
+      const station = theCase.stationId
+        ? await Station.findById(theCase.stationId).select('name district coordinates').lean()
+        : null;
+      const { location: resolvedLocation } = resolveCaseLocation({
+        location: updates.location,
+        coordinates: req.body.coordinates,
+        station,
+      });
+      updates.location = resolvedLocation;
     }
 
     const caseDoc = await Case.findByIdAndUpdate(req.params.id, updates, {

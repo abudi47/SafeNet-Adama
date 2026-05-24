@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeNet UPIIS — Complete System Visualization</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2e;
+      --surface2: #1a2540;
+      --border: rgba(99, 179, 237, 0.18);
+      --text: #e2e8f0;
+      --muted: #8892b0;
+      --accent: #63b3ed;
+      --accent2: #b794f4;
+      --green: #48bb78;
+      --amber: #f6ad55;
+      --red: #fc8181;
+      --cyan: #4fd1c5;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .hero {
+      text-align: center;
+      padding: 48px 24px 32px;
+      background: linear-gradient(160deg, #0b1020, #1a1f4e 45%, #0b1020);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .hero p { color: var(--muted); max-width: 720px; margin: 0 auto 20px; font-size: 0.95rem; }
+  .nav-pills {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 960px; margin: 0 auto;
+    }
+    .nav-pills a {
+      padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; text-decoration: none;
+      background: var(--surface2); color: var(--accent); border: 1px solid var(--border);
+      transition: background 0.2s, transform 0.15s;
+    }
+    .nav-pills a:hover { background: rgba(99,179,237,0.15); transform: translateY(-1px); }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 32px 20px 80px; }
+    section { margin-bottom: 56px; scroll-margin-top: 20px; }
+    h2 {
+      font-size: 1.35rem; color: #ccd6f6; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .num {
+      width: 28px; height: 28px; border-radius: 8px; background: rgba(99,179,237,0.15);
+      color: var(--accent); font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
+    }
+    .section-desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 20px; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { border-color: rgba(99,179,237,0.35); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .card h3 { font-size: 1rem; margin-bottom: 4px; }
+    .card .badge-line { font-size: 0.72rem; color: var(--muted); font-family: ui-monospace, monospace; margin-bottom: 10px; }
+    .card ul { list-style: none; font-size: 0.82rem; }
+    .card li { padding: 3px 0; padding-left: 18px; position: relative; color: #a8b2d1; }
+    .card li.yes::before { content: '✓'; position: absolute; left: 0; color: var(--green); }
+    .card li.no::before { content: '✗'; position: absolute; left: 0; color: var(--red); }
+    .role-citizen { border-left: 3px solid var(--green); }
+    .role-cso { border-left: 3px solid var(--amber); }
+    .role-cmd { border-left: 3px solid #f6e05e; }
+    .role-inv { border-left: 3px solid var(--accent2); }
+    .role-off { border-left: 3px solid var(--accent); }
+    .role-adm { border-left: 3px solid var(--red); }
+    /* Architecture */
+    .arch-stack { display: flex; flex-direction: column; gap: 10px; }
+    .arch-layer {
+      display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+    }
+    .arch-label { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .arch-items { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 6px 12px; border-radius: 8px; font-size: 0.78rem;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .chip.ml { border-color: rgba(79,209,197,0.4); color: var(--cyan); }
+    .chip.db { border-color: rgba(183,148,244,0.4); color: var(--accent2); }
+    .flow-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+      padding: 24px 12px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+    }
+    .flow-node {
+      text-align: center; padding: 12px 14px; border-radius: 10px; min-width: 100px;
+      border: 1px solid; font-size: 0.75rem;
+    }
+    .flow-node strong { display: block; font-size: 0.8rem; margin-bottom: 2px; }
+    .flow-arrow { color: var(--muted); font-size: 1.2rem; }
+    /* Status machine */
+    .status-grid {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+      padding: 20px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+    }
+    .status-node {
+      padding: 10px 14px; border-radius: 10px; font-size: 0.78rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03);
+    }
+    .status-node.pending { border-color: var(--amber); color: var(--amber); }
+    .status-node.active { border-color: var(--accent); color: var(--accent); }
+    .status-node.review { border-color: var(--accent2); color: var(--accent2); }
+    .status-node.done { border-color: var(--green); color: var(--green); }
+    .status-node.bad { border-color: var(--red); color: var(--red); }
+    /* Timeline */
+    .timeline { position: relative; padding-left: 0; }
+    .timeline::before {
+      content: ''; position: absolute; left: 28px; top: 8px; bottom: 8px; width: 3px;
+      background: linear-gradient(to bottom, var(--green), var(--amber), #f6e05e, var(--accent2), var(--accent), var(--green));
+      border-radius: 3px;
+    }
+    .t-step {
+      position: relative; padding-left: 68px; padding-bottom: 28px;
+    }
+    .t-dot {
+      position: absolute; left: 16px; top: 4px; width: 26px; height: 26px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700;
+      border: 2px solid; background: var(--bg);
+    }
+    .t-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    }
+    .t-role {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; margin-bottom: 8px;
+    }
+    .t-card h4 { font-size: 0.95rem; margin-bottom: 8px; color: #ccd6f6; }
+    .t-card p { font-size: 0.84rem; color: #a8b2d1; margin-bottom: 8px; }
+    .sys-box {
+      font-size: 0.78rem; padding: 10px 12px; border-radius: 8px;
+      background: rgba(99,179,237,0.08); border: 1px solid rgba(99,179,237,0.2); color: #94a3b8;
+    }
+    .sys-box code { color: var(--accent); font-size: 0.76rem; }
+    .ml-diagram {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;
+      padding: 20px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+    }
+  @media (max-width: 768px) {
+      .ml-diagram { grid-template-columns: 1fr; }
+      .arch-layer { grid-template-columns: 1fr; }
+    }
+    .ml-box { padding: 14px; border-radius: 10px; border: 1px dashed rgba(79,209,197,0.35); background: rgba(79,209,197,0.06); }
+    .ml-box h4 { color: var(--cyan); font-size: 0.85rem; margin-bottom: 8px; }
+    .matrix { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 12px; }
+    .matrix th, .matrix td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .matrix th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; }
+    .matrix td.yes { color: var(--green); }
+    .matrix td.no { color: var(--muted); }
+    .case-header {
+      background: linear-gradient(135deg, rgba(99,179,237,0.1), rgba(183,148,244,0.08));
+      border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px; margin-bottom: 24px;
+    }
+    .case-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 14px; }
+    .meta-item { background: rgba(0,0,0,0.2); padding: 10px 12px; border-radius: 8px; }
+    .meta-item .l { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .meta-item .v { font-size: 0.88rem; font-weight: 600; margin-top: 2px; font-family: ui-monospace, monospace; }
+    footer {
+      text-align: center; padding: 24px; color: var(--muted); font-size: 0.78rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>SafeNet UPIIS — Complete System Guide</h1>
+  <p>Roles, real case workflow (FIR-2026-0042), three Adama stations, and how the ML service supports patrol and crime analytics.</p>
+  <nav class="nav-pills">
+    <a href="#architecture">Architecture</a>
+    <a href="#stations">Stations</a>
+    <a href="#roles">Roles</a>
+    <a href="#status">Case Status</a>
+    <a href="#scenario">Real Case</a>
+    <a href="#ml">ML Service</a>
+    <a href="#matrix">Role × ML</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <h2><span class="num">1</span> System architecture</h2>
+    <p class="section-desc">Adama Urban Police Integrated Information System — browser and mobile clients talk to Node.js; ML runs as a separate Flask service.</p>
+    <div class="arch-stack">
+      <div class="arch-layer">
+        <div class="arch-label" style="color:var(--green)">Public</div>
+        <div class="arch-items">
+          <span class="chip">Report crime</span>
+          <span class="chip">Track case</span>
+          <span class="chip">Wanted / missing</span>
+          <span class="chip">Safety map (hotspots)</span>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-label" style="color:var(--accent)">Frontend</div>
+        <div class="arch-items">
+          <span class="chip">React + Vite</span>
+          <span class="chip">Dashboard / Cases / Evidence</span>
+          <span class="chip">Commander assignments</span>
+          <span class="chip">Socket.io realtime</span>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-label" style="color:var(--amber)">Backend API</div>
+        <div class="arch-items">
+          <span class="chip">Express + JWT</span>
+          <span class="chip">RBAC by role & station</span>
+          <span class="chip">Audit logs</span>
+          <span class="chip">Email / alerts</span>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-label" style="color:var(--cyan)">ML service</div>
+        <div class="arch-items">
+          <span class="chip ml">Flask :5001</span>
+          <span class="chip ml">K-Means hotspots</span>
+          <span class="chip ml">Random Forest predict</span>
+          <span class="chip ml">Auto-retrain (3 days)</span>
+        </div>
+      </div>
+      <div class="arch-layer">
+        <div class="arch-label" style="color:var(--accent2)">Data</div>
+        <div class="arch-items">
+          <span class="chip db">MongoDB Atlas</span>
+          <span class="chip db">cases · users · stations</span>
+          <span class="chip db">evidence · hotspots</span>
+          <span class="chip db">patrol_logs</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATIONS -->
+  <section id="stations">
+    <h2><span class="num">2</span> Three police stations</h2>
+    <p class="section-desc">Each station has its own commander, CSOs, investigators, and officers. Data is scoped by <code>stationId</code> unless you are city-wide admin.</p>
+    <div class="card-grid">
+      <div class="card">
+        <h3>ADM-01 — Central</h3>
+        <p class="badge-line">Adama Central Police Station · district: Central</p>
+        <ul>
+          <li class="yes">Commander: CMD-01</li>
+          <li class="yes">Sample CSO: CSO-01-01</li>
+          <li class="yes">Sample investigator: INV-01-01</li>
+          <li class="yes">Sample officer: OFF-01-01</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ADM-02 — East</h3>
+        <p class="badge-line">Adama East Police Station · district: East</p>
+        <ul>
+          <li class="yes">Commander: CMD-02</li>
+          <li class="yes">CSO: CSO-02-01</li>
+          <li class="yes">Investigator: INV-02-01</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ADM-03 — West</h3>
+        <p class="badge-line">Adama West Police Station · district: West</p>
+        <ul>
+          <li class="yes">Commander: CMD-03</li>
+          <li class="yes">CSO: CSO-03-01</li>
+          <li class="yes">Investigator: INV-03-01</li>
+        </ul>
+      </div>
+      <div class="card" style="border-left:3px solid var(--red)">
+        <h3>ADM-001 — City admin</h3>
+        <p class="badge-line">Cross-station oversight · exceptions</p>
+        <ul>
+          <li class="yes">All stations visibility</li>
+          <li class="yes">User & station management</li>
+          <li class="yes">ML retrain / predict</li>
+          <li class="no">Routine assignment (commander)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section id="roles">
+    <h2><span class="num">3</span> What each role does</h2>
+    <p class="section-desc">Six actors in the system: one public (no login) and five internal roles with badge-based sign-in.</p>
+
+    <div class="flow-row" style="margin-bottom:24px">
+      <div class="flow-node" style="border-color:var(--green);color:var(--green)"><strong>Citizen</strong>Reports</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node" style="border-color:var(--amber);color:var(--amber)"><strong>CSO</strong>Register FIR</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node" style="border-color:#f6e05e;color:#f6e05e"><strong>Commander</strong>Assign team</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node" style="border-color:var(--accent2);color:var(--accent2)"><strong>Investigator</strong>Lead case</div>
+      <span class="flow-arrow">+</span>
+      <div class="flow-node" style="border-color:var(--accent);color:var(--accent)"><strong>Officer</strong>Field / evidence</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node" style="border-color:#f6e05e;color:#f6e05e"><strong>Commander</strong>Close</div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card role-citizen">
+        <h3>👤 Public citizen</h3>
+        <p class="badge-line">No badge · public portal</p>
+        <ul>
+          <li class="yes">Submit crime report (photos optional)</li>
+          <li class="yes">Track case by FIR number</li>
+          <li class="yes">View wanted & missing persons</li>
+          <li class="yes">See safety map (cached ML hotspots)</li>
+          <li class="no">Internal dashboard access</li>
+        </ul>
+      </div>
+      <div class="card role-cso">
+        <h3>🎧 CSO — Customer Service Officer</h3>
+        <p class="badge-line">e.g. CSO-01-01 · password CSO@2026</p>
+        <ul>
+          <li class="yes">Review pending public reports</li>
+          <li class="yes">pending → registered or rejected</li>
+          <li class="yes">Create internal FIR at own station</li>
+          <li class="yes">Edit case details (type, priority, description)</li>
+          <li class="yes">View hotspots & station cases</li>
+          <li class="no">Assign officers (commander/admin)</li>
+          <li class="no">Upload evidence (officer/investigator)</li>
+        </ul>
+      </div>
+      <div class="card role-cmd">
+        <h3>⭐ Commander</h3>
+        <p class="badge-line">e.g. CMD-01 · Commander@2026</p>
+        <ul>
+          <li class="yes">See all cases at own station</li>
+          <li class="yes">Assign multiple officers & investigators</li>
+          <li class="yes">Workload & assignment suggestions</li>
+          <li class="yes">Review: under_review ↔ investigating</li>
+          <li class="yes">Approve closure (pending_closure → closed)</li>
+          <li class="yes">Broadcast alerts · ML predict/retrain</li>
+          <li class="no">Cross-station cases (admin)</li>
+        </ul>
+      </div>
+      <div class="card role-inv">
+        <h3>🔍 Investigator</h3>
+        <p class="badge-line">e.g. INV-01-01 · Investigator@2026</p>
+        <ul>
+          <li class="yes">Assigned cases only</li>
+          <li class="yes">assigned → investigating → under_review</li>
+          <li class="yes">Add notes · link suspects · evidence</li>
+          <li class="yes">Update case fields when assigned</li>
+          <li class="no">Assign team · close case</li>
+        </ul>
+      </div>
+      <div class="card role-off">
+        <h3>👮 Officer</h3>
+        <p class="badge-line">e.g. OFF-01-01 · Officer@2026</p>
+        <ul>
+          <li class="yes">Assigned cases · field work</li>
+          <li class="yes">Same status path as investigator</li>
+          <li class="yes">Collect evidence · chain of custody</li>
+          <li class="yes">Patrol logs · geofence alerts</li>
+          <li class="yes">ID verification (criminal records)</li>
+          <li class="no">Edit case description via PUT /cases/:id</li>
+        </ul>
+      </div>
+      <div class="card role-adm">
+        <h3>⚙️ Administrator</h3>
+        <p class="badge-line">ADM-001 · Admin@2026 · all stations</p>
+        <ul>
+          <li class="yes">Users, stations, audit logs</li>
+          <li class="yes">Any status transition (override)</li>
+          <li class="yes">Cross-station assignment exceptions</li>
+          <li class="yes">Reports & ML administration</li>
+          <li class="no">Day-to-day station assignment (commander)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATUS MACHINE -->
+  <section id="status">
+    <h2><span class="num">4</span> Case status workflow</h2>
+    <p class="section-desc">Enforced in the API — invalid transitions return 400. Role rules further restrict who can move each step.</p>
+    <div class="status-grid">
+      <span class="status-node pending">pending</span>
+      <span class="flow-arrow">→</span>
+      <span class="status-node active">registered</span>
+      <span class="flow-arrow">→</span>
+      <span class="status-node active">assigned</span>
+      <span class="flow-arrow">→</span>
+      <span class="status-node active">investigating</span>
+      <span class="flow-arrow">→</span>
+      <span class="status-node review">under_review</span>
+      <span class="flow-arrow">→</span>
+      <span class="status-node review">pending_closure</span>
+      <span class="flow-arrow">→</span>
+      <span class="status-node done">closed</span>
+    </div>
+    <p class="section-desc" style="margin-top:12px">Alternate paths: <span class="status-node pending">pending</span> → <span class="status-node bad">rejected</span> · <span class="status-node review">under_review</span> → <span class="status-node active">investigating</span> (send back)</p>
+  </section>
+
+  <!-- REAL CASE SCENARIO -->
+  <section id="scenario">
+    <h2><span class="num">5</span> Real case walkthrough — FIR-2026-0042</h2>
+    <p class="section-desc">Seeded example from Adama Central (ADM-01): motorcycle theft near Merkato. Shows how every role touches one case.</p>
+
+    <div class="case-header">
+      <h3 style="font-size:1.1rem;color:var(--accent)">FIR-2026-0042 · theft · high priority</h3>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:6px">Victim Abebe Tesfaye reports motorcycle stolen from parking near Merkato, Kebele 03. Suspect linked: Tesfaye Lemma (wanted).</p>
+      <div class="case-meta">
+        <div class="meta-item"><div class="l">Station</div><div class="v">ADM-01 Central</div></div>
+        <div class="meta-item"><div class="l">Location</div><div class="v">39.269, 8.548</div></div>
+        <div class="meta-item"><div class="l">Final status</div><div class="v">investigating</div></div>
+        <div class="meta-item"><div class="l">Assigned</div><div class="v">INV-01-01 + officers</div></div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="t-step">
+        <div class="t-dot" style="border-color:var(--green);color:var(--green)">1</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(72,187,120,0.15);color:var(--green)">Citizen · Abebe Tesfaye</span>
+          <h4>Reports theft on public portal</h4>
+          <p>Uses <code>/report-crime</code>. Describes stolen motorcycle at Merkato parking (~6 PM). System picks nearest station (ADM-01) and creates case <strong>pending</strong>.</p>
+          <div class="sys-box">API: <code>POST /api/public/report</code> · SMS/email if configured · case number returned for tracking</div>
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-dot" style="border-color:var(--amber);color:var(--amber)">2</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(246,173,85,0.15);color:var(--amber)">CSO · CSO-01-01</span>
+          <h4>Validates and registers FIR</h4>
+          <p>Reviews queue at Central station. Confirms details, sets crime type <em>theft</em>, priority <em>high</em>. Moves <strong>pending → registered</strong>.</p>
+          <div class="sys-box">API: <code>PUT /api/cases/:id/status</code> · audit log · realtime <code>case:updated</code> to station room</div>
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-dot" style="border-color:#f6e05e;color:#f6e05e">3</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(246,224,94,0.15);color:#f6e05e">Commander · CMD-01</span>
+          <h4>Assigns investigator and officer(s)</h4>
+          <p>Opens <strong>Case Assignments</strong>. Sees workload scores. Selects <strong>INV-01-01</strong> and <strong>OFF-01-01</strong> (multi-select). Status becomes <strong>assigned</strong>.</p>
+          <div class="sys-box">API: <code>GET .../assignment-suggestions</code> · <code>PUT /api/cases/:id/assign</code> with <code>officerIds[]</code> · staff email in background</div>
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-dot" style="border-color:var(--accent2);color:var(--accent2)">4</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(183,148,244,0.15);color:var(--accent2)">Investigator · INV-01-01</span>
+          <h4>Opens investigation</h4>
+          <p><strong>assigned → investigating</strong>. Links suspect criminal record FYD-5678 (Tesfaye Lemma). Adds investigation notes. Reviews witness Hirut Alemu statement.</p>
+          <div class="sys-box">API: <code>PUT /api/cases/:id/status</code> · <code>PUT .../suspects</code> · case timeline notes</div>
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-dot" style="border-color:var(--accent);color:var(--accent)">5</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(99,179,237,0.15);color:var(--accent)">Officer · OFF-01-01</span>
+          <h4>Field evidence & patrol</h4>
+          <p>Collects scene photo and broken padlock at coordinates. Chain of custody: collected → lab. Patrol route logged; if route enters ML <strong>high-risk zone</strong>, geofencing may alert commander.</p>
+          <div class="sys-box">API: <code>POST /api/evidence</code> · <code>PUT .../transfer</code> · <code>POST /api/patrols/start</code></div>
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-dot" style="border-color:#f6e05e;color:#f6e05e">6</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(246,224,94,0.15);color:#f6e05e">Commander · CMD-01</span>
+          <h4>Review and closure (when ready)</h4>
+          <p>Investigator submits <strong>under_review</strong>. Commander approves <strong>pending_closure → closed</strong> or sends back to investigating. Wanted alert may reference this case.</p>
+          <div class="sys-box">API: status transitions · <code>POST /api/alerts</code> · closure PDF report optional</div>
+        </div>
+      </div>
+      <div class="t-step">
+        <div class="t-dot" style="border-color:var(--red);color:var(--red)">↗</div>
+        <div class="t-card">
+          <span class="t-role" style="background:rgba(252,129,129,0.12);color:var(--red)">Admin · ADM-001 (parallel)</span>
+          <h4>Oversight — not in the happy path</h4>
+          <p>Monitors dashboards across ADM-01/02/03. Handles cross-station cases, user accounts, ML retrain, and audit review. Does not replace CMD-01 for routine Central assignments.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ML SERVICE -->
+  <section id="ml">
+    <h2><span class="num">6</span> How the ML service helps SafeNet</h2>
+    <p class="section-desc">Flask microservice on port 5001. The browser never calls it directly — Node proxies via <code>ML_SERVICE_URL</code>.</p>
+
+    <div class="ml-diagram">
+      <div class="ml-box">
+        <h4>Training input</h4>
+        <p style="font-size:0.82rem;color:#a8b2d1">All cases with GPS in MongoDB. Every new FIR with coordinates improves future models.</p>
+        <ul style="font-size:0.8rem;color:var(--muted);margin-top:8px;padding-left:16px">
+          <li>CSO / staff create cases</li>
+          <li>Public reports with location</li>
+        </ul>
+      </div>
+      <div style="text-align:center;color:var(--cyan);font-size:1.5rem">⇄</div>
+      <div class="ml-box">
+        <h4>ml-service (Flask)</h4>
+        <p style="font-size:0.82rem;color:#a8b2d1"><strong>K-Means</strong> → hotspot polygons (risk low→critical)<br><strong>Random Forest</strong> → crime-type probability grid</p>
+        <p style="font-size:0.78rem;color:var(--muted);margin-top:8px">Auto-retrain every 3 days</p>
+      </div>
+    </div>
+
+    <div class="card-grid" style="margin-top:20px">
+      <div class="card">
+        <h3>🗺️ Crime hotspots map</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin:8px 0">Commander, CSO, admin view <code>/hotspots</code>. Reads cached zones from MongoDB; can trigger fresh predict.</p>
+        <ul>
+          <li class="yes">Plan patrols where risk is high</li>
+          <li class="yes">Public safety map (read-only)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🚔 Patrol geofencing</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin:8px 0">Officer GPS vs stored hotspot polygons. Enters critical zone → alert to commander/admin.</p>
+        <ul>
+          <li class="yes">Real-time patrol safety</li>
+          <li class="yes">Uses hotspots collection (not live ML each ping)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📈 Crime trends</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin:8px 0">Monthly counts by type for dashboards and commander briefings.</p>
+        <ul>
+          <li class="yes"><code>GET /api/hotspots/crime-trends</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🔗 Link to FIR-2026-0042</h3>
+        <p style="font-size:0.82rem;color:var(--muted);margin:8px 0">Theft near Merkato contributes to <em>Merkato Market Area</em> high-risk zone in seed data. Commander may assign extra patrol after viewing map.</p>
+      </div>
+    </div>
+
+    <div class="arch-stack" style="margin-top:16px">
+      <div class="arch-layer">
+        <div class="arch-label" style="color:var(--cyan)">Flow</div>
+        <div class="arch-items" style="font-size:0.8rem;color:#a8b2d1">
+          Cases (GPS) → ML train/predict → hotspots collection → Hotspots UI + public /safety + patrol geofencing
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLE x ML MATRIX -->
+  <section id="matrix">
+    <h2><span class="num">7</span> Role × ML features</h2>
+    <p class="section-desc">Who interacts with machine learning outputs in the product.</p>
+    <table class="matrix card" style="display:block;overflow-x:auto">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Hotspots UI</th>
+          <th>Run predict/retrain</th>
+          <th>Patrol geofence alerts</th>
+          <th>Feeds ML training data</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Public</td><td class="yes">Safety map only</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+        <tr><td>CSO</td><td class="yes">View</td><td class="no">—</td><td class="no">—</td><td class="yes">Creates cases</td></tr>
+        <tr><td>Commander</td><td class="yes">View</td><td class="yes">Yes</td><td class="yes">Receives alerts</td><td class="yes">Assignments</td></tr>
+        <tr><td>Admin</td><td class="yes">View</td><td class="yes">Yes</td><td class="yes">Receives alerts</td><td class="yes">All stations</td></tr>
+        <tr><td>Officer</td><td class="no">—</td><td class="no">—</td><td class="yes">Primary consumer</td><td class="yes">Evidence, patrols</td></tr>
+        <tr><td>Investigator</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">Case updates</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  SafeNet UPIIS · Adama City Police · Open this file in any browser ·
+  Related: <code>docs/guides/ROLES-QUICK-REFERENCE.md</code> ·
+  <code>docs/guides/ML-SERVICE-ROLE-GUIDE.md</code> ·
+  <code>docs/workflows/UAT-CASE-LIFECYCLE-SCENARIO.md</code>
+</footer>
+
+</body>
+</html>
