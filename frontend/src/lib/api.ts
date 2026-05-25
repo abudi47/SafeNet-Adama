@@ -92,6 +92,48 @@ export const casesAPI = {
   remove: (id: string, reason?: string) => api.delete(`/cases/${id}`, { data: reason ? { reason } : {} }),
   downloadClosureReport: (id: string) =>
     api.get(`/cases/${id}/closure-report`, { responseType: 'blob' }),
+
+  // National ID Service — citizen search & case-person links
+  citizenSearch: (q: string) =>
+    api.get('/cases/citizen-search', { params: { q } }),
+  getPersonLinks: (caseId: string, params?: Record<string, any>) =>
+    api.get(`/cases/${caseId}/persons`, { params }),
+  linkPerson: (caseId: string, data: {
+    citizenFaydaId?: string;
+    citizenFnNumber?: string;
+    relationshipType: string;
+    customRole?: string;
+    notes?: string;
+    evidenceReferences?: string[];
+    suspectPriority?: string;
+  }) => api.post(`/cases/${caseId}/persons`, data),
+  updatePersonLink: (caseId: string, linkId: string, data: any) =>
+    api.put(`/cases/${caseId}/persons/${linkId}`, data),
+  updateSuspectClassification: (caseId: string, linkId: string, data: {
+    suspectPriority?: string;
+    suspectStatus?: string;
+    notes?: string;
+  }) => api.put(`/cases/${caseId}/persons/${linkId}/suspect`, data),
+  removePersonLink: (caseId: string, linkId: string) =>
+    api.delete(`/cases/${caseId}/persons/${linkId}`),
+  createPersonLinkDraft: (caseId: string, linkId: string, data: any) =>
+    api.post(`/cases/${caseId}/persons/${linkId}/draft`, data),
+  uploadSuspectMugshot: (caseId: string, linkId: string, formData: FormData) =>
+    api.put(`/cases/${caseId}/persons/${linkId}/mugshot`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    }),
+  removeSuspectMugshot: (caseId: string, linkId: string) =>
+    api.delete(`/cases/${caseId}/persons/${linkId}/mugshot`),
+};
+
+// Criminal Record Drafts API
+export const criminalRecordDraftsAPI = {
+  list: (params?: Record<string, any>) => api.get('/criminal-record-drafts', { params }),
+  getById: (id: string) => api.get(`/criminal-record-drafts/${id}`),
+  approve: (id: string, notes?: string) =>
+    api.put(`/criminal-record-drafts/${id}/approve`, { notes }),
+  reject: (id: string, rejectionReason: string) =>
+    api.put(`/criminal-record-drafts/${id}/reject`, { rejectionReason }),
 };
 
 // Evidence API

@@ -2,6 +2,8 @@ const User = require('./User');
 const Station = require('./Station');
 const Case = require('./Case');
 const CriminalRecord = require('./CriminalRecord');
+const CasePersonLink = require('./CasePersonLink');
+const CriminalRecordDraft = require('./CriminalRecordDraft');
 const Evidence = require('./Evidence');
 const Alert = require('./Alert');
 const Hotspot = require('./Hotspot');
@@ -15,6 +17,8 @@ module.exports = {
   Station,
   Case,
   CriminalRecord,
+  CasePersonLink,
+  CriminalRecordDraft,
   Evidence,
   Alert,
   Hotspot,

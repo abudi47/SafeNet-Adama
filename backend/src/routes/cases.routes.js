@@ -74,6 +74,42 @@ router.get('/', ctrl.list);
 
 /**
  * @swagger
+ * /api/cases/citizen-search:
+ *   get:
+ *     tags: [Cases]
+ *     summary: Search National ID Service for citizens to link to a case
+ *     description: |
+ *       Proxies a search to the National ID (Fayda) service. Use this to find
+ *       citizens by name, Fayda ID, or FN Number before linking them to a case.
+ *       Supports:
+ *       - Name partial match: `?q=Abebe`
+ *       - Exact Fayda ID: `?q=FYD-1001-AA01`
+ *       - Exact FN Number: `?q=FN-FYD1001AA01`
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         required: true
+ *         schema:
+ *           type: string
+ *         example: Abebe
+ *     responses:
+ *       200:
+ *         description: Matching citizens from the National ID Service
+ *       400:
+ *         description: Query too short
+ *       503:
+ *         description: National ID Service unavailable
+ */
+router.get(
+  '/citizen-search',
+  authorize('admin', 'commander', 'investigator', 'officer'),
+  ctrl.citizenSearch
+);
+
+/**
+ * @swagger
  * /api/cases/stats:
  *   get:
  *     tags: [Cases]

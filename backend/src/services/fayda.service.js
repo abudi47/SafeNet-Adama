@@ -1,252 +1,193 @@
 /**
- * Fayda National ID Verification Service (Mock)
+ * Fayda National ID Verification Service — HTTP Client
  *
- * Simulates Ethiopia's Fayda digital ID verification system.
- * Contains realistic mock citizen data for Adama city residents.
- * When the real Fayda API becomes available, replace verifyNationalId()
- * with an HTTP call — the interface stays the same.
+ * Replaces the previous in-memory mock with real API calls to the
+ * standalone National ID Service (national-id-service/).
+ *
+ * Configuration (backend/.env):
+ *   NATIONAL_ID_SERVICE_URL  — Base URL of the National ID Service, e.g. http://127.0.0.1:6010
+ *   NATIONAL_ID_SERVICE_KEY  — API key sent in the X-API-Key header
+ *
+ * The public interface (verifyNationalId, searchCitizens) is preserved so the
+ * existing fayda.controller.js and any other callers require no changes.
  */
 
-const MOCK_CITIZENS = new Map([
-  ['FYD-1001-AA01', {
-    nationalId: 'FYD-1001-AA01',
-    fullName: 'Abebe Kebede',
-    dateOfBirth: '1985-03-14',
-    gender: 'male',
-    phone: '+251 911 234 567',
-    email: 'abebe.kebede@gmail.com',
-    address: { kebele: '01', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/men/41.jpg',
-    status: 'active',
-    issuedAt: '2023-06-15',
-    expiresAt: '2033-06-15',
-  }],
-  ['FYD-1002-BB02', {
-    nationalId: 'FYD-1002-BB02',
-    fullName: 'Tigist Hailu',
-    dateOfBirth: '1990-07-22',
-    gender: 'female',
-    phone: '+251 922 345 678',
-    email: 'tigist.hailu@yahoo.com',
-    address: { kebele: '03', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/women/33.jpg',
-    status: 'active',
-    issuedAt: '2024-01-10',
-    expiresAt: '2034-01-10',
-  }],
-  ['FYD-1003-CC03', {
-    nationalId: 'FYD-1003-CC03',
-    fullName: 'Mohammed Ali Hussen',
-    dateOfBirth: '1978-11-03',
-    gender: 'male',
-    phone: '+251 933 456 789',
-    email: null,
-    address: { kebele: '05', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/men/55.jpg',
-    status: 'active',
-    issuedAt: '2022-09-20',
-    expiresAt: '2032-09-20',
-  }],
-  ['FYD-1004-DD04', {
-    nationalId: 'FYD-1004-DD04',
-    fullName: 'Hana Tesfaye',
-    dateOfBirth: '1995-02-28',
-    gender: 'female',
-    phone: '+251 944 567 890',
-    email: 'hana.t@outlook.com',
-    address: { kebele: '08', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/women/44.jpg',
-    status: 'active',
-    issuedAt: '2024-05-01',
-    expiresAt: '2034-05-01',
-  }],
-  ['FYD-1005-EE05', {
-    nationalId: 'FYD-1005-EE05',
-    fullName: 'Dawit Mengistu',
-    dateOfBirth: '1982-08-17',
-    gender: 'male',
-    phone: '+251 955 678 901',
-    email: 'dawit.m@gmail.com',
-    address: { kebele: '02', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/men/62.jpg',
-    status: 'suspended',
-    issuedAt: '2021-04-12',
-    expiresAt: '2031-04-12',
-  }],
-  ['FYD-1006-FF06', {
-    nationalId: 'FYD-1006-FF06',
-    fullName: 'Meron Bekele',
-    dateOfBirth: '1998-12-05',
-    gender: 'female',
-    phone: '+251 966 789 012',
-    email: 'meron.b@gmail.com',
-    address: { kebele: '04', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/women/25.jpg',
-    status: 'active',
-    issuedAt: '2025-02-14',
-    expiresAt: '2035-02-14',
-  }],
-  ['FYD-1007-GG07', {
-    nationalId: 'FYD-1007-GG07',
-    fullName: 'Solomon Girma',
-    dateOfBirth: '1975-06-30',
-    gender: 'male',
-    phone: '+251 977 890 123',
-    email: null,
-    address: { kebele: '06', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/men/71.jpg',
-    status: 'expired',
-    issuedAt: '2015-03-01',
-    expiresAt: '2025-03-01',
-  }],
-  ['FYD-1008-HH08', {
-    nationalId: 'FYD-1008-HH08',
-    fullName: 'Bethlehem Tadesse',
-    dateOfBirth: '1992-04-18',
-    gender: 'female',
-    phone: '+251 988 901 234',
-    email: 'beth.tadesse@hotmail.com',
-    address: { kebele: '07', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/women/52.jpg',
-    status: 'active',
-    issuedAt: '2023-11-08',
-    expiresAt: '2033-11-08',
-  }],
-  ['FYD-1234-AB89', {
-    nationalId: 'FYD-1234-AB89',
-    fullName: 'Yonas Tadesse',
-    dateOfBirth: '1988-05-20',
-    gender: 'male',
-    phone: '+251 911 555 789',
-    email: 'yonas.t@gmail.com',
-    address: { kebele: '04', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/men/36.jpg',
-    status: 'active',
-    issuedAt: '2022-01-15',
-    expiresAt: '2032-01-15',
-  }],
-  ['FYD-5555-TT01', {
-    nationalId: 'FYD-5555-TT01',
-    fullName: 'Kidus Alemayehu',
-    dateOfBirth: '1993-09-12',
-    gender: 'male',
-    phone: '+251 966 123 456',
-    email: null,
-    address: { kebele: '04', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/men/28.jpg',
-    status: 'active',
-    issuedAt: '2024-07-20',
-    expiresAt: '2034-07-20',
-  }],
-  ['FYD-7777-XY01', {
-    nationalId: 'FYD-7777-XY01',
-    fullName: 'Selam Worku',
-    dateOfBirth: '1991-01-25',
-    gender: 'female',
-    phone: '+251 944 222 333',
-    email: 'selam.w@yahoo.com',
-    address: { kebele: '09', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/women/38.jpg',
-    status: 'active',
-    issuedAt: '2023-03-30',
-    expiresAt: '2033-03-30',
-  }],
-  ['FYD-8888-ZZ99', {
-    nationalId: 'FYD-8888-ZZ99',
-    fullName: 'Fatuma Mohammed',
-    dateOfBirth: '1987-10-14',
-    gender: 'female',
-    phone: '+251 922 111 444',
-    email: 'fatuma.m@gmail.com',
-    address: { kebele: '10', woreda: 'Adama', zone: 'East Shewa', region: 'Oromia' },
-    photo: 'https://randomuser.me/api/portraits/women/61.jpg',
-    status: 'active',
-    issuedAt: '2024-08-05',
-    expiresAt: '2034-08-05',
-  }],
-]);
+const NATIONAL_ID_URL = (process.env.NATIONAL_ID_SERVICE_URL || 'http://127.0.0.1:6010').replace(/\/$/, '');
+const NATIONAL_ID_KEY = process.env.NATIONAL_ID_SERVICE_KEY || '';
+
+if (!process.env.NATIONAL_ID_SERVICE_URL) {
+  console.warn(
+    '⚠️  NATIONAL_ID_SERVICE_URL is not set. Using default http://127.0.0.1:6010. ' +
+    'Set this in backend/.env for production.'
+  );
+}
+if (!NATIONAL_ID_KEY) {
+  console.warn('⚠️  NATIONAL_ID_SERVICE_KEY is not set. Requests to National ID Service will be rejected (401).');
+}
+
+// ---------------------------------------------------------------------------
+// Internal HTTP helper
+// ---------------------------------------------------------------------------
 
 /**
- * Verify a Fayda national ID.
- * Returns citizen data or null if not found.
+ * Perform an authenticated request to the National ID Service.
  *
- * @param {string} nationalId - e.g. "FYD-1001-AA01"
- * @returns {Promise<{verified: boolean, citizen: Object|null, idStatus: string}>}
+ * Uses the native `fetch` API (Node 18+). Throws on network errors or
+ * non-2xx/404 responses. Returns the parsed JSON body for all others.
+ *
+ * @param {string} path    e.g. '/api/citizens/fayda/FYD-1001-AA01'
+ * @param {RequestInit} [options]
+ * @returns {Promise<{ok: boolean, status: number, body: object}>}
+ */
+async function request(path, options = {}) {
+  const url = `${NATIONAL_ID_URL}${path}`;
+
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-API-Key': NATIONAL_ID_KEY,
+      ...(options.headers || {}),
+    },
+  });
+
+  let body;
+  try {
+    body = await res.json();
+  } catch {
+    body = { success: false, message: `Non-JSON response from National ID Service (HTTP ${res.status})` };
+  }
+
+  return { ok: res.ok, status: res.status, body };
+}
+
+// ---------------------------------------------------------------------------
+// Public API — matches the interface previously exported by the mock
+// ---------------------------------------------------------------------------
+
+/**
+ * Verify a Fayda national ID against the National ID Service.
+ *
+ * @param {string} nationalId  e.g. "FYD-1001-AA01"
+ * @returns {Promise<{verified: boolean, citizen: object|null, idStatus: string, message: string}>}
  */
 async function verifyNationalId(nationalId) {
-  // Simulate network latency (200-600ms)
-  await new Promise((r) => setTimeout(r, 200 + Math.random() * 400));
-
-  const id = nationalId.toUpperCase().trim();
-  const citizen = MOCK_CITIZENS.get(id);
-
-  if (!citizen) {
+  let res;
+  try {
+    res = await request('/api/verify', {
+      method: 'POST',
+      body: JSON.stringify({ faydaId: nationalId }),
+    });
+  } catch (err) {
+    console.error('[fayda.service] National ID Service unreachable:', err.message);
     return {
       verified: false,
       citizen: null,
-      idStatus: 'not_found',
-      message: 'No Fayda record found for this national ID.',
+      idStatus: 'service_unavailable',
+      message: 'Identity verification service is temporarily unavailable. Please try again later.',
     };
   }
 
-  if (citizen.status === 'suspended') {
+  if (!res.ok && res.status !== 200) {
+    console.error('[fayda.service] Unexpected status from National ID Service:', res.status, res.body);
     return {
       verified: false,
-      citizen: { nationalId: citizen.nationalId, fullName: citizen.fullName, photo: citizen.photo },
-      idStatus: 'suspended',
-      message: 'This Fayda ID has been suspended.',
+      citizen: null,
+      idStatus: 'service_error',
+      message: 'An error occurred while verifying the national ID.',
     };
   }
 
-  if (citizen.status === 'expired') {
-    return {
-      verified: false,
-      citizen: { nationalId: citizen.nationalId, fullName: citizen.fullName, photo: citizen.photo },
-      idStatus: 'expired',
-      message: 'This Fayda ID has expired and needs renewal.',
-    };
-  }
-
+  // The National ID Service wraps its response in data: { verified, idStatus, citizen, message }
+  const payload = res.body?.data || res.body;
   return {
-    verified: true,
-    citizen: {
-      nationalId: citizen.nationalId,
-      fullName: citizen.fullName,
-      dateOfBirth: citizen.dateOfBirth,
-      gender: citizen.gender,
-      phone: citizen.phone,
-      email: citizen.email,
-      address: citizen.address,
-      photo: citizen.photo,
-    },
-    idStatus: 'active',
-    message: 'Identity verified successfully.',
+    verified: payload.verified ?? false,
+    citizen: payload.citizen ?? null,
+    idStatus: payload.idStatus ?? 'unknown',
+    message: payload.message ?? '',
   };
 }
 
 /**
- * Search citizens by name (partial match).
- * @param {string} query
- * @returns {Promise<Object[]>}
+ * Search citizens by name or partial ID.
+ *
+ * @param {string} query  Partial name or ID prefix
+ * @returns {Promise<object[]>}
  */
 async function searchCitizens(query) {
-  await new Promise((r) => setTimeout(r, 100 + Math.random() * 200));
-
-  const q = query.toLowerCase();
-  const results = [];
-  for (const citizen of MOCK_CITIZENS.values()) {
-    if (citizen.fullName.toLowerCase().includes(q)) {
-      results.push({
-        nationalId: citizen.nationalId,
-        fullName: citizen.fullName,
-        dateOfBirth: citizen.dateOfBirth,
-        gender: citizen.gender,
-        photo: citizen.photo,
-        status: citizen.status,
-      });
-    }
+  let res;
+  try {
+    res = await request(`/api/citizens/search?q=${encodeURIComponent(query)}`);
+  } catch (err) {
+    console.error('[fayda.service] National ID Service unreachable:', err.message);
+    const e = new Error('National ID Service is currently unreachable. Please try again later.');
+    e.statusCode = 503;
+    e.code = 'NID_SERVICE_UNAVAILABLE';
+    throw e;
   }
-  return results;
+
+  if (!res.ok) {
+    console.error('[fayda.service] Search failed:', res.status, res.body?.message);
+    const e = new Error(res.body?.message || 'National ID search failed.');
+    e.statusCode = res.status;
+    throw e;
+  }
+
+  return res.body?.data ?? [];
 }
 
-module.exports = { verifyNationalId, searchCitizens, MOCK_CITIZENS };
+/**
+ * Fetch a citizen's full record by Fayda ID.
+ * Useful for callers that need the complete record, not just verification status.
+ *
+ * @param {string} faydaId
+ * @returns {Promise<object|null>}
+ */
+async function getCitizenByFaydaId(faydaId) {
+  let res;
+  try {
+    res = await request(`/api/citizens/fayda/${encodeURIComponent(faydaId.toUpperCase())}`);
+  } catch (err) {
+    console.error('[fayda.service] National ID Service unreachable:', err.message);
+    return null;
+  }
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    console.error('[fayda.service] getCitizenByFaydaId failed:', res.status, res.body?.message);
+    return null;
+  }
+
+  return res.body?.data ?? null;
+}
+
+/**
+ * Fetch a citizen's full record by FN Number.
+ *
+ * @param {string} fnNumber
+ * @returns {Promise<object|null>}
+ */
+async function getCitizenByFnNumber(fnNumber) {
+  let res;
+  try {
+    res = await request(`/api/citizens/fn/${encodeURIComponent(fnNumber.toUpperCase())}`);
+  } catch (err) {
+    console.error('[fayda.service] National ID Service unreachable:', err.message);
+    return null;
+  }
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    console.error('[fayda.service] getCitizenByFnNumber failed:', res.status, res.body?.message);
+    return null;
+  }
+
+  return res.body?.data ?? null;
+}
+
+module.exports = {
+  verifyNationalId,
+  searchCitizens,
+  getCitizenByFaydaId,
+  getCitizenByFnNumber,
+};

@@ -523,16 +523,6 @@ exports.getTimeline = async (req, res, next) => {
       if (!isAssigned) return res.status(403).json({ success: false, message: 'Access denied' });
     }
 
-    const noteEntries = caseDoc.notes.map((n) => ({
-      _id: n._id,
-      text: n.text,
-      type: n.type,
-      user: n.addedBy,
-      createdAt: n.createdAt,
-    }));
-
-    // createdBy is already an ObjectId/ref. Populating a single user is cheap, but only
-    // when we actually need it — skip the round trip when the case has no creator.
     let createdByUser = null;
     if (caseDoc.createdBy) {
       createdByUser = await require('../models').User.findById(caseDoc.createdBy)
@@ -540,51 +530,11 @@ exports.getTimeline = async (req, res, next) => {
         .lean();
     }
 
-    const createdEntry = {
-      _id: `created-${caseDoc._id}`,
-      text: `Case ${caseDoc.caseNumber} was created`,
-      type: 'status_change',
-      user: createdByUser,
-      createdAt: caseDoc.createdAt,
-    };
-
-    const personAudits = await AuditLog.find({
-      entityType: 'person',
-      action: { $in: ['PERSON_CREATED', 'PERSON_UPDATED', 'PERSON_DELETED'] },
-      'details.affectedCaseIds': caseId,
-    })
-      .populate('userId', 'fullName badgeNumber')
-      .sort({ timestamp: 1 })
-      .lean();
-
-    const personEntries = personAudits.map((log) => {
-      const name = log.details?.fullName || 'Person record';
-      const role = log.details?.type ? ` (${log.details.type})` : '';
-      let text;
-      if (log.action === 'PERSON_CREATED') {
-        text = `Person registered: ${name}${role}`;
-      } else if (log.action === 'PERSON_DELETED') {
-        text = `Person record archived: ${name}${role}`;
-      } else if (log.action === 'PERSON_UPDATED') {
-        const fields = log.details?.updatedFields;
-        const linkChange = Array.isArray(fields) && fields.includes('caseIds');
-        text = linkChange
-          ? `Person case links updated: ${name}${role}`
-          : `Person record updated: ${name}${role}`;
-      } else {
-        text = `Person record: ${name}`;
-      }
-      return {
-        _id: `audit-${log._id}`,
-        text,
-        type: 'person_record',
-        user: log.userId,
-        createdAt: log.timestamp,
-      };
-    });
-
-    const timeline = [...noteEntries, createdEntry, ...personEntries].sort(
-      (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+    const { fetchCaseAuditTimeline, buildCaseTimeline } = require('../utils/caseTimeline');
+    const auditEntries = await fetchCaseAuditTimeline(caseId);
+    const timeline = buildCaseTimeline(
+      { ...caseDoc.toObject(), createdByUser, notes: caseDoc.notes },
+      auditEntries
     );
 
     res.json({ success: true, data: { caseNumber: caseDoc.caseNumber, timeline } });
@@ -765,15 +715,61 @@ exports.getStationWorkload = async (req, res, next) => {
   }
 };
 
+// ---------------------------------------------------------------------------
+// GET /api/cases/citizen-search?q=...
+// Search the National ID Service for citizens to link to a case.
+// Proxies the NID service search so the frontend only needs one API.
+// ---------------------------------------------------------------------------
+exports.citizenSearch = async (req, res, next) => {
+  try {
+    const { q } = req.query;
+    if (!q || q.trim().length < 2) {
+      return res.status(400).json({
+        success: false,
+        message: 'Search query must be at least 2 characters.',
+      });
+    }
+
+    const { searchCitizens, getCitizenByFaydaId, getCitizenByFnNumber } = require('../services/fayda.service');
+
+    let results = [];
+    const query = q.trim();
+
+    try {
+      if (query.toUpperCase().startsWith('FYD-')) {
+        const citizen = await getCitizenByFaydaId(query.toUpperCase());
+        if (citizen) results = [citizen];
+      } else if (query.toUpperCase().startsWith('FN-')) {
+        const citizen = await getCitizenByFnNumber(query.toUpperCase());
+        if (citizen) results = [citizen];
+      } else {
+        results = await searchCitizens(query);
+      }
+    } catch (nidErr) {
+      const status = nidErr.statusCode || 503;
+      return res.status(status).json({
+        success: false,
+        message: nidErr.message || 'National ID Service is unavailable.',
+        code: nidErr.code || 'NID_SERVICE_ERROR',
+      });
+    }
+
+    res.json({ success: true, data: results, total: results.length });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // Case closure PDF report
 exports.generateClosureReport = async (req, res, next) => {
   try {
     const { generateCaseClosureReport } = require('../services/caseClosureReport.service');
-    const { Person } = require('../models');
+    const { Person, CasePersonLink, CriminalRecordDraft } = require('../models');
+    const { fetchCaseAuditTimeline, buildCaseTimeline } = require('../utils/caseTimeline');
 
     const caseDoc = await Case.findById(req.params.id)
       .populate('assignedOfficerIds', 'fullName badgeNumber role rank')
-      .populate('suspectIds', 'fullName nationalId wantedStatus photo gender dateOfBirth address physicalDescription criminalHistory')
+      .populate('suspectIds', 'fullName nationalId fnNumber wantedStatus photo gender dateOfBirth address physicalDescription criminalHistory charges convictionStatus sentenceStatus')
       .populate('evidenceIds', 'qrCode type description status mediaUrls createdAt collectedBy')
       .populate('personIds', 'fullName type phone address nationalId statement')
       .populate('stationId', 'name stationCode district')
@@ -794,36 +790,31 @@ exports.generateClosureReport = async (req, res, next) => {
       return res.status(stationDenied.status).json({ success: false, message: stationDenied.message });
     }
 
-    // Fetch persons linked via the persons collection
     const personRecords = await Person.find({
       caseIds: caseDoc._id,
       isDeleted: { $ne: true },
     }).lean();
 
-    // Build a compact timeline from audit logs
-    const timelineEntries = await AuditLog.find({
-      entityType: 'person',
-      action: { $in: ['PERSON_CREATED', 'PERSON_UPDATED', 'PERSON_DELETED'] },
-      'details.affectedCaseIds': String(req.params.id),
-    })
-      .populate('userId', 'fullName badgeNumber')
-      .sort({ timestamp: 1 })
-      .lean()
-      .then((logs) =>
-        logs.map((log) => ({
-          _id: `audit-${log._id}`,
-          text: log.action === 'PERSON_CREATED'
-            ? `Person registered: ${log.details?.fullName || 'unknown'}`
-            : log.action === 'PERSON_DELETED'
-              ? `Person archived: ${log.details?.fullName || 'unknown'}`
-              : `Person updated: ${log.details?.fullName || 'unknown'}`,
-          type: 'person_record',
-          user: log.userId,
-          createdAt: log.timestamp,
-        }))
-      );
+    const personLinks = await CasePersonLink.find({ caseId: caseDoc._id })
+      .populate('linkedByOfficerId', 'fullName badgeNumber')
+      .sort({ relationshipType: 1, suspectPriority: -1, createdAt: 1 })
+      .lean();
 
-    const pdfBuffer = await generateCaseClosureReport(caseDoc, personRecords, timelineEntries);
+    const criminalDrafts = await CriminalRecordDraft.find({ caseId: caseDoc._id })
+      .populate('recommendedByOfficerId', 'fullName badgeNumber')
+      .populate('approvedByCommanderId', 'fullName badgeNumber')
+      .populate('rejectedByCommanderId', 'fullName badgeNumber')
+      .populate('criminalRecordId', 'fullName nationalId wantedStatus photo')
+      .sort({ createdAt: 1 })
+      .lean();
+
+    const auditEntries = await fetchCaseAuditTimeline(caseDoc._id);
+    const timelineEntries = buildCaseTimeline(caseDoc, auditEntries);
+
+    const pdfBuffer = await generateCaseClosureReport(caseDoc, personRecords, timelineEntries, {
+      personLinks,
+      criminalDrafts,
+    });
 
     const filename = `Case-Closure-Report-${caseDoc.caseNumber.replace(/\//g, '-')}.pdf`;
     res.set({

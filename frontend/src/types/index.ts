@@ -143,6 +143,83 @@ export interface Person {
   createdAt: string;
 }
 
+export interface CitizenRecord {
+  _id?: string;
+  faydaId: string;
+  fnNumber?: string;
+  fullName: string;
+  dateOfBirth?: string;
+  gender?: string;
+  phone?: string;
+  email?: string;
+  photo?: string;
+  nationality?: string;
+  verificationStatus: 'active' | 'suspended' | 'expired' | 'revoked';
+  address?: { kebele?: string; woreda?: string; zone?: string; region?: string };
+  issuedAt?: string;
+  expiresAt?: string;
+}
+
+export type RelationshipType =
+  | 'suspect' | 'witness' | 'victim' | 'relative'
+  | 'complainant' | 'officer' | 'informant' | 'associate' | 'other';
+
+export type SuspectPriority = 'low' | 'medium' | 'high' | 'main' | 'final';
+export type SuspectStatus =
+  | 'under_investigation' | 'cleared' | 'wanted' | 'confirmed_criminal_candidate';
+
+export type CriminalRecordDraftStatus = 'pending' | 'approved' | 'rejected';
+
+export interface CriminalRecordDraft {
+  _id: string;
+  caseId: string | Case;
+  casePersonLinkId: string | CasePersonLink;
+  citizenFaydaId: string;
+  citizenFnNumber?: string;
+  citizenSnapshot: CasePersonLink['citizenSnapshot'];
+  status: CriminalRecordDraftStatus;
+  recommendedByOfficerId?: User | string;
+  approvedByCommanderId?: User | string;
+  rejectedByCommanderId?: User | string;
+  rejectionReason?: string;
+  charges: string[];
+  crimeTypes?: string[];
+  evidenceSummary?: string;
+  notes?: string;
+  criminalRecordId?: string;
+  approvedAt?: string;
+  rejectedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CasePersonLink {
+  _id: string;
+  caseId: string;
+  citizenFaydaId: string;
+  citizenFnNumber?: string;
+  citizenSnapshot: {
+    fullName?: string;
+    dateOfBirth?: string;
+    gender?: string;
+    phone?: string;
+    email?: string;
+    photo?: string;
+    address?: { kebele?: string; woreda?: string; zone?: string; region?: string };
+  };
+  relationshipType: RelationshipType;
+  customRole?: string;
+  suspectPriority?: SuspectPriority;
+  suspectStatus?: SuspectStatus;
+  notes?: string;
+  evidenceReferences?: string[];
+  /** Investigation mugshot (case-specific), not the NID card photo */
+  mugshotUrl?: string;
+  linkedByOfficerId?: User | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AuditLog {
   _id: string;
   userId: User | string;

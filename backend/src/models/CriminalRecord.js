@@ -26,12 +26,20 @@ const physicalDescriptionSchema = new mongoose.Schema(
 
 const criminalRecordSchema = new mongoose.Schema(
   {
+    // Fayda ID — primary national identity key (kept as nationalId for backwards compatibility)
     nationalId: {
       type: String,
       required: [true, 'National ID (Fayda) is required'],
       unique: true,
       trim: true,
       uppercase: true,
+    },
+    // FN Number — federal citizen registry number from the National ID Service
+    fnNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      sparse: true,
     },
     fullName: {
       type: String,
@@ -60,6 +68,25 @@ const criminalRecordSchema = new mongoose.Schema(
       },
       default: 'clear',
     },
+    // Primary case that led to this criminal record (set at approval time)
+    primaryCaseId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Case',
+    },
+    // Charges filed against this individual
+    charges: [{ type: String, trim: true }],
+    // Prosecution outcome
+    convictionStatus: {
+      type: String,
+      enum: ['pending', 'convicted', 'acquitted', 'dismissed'],
+      default: 'pending',
+    },
+    // Sentencing outcome
+    sentenceStatus: {
+      type: String,
+      enum: ['pending', 'sentenced', 'served', 'suspended', 'acquitted'],
+      default: 'pending',
+    },
     criminalHistory: [criminalHistoryEntrySchema],
     associatedCases: [
       {
@@ -71,6 +98,16 @@ const criminalRecordSchema = new mongoose.Schema(
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+    },
+    // Commander who approved the criminal record draft that created this record
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    // Reference to the approved CriminalRecordDraft this record was generated from
+    draftId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'CriminalRecordDraft',
     },
   },
   {

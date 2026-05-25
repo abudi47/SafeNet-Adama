@@ -66,7 +66,22 @@ function wantedBg(w) {
 function noteTypeBg(t) {
   if (t === 'status_change') return C.navy;
   if (t === 'person_record') return C.navyMd;
+  if (t === 'suspect_linked' || t === 'suspect_classification' || t === 'suspect_mugshot') return C.red;
+  if (t === 'criminal_draft' || t === 'criminal_record') return C.red;
+  if (t === 'evidence') return C.navyMd;
+  if (t === 'assignment') return C.green;
   return C.navyDk;
+}
+
+function resolveMediaUrl(url) {
+  if (!url) return null;
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
+  const base = (process.env.API_PUBLIC_URL || process.env.BACKEND_PUBLIC_URL || 'http://127.0.0.1:5000').replace(/\/$/, '');
+  return `${base}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
+function suspectPhotoUrl(link) {
+  return resolveMediaUrl(link.mugshotUrl) || resolveMediaUrl(link.citizenSnapshot?.photo);
 }
 
 // ─── Page constants ───────────────────────────────────────────────────────────
@@ -428,62 +443,184 @@ function renderEvidence(doc, c) {
   doc.moveDown(0.5);
 }
 
-function renderSuspects(doc, c) {
-  const suspects = (c.suspectIds || []).filter((s) => typeof s === 'object');
-  sectionHeader(doc, `6.  Suspects / Criminal Records  (${suspects.length})`, C.red);
+function renderInvestigationSuspects(doc, personLinks, imageCache) {
+  const suspects = (personLinks || []).filter((l) => l.relationshipType === 'suspect');
+  sectionHeader(doc, `6.  Investigation Suspects (National ID)  (${suspects.length})`, C.red);
   doc.moveDown(0.3);
   if (suspects.length === 0) {
     doc.fontSize(8.5).font('Helvetica').fillColor(C.muted)
-       .text('No suspects linked to this case.', MARGIN + 6, doc.y);
+       .text('No suspects linked via the National ID registry for this case.', MARGIN + 6, doc.y);
+    doc.moveDown(0.5);
+    return;
+  }
+  suspects.forEach((link, i) => {
+    const snap = link.citizenSnapshot || {};
+    const name = snap.fullName || link.citizenFaydaId || 'Unknown';
+    const rowH = 96;
+    ensureSpace(doc, rowH);
+    const y = doc.y;
+    doc.rect(MARGIN, y, CONTENT_W, rowH - 4).fill(C.redLt);
+    doc.rect(MARGIN, y, 4, rowH - 4).fill(C.red);
+
+    const photoUrl = suspectPhotoUrl(link);
+    const imgX = MARGIN + 10;
+    const imgY = y + 8;
+    const imgSize = 52;
+    if (photoUrl && imageCache[photoUrl]) {
+      try {
+        doc.image(imageCache[photoUrl], imgX, imgY, { fit: [imgSize, imgSize] });
+      } catch (_) {
+        doc.rect(imgX, imgY, imgSize, imgSize).fill(C.light);
+      }
+    } else {
+      doc.rect(imgX, imgY, imgSize, imgSize).fill(C.light);
+      doc.fontSize(7).font('Helvetica').fillColor(C.muted)
+         .text('No photo', imgX, imgY + 20, { width: imgSize, align: 'center', lineBreak: false });
+    }
+
+    const textX = MARGIN + 72;
+    doc.fontSize(10).font('Helvetica-Bold').fillColor(C.red)
+       .text(`Suspect ${i + 1}:  ${name}`, textX, y + 8, { width: 280, lineBreak: false });
+    chip(doc, cap(link.suspectPriority || 'low'), C.red, C.white, MARGIN + CONTENT_W - 92, y + 7, 82);
+    chip(doc, cap(link.suspectStatus || 'under_investigation'), C.navyMd, C.white, MARGIN + CONTENT_W - 92, y + 28, 82);
+
+    const addr = [snap.address?.woreda, snap.address?.region].filter(Boolean).join(', ');
+    const info = [
+      ['Fayda ID', link.citizenFaydaId],
+      ['FN Number', link.citizenFnNumber],
+      ['Gender', cap(snap.gender)],
+      ['Phone', snap.phone],
+      ['Address', addr],
+    ];
+    info.forEach(([lbl, val], ci) => {
+      const cx = textX + (ci % 2) * (CONTENT_W / 2 - 40);
+      const cy = y + 28 + Math.floor(ci / 2) * 14;
+      doc.fontSize(7).font('Helvetica-Bold').fillColor(C.muted)
+         .text(`${lbl}:`, cx, cy, { width: 52, lineBreak: false });
+      doc.fontSize(7).font('Helvetica').fillColor(C.text)
+         .text(val || 'N/A', cx + 54, cy, { width: (CONTENT_W / 2) - 70, lineBreak: false });
+    });
+    if (link.notes) {
+      doc.fontSize(7).font('Helvetica-Oblique').fillColor(C.muted)
+         .text(`Notes: ${link.notes.slice(0, 120)}`, textX, y + 72, { width: CONTENT_W - 82, lineBreak: false });
+    }
+    if (link.evidenceReferences?.length) {
+      doc.fontSize(7).font('Helvetica').fillColor(C.text)
+         .text(`Evidence refs: ${link.evidenceReferences.join(', ')}`, textX, y + 82, { width: CONTENT_W - 82, lineBreak: false });
+    }
+    doc.y = y + rowH;
+  });
+  doc.moveDown(0.5);
+}
+
+function renderOfficialCriminalRecords(doc, c) {
+  const suspects = (c.suspectIds || []).filter((s) => typeof s === 'object');
+  sectionHeader(doc, `7.  Official Criminal Records  (${suspects.length})`, C.red);
+  doc.moveDown(0.3);
+  if (suspects.length === 0) {
+    doc.fontSize(8.5).font('Helvetica').fillColor(C.muted)
+       .text('No official criminal records linked (records are created after commander approves a draft).', MARGIN + 6, doc.y);
     doc.moveDown(0.5);
     return;
   }
   suspects.forEach((s, i) => {
-    ensureSpace(doc, 88);
+    ensureSpace(doc, 100);
     const y = doc.y;
-    doc.rect(MARGIN, y, CONTENT_W, 82).fill(C.redLt);
-    doc.rect(MARGIN, y, 4, 82).fill(C.red);
+    doc.rect(MARGIN, y, CONTENT_W, 94).fill(C.redLt);
+    doc.rect(MARGIN, y, 4, 94).fill(C.red);
 
     doc.fontSize(10).font('Helvetica-Bold').fillColor(C.red)
-       .text(`Suspect ${i + 1}:  ${s.fullName || 'Unknown'}`, MARGIN + 12, y + 7, { width: 290, lineBreak: false });
+       .text(`Record ${i + 1}:  ${s.fullName || 'Unknown'}`, MARGIN + 12, y + 7, { width: 290, lineBreak: false });
     chip(doc, cap(s.wantedStatus || 'unknown'), wantedBg(s.wantedStatus), C.white, MARGIN + CONTENT_W - 88, y + 6, 80);
 
     const cols = [
-      ['National ID', s.nationalId],
-      ['Gender',      cap(s.gender)],
+      ['National ID', s.nationalId || s.fnNumber],
+      ['Gender', cap(s.gender)],
       ['Date of Birth', s.dateOfBirth ? fmtDate(s.dateOfBirth) : 'N/A'],
-      ['Address',     s.address],
+      ['Conviction', cap(s.convictionStatus)],
+      ['Sentence', cap(s.sentenceStatus)],
+      ['Address', s.address],
     ];
     cols.forEach(([lbl, val], ci) => {
       const cx = MARGIN + 12 + (ci % 2) * (CONTENT_W / 2 - 8);
-      const cy = y + 26 + Math.floor(ci / 2) * 18;
+      const cy = y + 26 + Math.floor(ci / 2) * 16;
       doc.fontSize(7.5).font('Helvetica-Bold').fillColor(C.muted)
          .text(lbl + ':', cx, cy, { width: 80, lineBreak: false });
       doc.fontSize(7.5).font('Helvetica').fillColor(C.text)
          .text(val || 'N/A', cx + 82, cy, { width: (CONTENT_W / 2) - 102, lineBreak: false });
     });
-
-    const pdParts = [];
-    if (s.physicalDescription) {
-      const pd = s.physicalDescription;
-      if (pd.height) pdParts.push(`Height: ${pd.height}`);
-      if (pd.weight) pdParts.push(`Weight: ${pd.weight}`);
-      if (pd.distinguishingMarks) pdParts.push(`Marks: ${pd.distinguishingMarks}`);
+    if (s.charges?.length) {
+      doc.fontSize(7.5).font('Helvetica').fillColor(C.text)
+         .text(`Charges: ${s.charges.join(', ')}`, MARGIN + 12, y + 72, { width: CONTENT_W - 24, lineBreak: false });
     }
-    if (s.criminalHistory?.length) pdParts.push(`Prior offenses: ${s.criminalHistory.length}`);
-    if (pdParts.length) {
+    if (s.criminalHistory?.length) {
       doc.fontSize(7.5).font('Helvetica').fillColor(C.muted)
-         .text(pdParts.join('  |  '), MARGIN + 12, y + 64, { width: CONTENT_W - 24, lineBreak: false });
+         .text(`Prior offenses on record: ${s.criminalHistory.length}`, MARGIN + 12, y + 84, { width: CONTENT_W - 24, lineBreak: false });
     }
-    doc.y = y + 88;
+    doc.y = y + 100;
   });
   doc.moveDown(0.5);
 }
 
-function renderPersons(doc, c, persons) {
+function renderCriminalRecordDrafts(doc, drafts) {
+  const all = drafts || [];
+  sectionHeader(doc, `8.  Criminal Record Draft Workflow  (${all.length})`, C.navyMd);
+  doc.moveDown(0.3);
+  if (all.length === 0) {
+    doc.fontSize(8.5).font('Helvetica').fillColor(C.muted)
+       .text('No criminal record drafts were submitted for this case.', MARGIN + 6, doc.y);
+    doc.moveDown(0.5);
+    return;
+  }
+  all.forEach((draft, i) => {
+    const snap = draft.citizenSnapshot || {};
+    const name = snap.fullName || draft.citizenFaydaId;
+    ensureSpace(doc, 72);
+    const y = doc.y;
+    const bg = draft.status === 'approved' ? C.greenLt : draft.status === 'rejected' ? C.redLt : C.xlight;
+    doc.rect(MARGIN, y, CONTENT_W, 66).fill(bg);
+    doc.rect(MARGIN, y, 4, 66).fill(draft.status === 'approved' ? C.green : draft.status === 'rejected' ? C.red : C.navy);
+
+    doc.fontSize(9).font('Helvetica-Bold').fillColor(C.text)
+       .text(`${i + 1}.  ${name}`, MARGIN + 12, y + 6, { width: 300, lineBreak: false });
+    chip(doc, cap(draft.status), draft.status === 'approved' ? C.green : draft.status === 'rejected' ? C.red : C.navy, C.white, MARGIN + CONTENT_W - 84, y + 5, 76);
+
+    const recommender = typeof draft.recommendedByOfficerId === 'object'
+      ? draft.recommendedByOfficerId.fullName : null;
+    doc.fontSize(7.5).font('Helvetica').fillColor(C.text)
+       .text(`Charges: ${(draft.charges || []).join(', ') || 'N/A'}`, MARGIN + 12, y + 24, { width: CONTENT_W - 24, lineBreak: false });
+    doc.fontSize(7.5).font('Helvetica').fillColor(C.muted)
+       .text(`Recommended by: ${recommender || 'N/A'}  |  ${fmt(draft.createdAt)}`, MARGIN + 12, y + 38, { width: CONTENT_W - 24, lineBreak: false });
+    if (draft.evidenceSummary) {
+      doc.fontSize(7.5).font('Helvetica').fillColor(C.text)
+         .text(`Evidence: ${draft.evidenceSummary.slice(0, 100)}`, MARGIN + 12, y + 50, { width: CONTENT_W - 24, lineBreak: false });
+    }
+    if (draft.status === 'rejected' && draft.rejectionReason) {
+      doc.fontSize(7.5).font('Helvetica').fillColor(C.red)
+         .text(`Rejection: ${draft.rejectionReason}`, MARGIN + 12, y + 56, { width: CONTENT_W - 24, lineBreak: false });
+    }
+    doc.y = y + 72;
+  });
+  doc.moveDown(0.5);
+}
+
+function renderPersons(doc, c, persons, personLinks) {
+  const linkAsPerson = (personLinks || [])
+    .filter((l) => l.relationshipType !== 'suspect')
+    .map((l) => ({
+      _id: l._id,
+      fullName: l.citizenSnapshot?.fullName || l.citizenFaydaId,
+      type: l.relationshipType,
+      nationalId: l.citizenFaydaId,
+      phone: l.citizenSnapshot?.phone,
+      address: [l.citizenSnapshot?.address?.woreda, l.citizenSnapshot?.address?.region].filter(Boolean).join(', '),
+      statement: l.notes,
+    }));
+
   const all = [
     ...(persons || []),
     ...(c.personIds || []).filter((p) => typeof p === 'object'),
+    ...linkAsPerson,
   ];
   const seen = new Set();
   const deduped = all.filter((p) => {
@@ -492,7 +629,7 @@ function renderPersons(doc, c, persons) {
     seen.add(k); return true;
   });
 
-  sectionHeader(doc, `7.  Involved Persons — Victims, Witnesses & Others  (${deduped.length})`);
+  sectionHeader(doc, `9.  Involved Persons — Victims, Witnesses & Others  (${deduped.length})`);
   doc.moveDown(0.3);
   if (deduped.length === 0) {
     doc.fontSize(8.5).font('Helvetica').fillColor(C.muted)
@@ -535,25 +672,26 @@ function renderPersons(doc, c, persons) {
 }
 
 function renderTimeline(doc, c, timelineEntries) {
-  const allNotes = [
-    {
-      _id: `open-${c._id}`,
-      text: `Case ${c.caseNumber} was created and registered in the system`,
-      type: 'status_change',
-      user: typeof c.createdBy === 'object' ? c.createdBy : null,
-      createdAt: c.createdAt,
-    },
-    ...(c.notes || []).map((n) => ({
-      _id: n._id?.toString(),
-      text: n.text,
-      type: n.type,
-      user: typeof n.addedBy === 'object' ? n.addedBy : null,
-      createdAt: n.createdAt,
-    })),
-    ...(timelineEntries || []).filter((t) => t.type === 'person_record'),
-  ].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+  const allNotes = (timelineEntries && timelineEntries.length > 0)
+    ? timelineEntries
+    : [
+        {
+          _id: `open-${c._id}`,
+          text: `Case ${c.caseNumber} was created and registered in the system`,
+          type: 'status_change',
+          user: typeof c.createdBy === 'object' ? c.createdBy : null,
+          createdAt: c.createdAt,
+        },
+        ...(c.notes || []).map((n) => ({
+          _id: n._id?.toString(),
+          text: n.text,
+          type: n.type,
+          user: typeof n.addedBy === 'object' ? n.addedBy : null,
+          createdAt: n.createdAt,
+        })),
+      ].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
 
-  sectionHeader(doc, `8.  Investigation Timeline  (${allNotes.length} entries)`);
+  sectionHeader(doc, `10.  Investigation Timeline  (${allNotes.length} entries)`);
   doc.moveDown(0.3);
   if (allNotes.length === 0) {
     doc.fontSize(8.5).font('Helvetica').fillColor(C.muted).text('No timeline entries.', MARGIN + 6, doc.y);
@@ -591,16 +729,21 @@ function renderTimeline(doc, c, timelineEntries) {
   doc.moveDown(0.5);
 }
 
-function renderClosureSummary(doc, c) {
-  sectionHeader(doc, '9.  Closure Summary', C.green);
+function renderClosureSummary(doc, c, extras = {}) {
+  sectionHeader(doc, '11.  Closure Summary', C.green);
   doc.moveDown(0.3);
 
-  // Stats tiles
+  const nidSuspectCount = (extras.personLinks || []).filter((l) => l.relationshipType === 'suspect').length;
+  const draftCount = (extras.criminalDrafts || []).length;
+  const approvedDrafts = (extras.criminalDrafts || []).filter((d) => d.status === 'approved').length;
+
   const stats = [
     ['Officers Involved',   (c.assignedOfficerIds || []).length],
     ['Evidence Items',      (c.evidenceIds  || []).length],
-    ['Suspects Linked',     (c.suspectIds   || []).length],
-    ['Investigation Notes', (c.notes        || []).length],
+    ['NID Suspects',        nidSuspectCount],
+    ['Official Records',    (c.suspectIds   || []).length],
+    ['Record Drafts',       `${approvedDrafts}/${draftCount}`],
+    ['Timeline Events',     (extras.timelineCount || (c.notes || []).length)],
   ];
   const sW = CONTENT_W / stats.length;
   ensureSpace(doc, 52);
@@ -683,16 +826,24 @@ function addFooters(doc, caseNumber, totalPages) {
  * Generate a colorised case closure PDF report.
  * @param {Object} caseDoc   Populated case document
  * @param {Array}  persons   Person records linked to this case
- * @param {Array}  timeline  Timeline entries from /cases/:id/timeline
+ * @param {Array}  timeline  Full timeline entries (notes + audit events)
+ * @param {Object} extras    { personLinks, criminalDrafts }
  * @returns {Promise<Buffer>}
  */
-async function generateCaseClosureReport(caseDoc, persons = [], timeline = []) {
-  // Pre-fetch all media images (before opening the PDF stream)
+async function generateCaseClosureReport(caseDoc, persons = [], timeline = [], extras = {}) {
+  const { personLinks = [], criminalDrafts = [] } = extras;
+
   const allMediaUrls = [
     ...(caseDoc.mediaUrls || []),
     ...(caseDoc.evidenceIds || [])
       .filter((e) => typeof e === 'object')
       .flatMap((ev) => ev.mediaUrls || []),
+    ...(caseDoc.suspectIds || [])
+      .filter((s) => typeof s === 'object')
+      .map((s) => resolveMediaUrl(s.photo)),
+    ...(personLinks || [])
+      .filter((l) => l.relationshipType === 'suspect')
+      .map((l) => suspectPhotoUrl(l)),
   ].filter(Boolean);
 
   const imageCache = {};
@@ -713,7 +864,7 @@ async function generateCaseClosureReport(caseDoc, persons = [], timeline = []) {
         });
       });
 
-      sectionHeader(doc, `10.  Attached Photos & Media  (${allUrls.length} file${allUrls.length !== 1 ? 's' : ''})`);
+      sectionHeader(doc, `12.  Attached Photos & Media  (${allUrls.length} file${allUrls.length !== 1 ? 's' : ''})`);
       doc.moveDown(0.3);
 
       if (allUrls.length === 0) {
@@ -796,10 +947,16 @@ async function generateCaseClosureReport(caseDoc, persons = [], timeline = []) {
         renderLocation(doc, caseDoc);
         renderOfficers(doc, caseDoc);
         renderEvidence(doc, caseDoc);
-        renderSuspects(doc, caseDoc);
-        renderPersons(doc, caseDoc, persons);
+        renderInvestigationSuspects(doc, personLinks, imageCache);
+        renderOfficialCriminalRecords(doc, caseDoc);
+        renderCriminalRecordDrafts(doc, criminalDrafts);
+        renderPersons(doc, caseDoc, persons, personLinks);
         renderTimeline(doc, caseDoc, timeline);
-        renderClosureSummary(doc, caseDoc);
+        renderClosureSummary(doc, caseDoc, {
+          personLinks,
+          criminalDrafts,
+          timelineCount: timeline.length,
+        });
         renderMedia(doc);
 
         // Footers

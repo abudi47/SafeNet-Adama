@@ -16,6 +16,7 @@ import {
   Shield,
   Package,
   UserSearch,
+  UserPlus,
   Heart,
   Building2,
   MessageSquare,
@@ -27,13 +28,16 @@ import {
   Search as SearchIcon,
   QrCode,
   Edit,
-    Upload,
-    X,
-    HardDrive,
-    Loader2,
-    Trash2,
+  Upload,
+  X,
+  HardDrive,
+  Loader2,
+  Trash2,
+  Star,
+  Fingerprint,
 } from "lucide-react"
-import { casesAPI, usersAPI, evidenceAPI, criminalRecordsAPI, personsAPI } from "@/lib/api"
+import { casesAPI, usersAPI, evidenceAPI, personsAPI, criminalRecordDraftsAPI } from "@/lib/api"
+import { SuspectInvestigationPanel } from "@/components/cases/SuspectInvestigationPanel"
 import {
   getStatusColor,
   getPriorityColor,
@@ -80,7 +84,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import type { Case, User, Station, Evidence, CriminalRecord, Person } from "@/types"
+import type { Case, User, Station, Evidence, CriminalRecord, Person, CasePersonLink, CitizenRecord, CriminalRecordDraft } from "@/types"
 
 interface TimelineEntry {
   _id: string
@@ -139,7 +143,14 @@ function getTimelineIcon(type: string) {
     case "status_change":
       return RotateCcw
     case "person_record":
+    case "suspect_linked":
       return UserIcon
+    case "suspect_classification":
+    case "suspect_mugshot":
+      return Star
+    case "criminal_draft":
+    case "criminal_record":
+      return Shield
     case "note":
     case "general":
     case "investigation_update":
@@ -177,12 +188,20 @@ export default function CaseDetailPage() {
   const [evidenceFiles, setEvidenceFiles] = useState<File[]>([])
   const evidenceFileRef = useRef<HTMLInputElement>(null)
 
-  const [suspectDialogOpen, setSuspectDialogOpen] = useState(false)
-  const [suspectSearch, setSuspectSearch] = useState("")
-  const [suspectResults, setSuspectResults] = useState<CriminalRecord[]>([])
-  const [suspectSearching, setSuspectSearching] = useState(false)
-  const [selectedSuspects, setSelectedSuspects] = useState<string[]>([])
-  const [linkingSuspects, setLinkingSuspects] = useState(false)
+  // Link Person dialog (replaces old "Link Suspect" flow)
+  const [linkPersonOpen, setLinkPersonOpen] = useState(false)
+  const [nidQuery, setNidQuery] = useState("")
+  const [nidResults, setNidResults] = useState<CitizenRecord[]>([])
+  const [nidSearching, setNidSearching] = useState(false)
+  const [nidSearchError, setNidSearchError] = useState<string | null>(null)
+  const [selectedCitizen, setSelectedCitizen] = useState<CitizenRecord | null>(null)
+  const [linkRelType, setLinkRelType] = useState("suspect")
+  const [linkNotes, setLinkNotes] = useState("")
+  const [linkingPerson, setLinkingPerson] = useState(false)
+  // Case person links from the CasePersonLink collection (NID-backed)
+  const [personLinks, setPersonLinks] = useState<CasePersonLink[]>([])
+  const [personLinksLoading, setPersonLinksLoading] = useState(false)
+  const [criminalDrafts, setCriminalDrafts] = useState<CriminalRecordDraft[]>([])
 
   const [assignOpen, setAssignOpen] = useState(false)
   const [officers, setOfficers] = useState<User[]>([])
@@ -275,10 +294,43 @@ export default function CaseDetailPage() {
     }
   }, [id])
 
+  const fetchPersonLinks = useCallback(async () => {
+    if (!id) return
+    setPersonLinksLoading(true)
+    try {
+      const { data } = await casesAPI.getPersonLinks(id)
+      const rows = Array.isArray(data?.data) ? data.data : []
+      setPersonLinks(rows)
+    } catch {
+      // Non-fatal — page still works without personLinks
+    } finally {
+      setPersonLinksLoading(false)
+    }
+  }, [id])
+
+  const fetchCriminalDrafts = useCallback(async () => {
+    if (!id) return
+    try {
+      const { data } = await criminalRecordDraftsAPI.list({ caseId: id, limit: 50 })
+      setCriminalDrafts(Array.isArray(data?.data) ? data.data : [])
+    } catch {
+      setCriminalDrafts([])
+    }
+  }, [id])
+
+  const refreshInvestigation = useCallback(() => {
+    fetchPersonLinks()
+    fetchCriminalDrafts()
+    fetchCase()
+    fetchTimeline()
+  }, [fetchPersonLinks, fetchCriminalDrafts, fetchCase, fetchTimeline])
+
   useEffect(() => {
     fetchCase()
     fetchTimeline()
-  }, [fetchCase, fetchTimeline])
+    fetchPersonLinks()
+    fetchCriminalDrafts()
+  }, [fetchCase, fetchTimeline, fetchPersonLinks, fetchCriminalDrafts])
 
   async function handleAddNote() {
     if (!id || !noteText.trim()) return
@@ -321,37 +373,60 @@ export default function CaseDetailPage() {
     }
   }
 
-  async function searchSuspects() {
-    if (!suspectSearch.trim()) return
-    setSuspectSearching(true)
+  async function handleNidSearch() {
+    const q = nidQuery.trim()
+    if (!q || q.length < 2) return
+    setNidSearching(true)
+    setNidResults([])
+    setNidSearchError(null)
     try {
-      const res = await criminalRecordsAPI.list({ search: suspectSearch.trim(), limit: 20 })
-      const payload = res.data
-      const records: CriminalRecord[] = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : []
-      const existingIds = new Set(suspects.map((s) => s._id))
-      setSuspectResults(records.filter((r) => !existingIds.has(r._id)))
-    } catch {
-      toast({ title: "Search failed", variant: "destructive" })
+      const { data } = await casesAPI.citizenSearch(q)
+      const results: CitizenRecord[] = Array.isArray(data?.data) ? data.data : []
+      setNidResults(results)
+      if (results.length === 0) {
+        toast({ title: "No citizens found", description: "Try a different name, Fayda ID, or FN Number.", variant: "destructive" })
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || "Could not reach the National ID service."
+      setNidSearchError(msg)
+      toast({ title: "Search failed", description: msg, variant: "destructive" })
     } finally {
-      setSuspectSearching(false)
+      setNidSearching(false)
     }
   }
 
-  async function handleLinkSuspects() {
-    if (!id || selectedSuspects.length === 0) return
-    setLinkingSuspects(true)
+  async function handleLinkPerson() {
+    if (!id || !selectedCitizen) return
+    setLinkingPerson(true)
     try {
-      await casesAPI.linkSuspects(id, selectedSuspects)
-      toast({ title: "Suspects linked to case", variant: "success" })
-      setSuspectDialogOpen(false)
-      setSelectedSuspects([])
-      setSuspectSearch("")
-      setSuspectResults([])
-      fetchCase()
-    } catch {
-      toast({ title: "Failed to link suspects", variant: "destructive" })
+      await casesAPI.linkPerson(id, {
+        citizenFaydaId: selectedCitizen.faydaId,
+        citizenFnNumber: selectedCitizen.fnNumber,
+        relationshipType: linkRelType,
+        notes: linkNotes.trim() || undefined,
+      })
+      const roleLabel = linkRelType.charAt(0).toUpperCase() + linkRelType.slice(1)
+      toast({ title: `${selectedCitizen.fullName} linked as ${roleLabel}`, variant: "success" })
+      setLinkPersonOpen(false)
+      setNidQuery(""); setNidResults([]); setSelectedCitizen(null)
+      setLinkRelType("suspect"); setLinkNotes("")
+      refreshInvestigation()
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || "Failed to link person."
+      toast({ title: "Error", description: msg, variant: "destructive" })
     } finally {
-      setLinkingSuspects(false)
+      setLinkingPerson(false)
+    }
+  }
+
+  async function handleRemovePersonLink(linkId: string, name: string) {
+    if (!id) return
+    try {
+      await casesAPI.removePersonLink(id, linkId)
+      toast({ title: `${name} removed from case`, variant: "success" })
+      refreshInvestigation()
+    } catch {
+      toast({ title: "Failed to remove link", variant: "destructive" })
     }
   }
 
@@ -529,6 +604,8 @@ export default function CaseDetailPage() {
       o.fullName.toLowerCase().includes(officerSearch.toLowerCase()) ||
       o.badgeNumber.toLowerCase().includes(officerSearch.toLowerCase()),
   )
+  const isCommanderOrAdmin = user?.role === "admin" || user?.role === "commander"
+  const nidSuspects = personLinks.filter((l) => l.relationshipType === "suspect")
 
   return (
     <motion.div
@@ -733,10 +810,10 @@ export default function CaseDetailPage() {
                 Evidence{evidenceItems.length > 0 && ` (${evidenceItems.length})`}
               </TabsTrigger>
               <TabsTrigger value="suspects">
-                Suspects{suspects.length > 0 && ` (${suspects.length})`}
+                Suspects{(suspects.length + personLinks.filter(l => l.relationshipType === 'suspect').length) > 0 && ` (${suspects.length + personLinks.filter(l => l.relationshipType === 'suspect').length})`}
               </TabsTrigger>
               <TabsTrigger value="people">
-                People{(persons.length + suspects.length) > 0 && ` (${persons.length + suspects.length})`}
+                People{(persons.length + personLinks.length) > 0 && ` (${persons.length + personLinks.length})`}
               </TabsTrigger>
             </TabsList>
 
@@ -1107,239 +1184,198 @@ export default function CaseDetailPage() {
               </Dialog>
             </TabsContent>
 
-            {/* Suspects Tab */}
+            {/* Suspects Tab — classification, drafts, commander approval */}
             <TabsContent value="suspects" className="space-y-4 pt-4">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">
-                  {suspects.length} suspect{suspects.length !== 1 ? "s" : ""} linked
+                  {suspects.length + nidSuspects.length} suspect{suspects.length + nidSuspects.length !== 1 ? "s" : ""} linked
+                  {criminalDrafts.filter((d) => d.status === "pending").length > 0 &&
+                    ` · ${criminalDrafts.filter((d) => d.status === "pending").length} draft(s) pending approval`}
                 </p>
-                {["admin", "commander", "investigator"].includes(user?.role || "") && (
-                  <Button size="sm" onClick={() => setSuspectDialogOpen(true)}>
-                    <Plus className="mr-2 h-4 w-4" />
+                {["admin", "commander", "investigator", "officer"].includes(user?.role || "") && (
+                  <Button size="sm" onClick={() => { setLinkRelType("suspect"); setLinkPersonOpen(true) }}>
+                    <UserPlus className="mr-2 h-4 w-4" />
                     Link Suspect
                   </Button>
                 )}
               </div>
-              {suspects.length === 0 ? (
-                <Card>
-                  <CardContent className="flex flex-col items-center py-12">
-                    <UserSearch className="mb-3 h-10 w-10 text-muted-foreground/50" />
-                    <p className="text-sm text-muted-foreground">
-                      No suspects linked to this case.
-                    </p>
-                  </CardContent>
-                </Card>
+              {personLinksLoading ? (
+                <Skeleton className="h-48 w-full" />
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {suspects.map((suspect) => (
-                    <Link key={suspect._id} to={`/criminal-records/${suspect._id}`} className="block transition-transform hover:scale-[1.01]">
-                      <Card className="h-full cursor-pointer hover:border-primary/30">
-                        <CardContent className="pt-6">
-                          <div className="flex items-start justify-between">
-                            <div className="space-y-1">
-                              <p className="font-medium">{suspect.fullName}</p>
-                              <p className="text-xs text-muted-foreground">
-                                NID: {suspect.nationalId}
-                              </p>
-                              {suspect.gender && (
-                                <p className="text-xs capitalize text-muted-foreground">
-                                  {suspect.gender}
-                                </p>
-                              )}
-                            </div>
-                            <Badge
-                              variant="outline"
-                              className={
-                                suspect.wantedStatus === "wanted"
-                                  ? "border-destructive/30 bg-destructive/15 text-destructive"
-                                  : suspect.wantedStatus === "missing"
-                                    ? "border-warning/30 bg-warning/15 text-warning"
-                                    : "border-success/30 bg-success/15 text-success"
-                              }
-                            >
-                              {label(suspect.wantedStatus)}
-                            </Badge>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </Link>
-                  ))}
-                </div>
+                <SuspectInvestigationPanel
+                  caseId={id!}
+                  caseData={caseData}
+                  nidSuspects={nidSuspects}
+                  legacySuspects={suspects}
+                  drafts={criminalDrafts}
+                  canManage={canManage}
+                  isCommanderOrAdmin={isCommanderOrAdmin}
+                  onRefresh={refreshInvestigation}
+                />
               )}
-
-              {/* Link Suspect Dialog */}
-              <Dialog open={suspectDialogOpen} onOpenChange={(open) => { setSuspectDialogOpen(open); if (!open) { setSelectedSuspects([]); setSuspectResults([]); setSuspectSearch("") } }}>
-                <DialogContent className="sm:max-w-lg">
-                  <DialogHeader>
-                    <DialogTitle>Link Suspect to Case</DialogTitle>
-                    <DialogDescription>
-                      Search criminal records and link suspects to {caseData.caseNumber}
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="flex gap-2">
-                      <Input
-                        placeholder="Search by name or national ID..."
-                        value={suspectSearch}
-                        onChange={(e) => setSuspectSearch(e.target.value)}
-                        onKeyDown={(e) => { if (e.key === "Enter") searchSuspects() }}
-                      />
-                      <Button variant="outline" onClick={searchSuspects} disabled={suspectSearching || !suspectSearch.trim()}>
-                        {suspectSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <SearchIcon className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                    {suspectResults.length > 0 && (
-                      <div className="max-h-64 space-y-2 overflow-y-auto">
-                        {suspectResults.map((record) => {
-                          const isSelected = selectedSuspects.includes(record._id)
-                          return (
-                            <div
-                              key={record._id}
-                              onClick={() => setSelectedSuspects((prev) => isSelected ? prev.filter((id) => id !== record._id) : [...prev, record._id])}
-                              className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors ${isSelected ? "border-primary bg-primary/5" : "hover:bg-muted/50"}`}
-                            >
-                              <Checkbox checked={isSelected} />
-                              <div className="flex-1 space-y-0.5">
-                                <p className="text-sm font-medium">{record.fullName}</p>
-                                <p className="text-xs text-muted-foreground">NID: {record.nationalId}</p>
-                              </div>
-                              <Badge
-                                variant="outline"
-                                className={
-                                  record.wantedStatus === "wanted"
-                                    ? "border-destructive/30 bg-destructive/15 text-destructive"
-                                    : record.wantedStatus === "missing"
-                                      ? "border-warning/30 bg-warning/15 text-warning"
-                                      : "border-success/30 bg-success/15 text-success"
-                                }
-                              >
-                                {label(record.wantedStatus)}
-                              </Badge>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
-                    {suspectSearch && suspectResults.length === 0 && !suspectSearching && (
-                      <p className="py-4 text-center text-sm text-muted-foreground">
-                        No matching criminal records found. You can create one from the <Link to="/criminal-records" className="text-primary underline">Criminal Records</Link> page.
-                      </p>
-                    )}
-                  </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setSuspectDialogOpen(false)}>Cancel</Button>
-                    <Button onClick={handleLinkSuspects} disabled={linkingSuspects || selectedSuspects.length === 0}>
-                      {linkingSuspects && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      Link {selectedSuspects.length > 0 ? `(${selectedSuspects.length})` : ""}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
             </TabsContent>
 
-            {/* People Tab — sub-filtered by type */}
+            {/* People Tab */}
             <TabsContent value="people" className="space-y-4 pt-4">
               {(() => {
-                const allPeople = [...persons, ...suspects.map((s) => ({ ...s, type: "suspect" as const, phone: undefined, address: s.address, statement: undefined }))]
-                const types = ["all", "victim", "witness", "complainant", "suspect", "relative"] as const
-                const [peopleFilter, setPeopleFilter] = [peopleTypeFilter, setPeopleTypeFilter]
-                const filtered = peopleFilter === "all" ? allPeople : allPeople.filter((p) => p.type === peopleFilter)
-                const typeCounts = types.reduce((acc, t) => {
-                  acc[t] = t === "all" ? allPeople.length : allPeople.filter((p) => p.type === t).length
-                  return acc
-                }, {} as Record<string, number>)
+                const ROLE_TYPES = ["all", "suspect", "witness", "victim", "complainant", "relative", "informant", "associate", "other"] as const
+                const [roleFilter, setRoleFilter] = [peopleTypeFilter, setPeopleTypeFilter]
+
+                // NID-linked persons (primary source)
+                const filteredLinks = roleFilter === "all"
+                  ? personLinks
+                  : personLinks.filter((l) => l.relationshipType === roleFilter)
+
+                // Legacy Person records
+                const filteredLegacy = roleFilter === "all"
+                  ? persons
+                  : persons.filter((p) => p.type === roleFilter)
+
+                const roleBadgeClass = (type: string) => {
+                  switch (type) {
+                    case "suspect": return "bg-destructive/15 text-destructive border-destructive/30"
+                    case "victim": return "bg-orange-500/15 text-orange-600 border-orange-500/30"
+                    case "witness": return "bg-blue-500/15 text-blue-600 border-blue-500/30"
+                    case "complainant": return "bg-purple-500/15 text-purple-600 border-purple-500/30"
+                    case "informant": return "bg-yellow-500/15 text-yellow-700 border-yellow-500/30"
+                    default: return "bg-muted/60 text-muted-foreground"
+                  }
+                }
+
+                const totalForFilter = filteredLinks.length + filteredLegacy.length
 
                 return (
                   <>
-                    <div className="flex flex-wrap gap-1.5">
-                      {types.map((t) => (
-                        <Button
-                          key={t}
-                          variant={peopleFilter === t ? "default" : "outline"}
-                          size="sm"
-                          className="h-7 text-xs capitalize"
-                          onClick={() => setPeopleFilter(t)}
-                        >
-                          {t === "all" ? "All" : t}
-                          {typeCounts[t] > 0 && (
-                            <span className="ml-1.5 tabular-nums text-[10px] opacity-70">
-                              {typeCounts[t]}
-                            </span>
-                          )}
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm text-muted-foreground">
+                        {persons.length + personLinks.length} person{(persons.length + personLinks.length) !== 1 ? "s" : ""} linked
+                      </p>
+                      {["admin", "commander", "investigator", "officer"].includes(user?.role || "") && (
+                        <Button size="sm" onClick={() => { setLinkRelType("witness"); setLinkPersonOpen(true) }}>
+                          <UserPlus className="mr-2 h-4 w-4" />
+                          Link Person
                         </Button>
-                      ))}
+                      )}
                     </div>
 
-                    {filtered.length === 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {ROLE_TYPES.map((t) => {
+                        const count = t === "all"
+                          ? persons.length + personLinks.length
+                          : personLinks.filter((l) => l.relationshipType === t).length + persons.filter((p) => p.type === t).length
+                        return (
+                          <Button
+                            key={t}
+                            variant={roleFilter === t ? "default" : "outline"}
+                            size="sm"
+                            className="h-7 text-xs capitalize"
+                            onClick={() => setRoleFilter(t)}
+                          >
+                            {t === "all" ? "All" : t}
+                            {count > 0 && <span className="ml-1.5 tabular-nums text-[10px] opacity-70">{count}</span>}
+                          </Button>
+                        )
+                      })}
+                    </div>
+
+                    {totalForFilter === 0 ? (
                       <Card>
                         <CardContent className="flex flex-col items-center py-12">
                           <Heart className="mb-3 h-10 w-10 text-muted-foreground/50" />
                           <p className="text-sm text-muted-foreground">
-                            {peopleFilter === "all"
-                              ? "No persons linked to this case."
-                              : `No ${peopleFilter}s linked to this case.`}
+                            {roleFilter === "all" ? "No persons linked to this case." : `No ${roleFilter}s linked to this case.`}
                           </p>
+                          <Button variant="outline" size="sm" className="mt-3" onClick={() => { setLinkRelType(roleFilter === "all" ? "witness" : roleFilter); setLinkPersonOpen(true) }}>
+                            <UserPlus className="mr-2 h-4 w-4" />
+                            Link Person
+                          </Button>
                         </CardContent>
                       </Card>
                     ) : (
                       <div className="grid gap-3 sm:grid-cols-2">
-                        {filtered.map((person) => (
+                        {/* NID-linked persons */}
+                        {filteredLinks.map((link) => {
+                          const snap = link.citizenSnapshot
+                          return (
+                            <Card key={link._id} className="hover:border-primary/30">
+                              <CardContent className="pt-4">
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0 flex-1 space-y-1">
+                                    <p className="truncate font-medium">{snap?.fullName ?? link.citizenFaydaId}</p>
+                                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                                      <Fingerprint className="h-3 w-3" />
+                                      {link.citizenFaydaId}
+                                      {link.citizenFnNumber && ` · ${link.citizenFnNumber}`}
+                                    </p>
+                                    {snap?.phone && (
+                                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <Phone className="h-3 w-3" />{snap.phone}
+                                      </p>
+                                    )}
+                                    {snap?.address?.woreda && (
+                                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <MapPin className="h-3 w-3" />
+                                        {[snap.address.woreda, snap.address.region].filter(Boolean).join(", ")}
+                                      </p>
+                                    )}
+                                    {link.notes && (
+                                      <p className="mt-1 text-xs text-muted-foreground line-clamp-2 italic">"{link.notes}"</p>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                                    <Badge variant="outline" className={`text-[10px] capitalize ${roleBadgeClass(link.relationshipType)}`}>
+                                      {link.relationshipType}
+                                    </Badge>
+                                    {canManage && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                                        onClick={() => handleRemovePersonLink(link._id, snap?.fullName ?? link.citizenFaydaId)}
+                                      >
+                                        <X className="h-3.5 w-3.5" />
+                                      </Button>
+                                    )}
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          )
+                        })}
+
+                        {/* Legacy Person records */}
+                        {filteredLegacy.map((person) => (
                           <Card key={person._id}>
-                            <CardContent className="pt-6">
-                              <div className="flex items-start justify-between">
-                                <div className="space-y-1">
-                                  <p className="font-medium">{person.fullName}</p>
-                                  {"phone" in person && person.phone && (
+                            <CardContent className="pt-4">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1 space-y-1">
+                                  <p className="truncate font-medium">{person.fullName}</p>
+                                  {person.phone && (
                                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                                      <Phone className="h-3 w-3" />
-                                      {person.phone}
+                                      <Phone className="h-3 w-3" />{person.phone}
                                     </p>
                                   )}
-                                  {"address" in person && person.address && (
+                                  {person.address && (
                                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                                      <MapPin className="h-3 w-3" />
-                                      {person.address}
+                                      <MapPin className="h-3 w-3" />{person.address}
                                     </p>
                                   )}
-                                  {"nationalId" in person && person.nationalId && (
+                                  {person.nationalId && (
                                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                                      <IdCard className="h-3 w-3" />
-                                      {person.nationalId}
+                                      <IdCard className="h-3 w-3" />{person.nationalId}
                                     </p>
+                                  )}
+                                  {person.statement && (
+                                    <>
+                                      <Separator className="my-2" />
+                                      <p className="text-xs text-muted-foreground line-clamp-3">{person.statement}</p>
+                                    </>
                                   )}
                                 </div>
-                                <Badge
-                                  variant={person.type === "suspect" ? "destructive" : "secondary"}
-                                  className="capitalize"
-                                >
+                                <Badge variant="outline" className={`text-[10px] capitalize shrink-0 ${roleBadgeClass(person.type)}`}>
                                   {person.type}
                                 </Badge>
                               </div>
-                              {"statement" in person && person.statement && (
-                                <>
-                                  <Separator className="my-3" />
-                                  <p className="text-xs text-muted-foreground line-clamp-3">
-                                    {person.statement}
-                                  </p>
-                                </>
-                              )}
-                              {"wantedStatus" in person && person.type === "suspect" && (
-                                <>
-                                  <Separator className="my-3" />
-                                  <Badge
-                                    variant="outline"
-                                    className={
-                                      (person as any).wantedStatus === "wanted"
-                                        ? "border-destructive/30 bg-destructive/15 text-destructive"
-                                        : (person as any).wantedStatus === "missing"
-                                          ? "border-warning/30 bg-warning/15 text-warning"
-                                          : "border-success/30 bg-success/15 text-success"
-                                    }
-                                  >
-                                    {label((person as any).wantedStatus)}
-                                  </Badge>
-                                </>
-                              )}
                             </CardContent>
                           </Card>
                         ))}
@@ -1349,6 +1385,150 @@ export default function CaseDetailPage() {
                 )
               })()}
             </TabsContent>
+
+            {/* Link Person Dialog — shared across Suspects & People tabs */}
+            <Dialog
+              open={linkPersonOpen}
+              onOpenChange={(open) => {
+                setLinkPersonOpen(open)
+                if (!open) {
+                  setNidQuery(""); setNidResults([]); setSelectedCitizen(null)
+                  setLinkRelType("suspect"); setLinkNotes(""); setNidSearchError(null)
+                }
+              }}
+            >
+              <DialogContent className="sm:max-w-lg">
+                <DialogHeader>
+                  <DialogTitle>Link Person to Case</DialogTitle>
+                  <DialogDescription>
+                    Search the National ID database and link a citizen to {caseData.caseNumber}
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-4">
+                  {/* NID Search */}
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Name, Fayda ID (FYD-...), or FN Number (FN-)..."
+                      value={nidQuery}
+                      onChange={(e) => setNidQuery(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleNidSearch() }}
+                      autoFocus
+                    />
+                    <Button
+                      variant="outline"
+                      onClick={handleNidSearch}
+                      disabled={nidSearching || nidQuery.trim().length < 2}
+                    >
+                      {nidSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <SearchIcon className="h-4 w-4" />}
+                    </Button>
+                  </div>
+
+                  {/* Search results */}
+                  {nidResults.length > 0 && (
+                    <div className="max-h-52 space-y-1.5 overflow-y-auto rounded-md border p-1.5">
+                      {nidResults.map((citizen) => {
+                        const isSelected = selectedCitizen?.faydaId === citizen.faydaId
+                        return (
+                          <div
+                            key={citizen.faydaId}
+                            onClick={() => setSelectedCitizen(isSelected ? null : citizen)}
+                            className={`flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 transition-colors select-none ${
+                              isSelected ? "border-primary bg-primary/5" : "hover:bg-muted/50 border-transparent"
+                            }`}
+                          >
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                              {getInitials(citizen.fullName)}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium">{citizen.fullName}</p>
+                              <p className="truncate text-xs text-muted-foreground">
+                                {citizen.faydaId}
+                                {citizen.gender ? ` · ${citizen.gender}` : ""}
+                                {citizen.address?.woreda ? ` · ${citizen.address.woreda}` : ""}
+                                {citizen.address?.region ? `, ${citizen.address.region}` : ""}
+                              </p>
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className={`shrink-0 text-[10px] capitalize ${
+                                citizen.verificationStatus === "active"
+                                  ? "border-success/30 bg-success/15 text-success"
+                                  : citizen.verificationStatus === "suspended"
+                                    ? "border-warning/30 bg-warning/15 text-warning"
+                                    : "border-destructive/30 bg-destructive/15 text-destructive"
+                              }`}
+                            >
+                              {citizen.verificationStatus}
+                            </Badge>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {nidSearchError && !nidSearching && (
+                    <p className="py-2 text-center text-sm text-destructive">
+                      {nidSearchError}
+                    </p>
+                  )}
+                  {nidQuery.trim().length >= 2 && nidResults.length === 0 && !nidSearching && !nidSearchError && (
+                    <p className="py-2 text-center text-sm text-muted-foreground">
+                      No citizens found in the National ID database.
+                    </p>
+                  )}
+
+                  {selectedCitizen && (
+                    <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
+                      <UserPlus className="h-4 w-4 shrink-0 text-primary" />
+                      <p className="flex-1 truncate text-sm font-medium text-primary">{selectedCitizen.fullName}</p>
+                      <button onClick={() => setSelectedCitizen(null)} className="text-muted-foreground hover:text-foreground">
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Relationship type */}
+                  <div className="space-y-1.5">
+                    <Label>Role in this case</Label>
+                    <Select value={linkRelType} onValueChange={setLinkRelType}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="suspect">Suspect</SelectItem>
+                        <SelectItem value="witness">Witness</SelectItem>
+                        <SelectItem value="victim">Victim</SelectItem>
+                        <SelectItem value="complainant">Complainant</SelectItem>
+                        <SelectItem value="relative">Relative</SelectItem>
+                        <SelectItem value="informant">Informant</SelectItem>
+                        <SelectItem value="associate">Associate</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Notes */}
+                  <div className="space-y-1.5">
+                    <Label>Notes <span className="text-muted-foreground">(optional)</span></Label>
+                    <Textarea
+                      placeholder="Add investigation notes about this person's involvement..."
+                      value={linkNotes}
+                      onChange={(e) => setLinkNotes(e.target.value)}
+                      rows={2}
+                    />
+                  </div>
+                </div>
+
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setLinkPersonOpen(false)}>Cancel</Button>
+                  <Button onClick={handleLinkPerson} disabled={linkingPerson || !selectedCitizen}>
+                    {linkingPerson && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Link as {label(linkRelType)}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </Tabs>
         </div>
 

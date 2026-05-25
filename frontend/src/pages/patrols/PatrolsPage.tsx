@@ -13,7 +13,7 @@ import {
   Users,
   Crosshair,
 } from "lucide-react"
-import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from "react-leaflet"
+import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, useMap } from "react-leaflet"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useAuth } from "@/contexts/AuthContext"
@@ -119,6 +119,47 @@ const patrolIcon = new L.Icon({
 })
 
 const ROUTE_COLORS = ["#2563eb", "#16a34a", "#dc2626", "#9333ea", "#ea580c", "#0891b2"]
+const PATROL_ANIMATION_STEP_MS = 1400
+const PATROL_MOCK_ROUTE_POINTS = 12
+
+type PatrolTrack = {
+  patrol: PatrolLog
+  positions: [number, number][]
+  color: string
+  isLive: boolean
+  isMockRoute: boolean
+  animationOffset: number
+}
+
+function hashString(value: string) {
+  let hash = 0
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) >>> 0
+  }
+  return hash
+}
+
+function buildMockRoute(anchor: [number, number], seed: number): [number, number][] {
+  const seedAngle = (seed % 360) * (Math.PI / 180)
+  const latRadius = 0.0011 + (seed % 5) * 0.00012
+  const lngRadius = 0.00135 + ((seed >> 3) % 5) * 0.00012
+
+  const route = Array.from({ length: PATROL_MOCK_ROUTE_POINTS }, (_, index) => {
+    const angle = (index / PATROL_MOCK_ROUTE_POINTS) * Math.PI * 2
+    const wobble = Math.sin(angle * 3 + seedAngle) * 0.00018
+    const lat = anchor[0] + Math.sin(angle + seedAngle / 8) * latRadius + Math.sin(angle * 2 + seedAngle) * 0.00012
+    const lng = anchor[1] + Math.cos(angle + seedAngle / 10) * lngRadius + wobble
+    return [lat, lng] as [number, number]
+  })
+
+  return [...route, route[0]]
+}
+
+function getPatrolAnchor(patrol: PatrolLog): [number, number] {
+  const fallbackPoint = patrol.route?.[0]
+  if (fallbackPoint) return [fallbackPoint.lat, fallbackPoint.lng]
+  return ADAMA_CENTER
+}
 
 function FitBounds({ bounds }: { bounds: L.LatLngBoundsExpression | null }) {
   const map = useMap()
@@ -129,21 +170,47 @@ function FitBounds({ bounds }: { bounds: L.LatLngBoundsExpression | null }) {
 }
 
 function PatrolMap({ patrols }: { patrols: PatrolLog[] }) {
-  const markers = useMemo(() => {
+  const [animationTick, setAnimationTick] = useState(0)
+
+  const tracks = useMemo<PatrolTrack[]>(() => {
     return patrols
-      .filter((p) => p.route && p.route.length > 0)
-      .map((p, idx) => ({
-        patrol: p,
-        positions: p.route!.map((r) => [r.lat, r.lng] as [number, number]),
-        color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
-      }))
+      .filter((patrol) => patrol.status === "active" || (patrol.route?.length ?? 0) > 0)
+      .map((patrol, idx) => {
+        const realPositions = (patrol.route ?? [])
+          .map((point) => [Number(point.lat), Number(point.lng)] as [number, number])
+          .filter(([lat, lng]) => Number.isFinite(lat) && Number.isFinite(lng))
+
+        const isLive = patrol.status === "active"
+        const isMockRoute = isLive && realPositions.length < 2
+        const seed = hashString(String(patrol._id))
+        const positions = isMockRoute ? buildMockRoute(getPatrolAnchor(patrol), seed) : realPositions
+
+        return {
+          patrol,
+          positions: positions.length > 0 ? positions : [getPatrolAnchor(patrol)],
+          color: ROUTE_COLORS[idx % ROUTE_COLORS.length],
+          isLive,
+          isMockRoute,
+          animationOffset: seed % Math.max(positions.length, 1),
+        }
+      })
   }, [patrols])
 
+  useEffect(() => {
+    if (!tracks.some((track) => track.isLive)) return
+
+    const intervalId = window.setInterval(() => {
+      setAnimationTick((tick) => tick + 1)
+    }, PATROL_ANIMATION_STEP_MS)
+
+    return () => window.clearInterval(intervalId)
+  }, [tracks])
+
   const bounds = useMemo(() => {
-    const all = markers.flatMap((m) => m.positions)
+    const all = tracks.flatMap((track) => track.positions)
     if (all.length === 0) return null
     return L.latLngBounds(all)
-  }, [markers])
+  }, [tracks])
 
   return (
     <div className="relative min-h-[400px] lg:min-h-[500px]">
@@ -159,28 +226,66 @@ function PatrolMap({ patrols }: { patrols: PatrolLog[] }) {
         />
         {bounds && <FitBounds bounds={bounds} />}
 
-        {markers.map(({ patrol, positions, color }) => (
-          <Fragment key={patrol._id}>
-            {positions.length > 1 && (
-              <Polyline positions={positions} pathOptions={{ color, weight: 3, opacity: 0.8 }} />
-            )}
-            <Marker position={positions[positions.length - 1]} icon={patrolIcon}>
-              <Popup>
-                <div className="text-sm space-y-1">
-                  <p className="font-semibold">{getOfficerName(patrol.officerId)}</p>
-                  <p className="text-xs text-gray-500">{getStationName(patrol.stationId)}</p>
-                  <p className="text-xs">
-                    Status: <span className="font-medium capitalize">{patrol.status}</span>
-                  </p>
-                  <p className="text-xs">Duration: {getDuration(patrol.startTime, patrol.endTime)}</p>
-                  <p className="text-xs">{positions.length} GPS point{positions.length !== 1 ? "s" : ""}</p>
-                </div>
-              </Popup>
-            </Marker>
-          </Fragment>
-        ))}
+        {tracks.map(({ patrol, positions, color, isLive, isMockRoute, animationOffset }) => {
+          const currentIndex = isLive
+            ? (animationTick + animationOffset) % positions.length
+            : positions.length - 1
+          const trail = isLive ? positions.slice(0, currentIndex + 1) : positions
+          const currentPosition = trail[trail.length - 1] ?? positions[positions.length - 1]
 
-        {markers.length === 0 && (
+          return (
+            <Fragment key={patrol._id}>
+              {positions.length > 1 && (
+                <Polyline
+                  positions={positions}
+                  pathOptions={{
+                    color,
+                    weight: isLive ? 2 : 3,
+                    opacity: isLive ? 0.3 : 0.8,
+                    dashArray: isLive ? "8 8" : undefined,
+                  }}
+                />
+              )}
+              {isLive && trail.length > 1 && (
+                <Polyline
+                  positions={trail}
+                  pathOptions={{
+                    color,
+                    weight: 4,
+                    opacity: 0.95,
+                  }}
+                />
+              )}
+              <CircleMarker
+                center={currentPosition}
+                radius={isLive ? 8 : 6}
+                interactive={false}
+                pathOptions={{
+                  color,
+                  fillColor: color,
+                  fillOpacity: isLive ? 0.9 : 0.75,
+                  weight: 2,
+                }}
+              />
+              <Marker position={currentPosition} icon={patrolIcon}>
+                <Popup>
+                  <div className="text-sm space-y-1">
+                    <p className="font-semibold">{getOfficerName(patrol.officerId)}</p>
+                    <p className="text-xs text-gray-500">{getStationName(patrol.stationId)}</p>
+                    <p className="text-xs">
+                      Status: <span className="font-medium capitalize">{patrol.status}</span>
+                    </p>
+                    <p className="text-xs">Duration: {getDuration(patrol.startTime, patrol.endTime)}</p>
+                    <p className="text-xs">{positions.length} GPS point{positions.length !== 1 ? "s" : ""}</p>
+                    {isMockRoute && <p className="text-[11px] font-medium text-amber-600">Visual demo loop</p>}
+                  </div>
+                </Popup>
+              </Marker>
+            </Fragment>
+          )
+        })}
+
+        {tracks.length === 0 && (
           <Marker position={ADAMA_CENTER} icon={patrolIcon}>
             <Popup>Adama Central — No patrol routes to display</Popup>
           </Marker>
