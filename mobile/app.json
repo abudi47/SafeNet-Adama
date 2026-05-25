@@ -1,43 +1,64 @@
 {
-    "expo": {
-        "name": "SafeNet Mobile",
-        "slug": "safenet-mobile",
-        "version": "1.0.0",
-        "orientation": "portrait",
-        "icon": "./assets/icon.png",
-        "userInterfaceStyle": "light",
-        "splash": {
-            "image": "./assets/splash.png",
-            "resizeMode": "contain",
-            "backgroundColor": "#1e40af"
-        },
-        "ios": {
-            "supportsTablet": true,
-            "bundleIdentifier": "et.gov.police.safenet"
-        },
+  "expo": {
+    "name": "SafeNet Mobile",
+    "slug": "safenet-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0C1A3C"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "et.gov.police.safenet",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Allow SafeNet to use Face ID for secure officer authentication.",
+        "NSCameraUsageDescription": "Allow SafeNet to scan QR codes on evidence.",
+        "NSPhotoLibraryUsageDescription": "Allow SafeNet to select photos for reports."
+      }
+    },
         "android": {
+            "usesCleartextTraffic": true,
             "adaptiveIcon": {
                 "foregroundImage": "./assets/adaptive-icon.png",
-                "backgroundColor": "#1e40af"
+                "backgroundColor": "#0C1A3C"
             },
             "package": "et.gov.police.safenet",
-            "permissions": [
-                "ACCESS_FINE_LOCATION",
-                "ACCESS_COARSE_LOCATION",
-                "FOREGROUND_SERVICE"
-            ]
-        },
-        "plugins": [
-            [
-                "expo-location",
-                {
-                    "locationAlwaysAndWhenInUsePermission": "Allow SafeNet to track your patrol route."
-                }
-            ]
-        ],
-        "extra": {
-            "apiUrl": "http://localhost:5000/api",
-            "socketUrl": "http://localhost:5000"
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "FOREGROUND_SERVICE",
+        "CAMERA",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow SafeNet to track your patrol route."
         }
-    }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#0C1A3C",
+          "sounds": []
+        }
+      ],
+      "expo-secure-store",
+      "expo-font"
+    ],
+        "extra": {
+            "apiUrl": "http://10.66.237.225:5000/api",
+            "socketUrl": "http://10.66.237.225:5000"
+        }
+  }
 }

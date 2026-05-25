@@ -88,8 +88,10 @@ function emitAlert(alert, recipientIds) {
     priority: alert.priority,
     title: alert.title,
     message: alert.message,
+    status: alert.status ?? 'active',
     caseId: alert.caseId,
     createdAt: alert.createdAt,
+    acknowledgedBy: Array.isArray(alert.acknowledgedBy) ? alert.acknowledgedBy : [],
   };
 
   for (const uid of recipientIds) {

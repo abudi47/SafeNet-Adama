@@ -46,6 +46,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import LocationMapPicker, { type MapCoords } from "@/components/maps/LocationMapPicker"
+import { normalizeAlert, normalizeAlerts } from "@/lib/alertHelpers"
 import type { Alert, Station } from "@/types"
 
 const ALERT_TYPES = ["crime", "missing", "wanted", "emergency"] as const
@@ -115,14 +117,18 @@ export default function AlertsPage() {
     priority: "medium" as string,
     title: "",
     message: "",
+    locationAddress: "",
     recipients: "all" as string,
   })
+  const [alertMapCoords, setAlertMapCoords] = useState<MapCoords | null>(null)
 
   const [acknowledging, setAcknowledging] = useState<string | null>(null)
   const [resolving, setResolving] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
 
-  const isAdmin = user?.role === "admin" || user?.role === "commander"
+  const isCso = user?.role === "cso"
+  const canCreateAlert = ["admin", "commander", "cso"].includes(user?.role || "")
+  const canManageAlerts = canCreateAlert
   const isAdminOnly = user?.role === "admin"
   const [stations, setStations] = useState<Station[]>([])
   const [stationFilter, setStationFilter] = useState<string>("")
@@ -156,8 +162,8 @@ export default function AlertsPage() {
         alertsAPI.list(baseParams),
         alertsAPI.getActive(activeParams),
       ])
-      setAllAlerts(allRes.data.data ?? [])
-      setActiveAlerts(activeRes.data.data ?? [])
+      setAllAlerts(normalizeAlerts(allRes.data.data ?? []))
+      setActiveAlerts(normalizeAlerts(activeRes.data.data ?? []))
     } catch {
       toast({ title: "Failed to load alerts", variant: "destructive" })
     } finally {
@@ -170,15 +176,27 @@ export default function AlertsPage() {
   }, [fetchAlerts])
 
   useEffect(() => {
+    if (createOpen && isCso) {
+      setCreateForm((f) => ({
+        ...f,
+        recipients: "station",
+        type: "crime",
+        priority: "high",
+      }))
+    }
+  }, [createOpen, isCso])
+
+  useEffect(() => {
     const socket = getSocket()
     if (!socket) return
 
-    function handleNewAlert(alert: Alert) {
-      setAllAlerts((prev) => [alert, ...prev])
-      if (alert.status === "active") {
-        setActiveAlerts((prev) => [alert, ...prev])
+    function handleNewAlert(alert: Partial<Alert> & { _id: string }) {
+      const normalized = normalizeAlert(alert)
+      setAllAlerts((prev) => [normalized, ...prev.filter((a) => a._id !== normalized._id)])
+      if (normalized.status === "active") {
+        setActiveAlerts((prev) => [normalized, ...prev.filter((a) => a._id !== normalized._id)])
       }
-      toast({ title: "New Alert", description: alert.title })
+      toast({ title: "New Alert", description: normalized.title })
     }
 
     socket.on("alert:new", handleNewAlert)
@@ -194,22 +212,39 @@ export default function AlertsPage() {
     }
     setCreating(true)
     try {
+      const stationId =
+        typeof user?.stationId === "object"
+          ? (user.stationId as { _id: string })._id
+          : user?.stationId
       let recipientIds: string[]
-      if (createForm.recipients === "station" && user?.stationId) {
-        recipientIds = [`station:${typeof user.stationId === "object" ? (user.stationId as { _id: string })._id : user.stationId}`]
+      if ((isCso || createForm.recipients === "station") && stationId) {
+        recipientIds = [`station:${stationId}`]
       } else {
         recipientIds = ["all"]
       }
-      await alertsAPI.create({
+      const payload: Record<string, unknown> = {
         type: createForm.type,
         priority: createForm.priority,
         title: createForm.title,
         message: createForm.message,
         recipientIds,
-      })
+        locationAddress: createForm.locationAddress.trim() || undefined,
+      }
+      if (alertMapCoords) {
+        payload.location = { lat: alertMapCoords.lat, lng: alertMapCoords.lng }
+      }
+      await alertsAPI.create(payload)
       toast({ title: "Alert created", variant: "success" })
       setCreateOpen(false)
-      setCreateForm({ type: "crime", priority: "medium", title: "", message: "", recipients: "all" })
+      setCreateForm({
+        type: "crime",
+        priority: "medium",
+        title: "",
+        message: "",
+        locationAddress: "",
+        recipients: isCso ? "station" : "all",
+      })
+      setAlertMapCoords(null)
       fetchAlerts()
     } catch {
       toast({ title: "Failed to create alert", variant: "destructive" })
@@ -262,7 +297,8 @@ export default function AlertsPage() {
 
   function isAcknowledgedByMe(alert: Alert) {
     if (!user) return false
-    return alert.acknowledgedBy.some((a) => {
+    const acks = alert.acknowledgedBy ?? []
+    return acks.some((a) => {
       const officerId = typeof a.officerId === "object" ? a.officerId._id : a.officerId
       return officerId === user._id
     })
@@ -331,7 +367,7 @@ export default function AlertsPage() {
                 </span>
                 <span className="flex items-center gap-1">
                   <Eye className="h-3 w-3" />
-                  {alert.acknowledgedBy.length}
+                  {(alert.acknowledgedBy ?? []).length}
                 </span>
               </div>
               <span className="flex items-center gap-1 tabular-nums">
@@ -340,7 +376,7 @@ export default function AlertsPage() {
               </span>
             </div>
 
-            {alert.status !== "active" && isAdmin && (
+            {alert.status !== "active" && canManageAlerts && user?.role !== "cso" && (
               <div className="mt-3 flex items-center justify-end border-t border-border pt-3">
                 <Button
                   variant="outline"
@@ -377,7 +413,7 @@ export default function AlertsPage() {
                     Acknowledge
                   </Button>
                 )}
-                {isAdmin && (
+                {canManageAlerts && (
                   <>
                     <Button
                       variant="outline"
@@ -436,10 +472,10 @@ export default function AlertsPage() {
             )}
           </div>
         </div>
-        {["admin", "commander"].includes(user?.role || "") && (
+        {canCreateAlert && (
           <Button onClick={() => setCreateOpen(true)} className="gap-2">
             <Plus className="h-4 w-4" />
-            {t("alerts.createAlert")}
+            {isCso ? "Broadcast crime alert" : t("alerts.createAlert")}
           </Button>
         )}
       </motion.div>
@@ -554,7 +590,9 @@ export default function AlertsPage() {
           <DialogHeader>
             <DialogTitle>Create Alert</DialogTitle>
             <DialogDescription>
-              Broadcast an alert to officers and stations.
+              {isCso
+                ? "When a citizen reports an active crime, broadcast title, description, and location to all officers at your station."
+                : "Broadcast an alert to officers and stations."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -569,7 +607,7 @@ export default function AlertsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {ALERT_TYPES.map((at) => {
+                    {(isCso ? (["crime", "emergency"] as const) : ALERT_TYPES).map((at) => {
                       const cfg = alertTypeConfig[at]
                       const Icon = cfg.icon
                       return (
@@ -613,15 +651,24 @@ export default function AlertsPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="alertMessage">Message</Label>
+              <Label htmlFor="alertMessage">Description</Label>
               <Textarea
                 id="alertMessage"
-                placeholder="Detailed alert message..."
+                placeholder="What happened, suspect info, instructions for officers..."
                 rows={4}
                 value={createForm.message}
                 onChange={(e) => setCreateForm((f) => ({ ...f, message: e.target.value }))}
               />
             </div>
+            <LocationMapPicker
+              value={alertMapCoords}
+              address={createForm.locationAddress}
+              onChange={setAlertMapCoords}
+              onAddressChange={(locationAddress) =>
+                setCreateForm((f) => ({ ...f, locationAddress }))
+              }
+              mapHeight={200}
+            />
             <div className="space-y-2">
               <Label>Recipients</Label>
               <Select
@@ -632,7 +679,7 @@ export default function AlertsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Officers</SelectItem>
+                  {!isCso && <SelectItem value="all">All Officers</SelectItem>}
                   <SelectItem value="station">My Station Only</SelectItem>
                 </SelectContent>
               </Select>

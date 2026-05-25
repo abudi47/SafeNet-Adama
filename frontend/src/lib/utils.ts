@@ -38,14 +38,7 @@ export function formatRelativeTime(date: string | Date) {
   return formatDate(date)
 }
 
-/** Resolve relative upload paths (e.g. /uploads/photos/…) to a full URL for <img src>. */
-export function resolveMediaUrl(url?: string | null): string | undefined {
-  if (!url) return undefined
-  if (url.startsWith('http://') || url.startsWith('https://')) return url
-  const raw = import.meta.env.VITE_API_URL?.trim().replace(/\/$/, '') ?? ''
-  const origin = raw ? raw.replace(/\/api\/?$/, '') : window.location.origin
-  return `${origin}${url.startsWith('/') ? url : `/${url}`}`
-}
+export { resolveMediaUrl } from './mediaUrl'
 
 export function getInitials(name: string) {
   return name

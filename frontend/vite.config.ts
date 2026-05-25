@@ -23,6 +23,12 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 3000,
+      strictPort: true,
+      hmr: {
+        host: 'localhost',
+        port: 3000,
+        protocol: 'ws',
+      },
       proxy: {
         '/api': {
           target: devApiTarget,

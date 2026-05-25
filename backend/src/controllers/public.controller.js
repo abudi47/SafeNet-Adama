@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const { Case, CriminalRecord, Hotspot, Person, Station } = require('../models');
 const { resolveCaseLocation } = require('../utils/caseLocation');
 const { emitPublicReport } = require('../config/socket');
@@ -165,6 +166,88 @@ const WANTED_MISSING_TTL_MS = 5 * 60 * 1000;
 const wantedCache = { value: null, expiresAt: 0, pagination: null };
 const missingCache = { value: null, expiresAt: 0, pagination: null };
 
+const PUBLIC_LIST_FIELDS =
+  'fullName photo physicalDescription address dateOfBirth gender nationalId charges criminalHistory wantedStatus createdAt updatedAt';
+
+const PUBLIC_DETAIL_FIELDS =
+  'fullName photo physicalDescription address dateOfBirth gender nationalId fnNumber charges criminalHistory wantedStatus convictionStatus createdAt updatedAt primaryCaseId';
+
+function formatPublicPersonDetail(record) {
+  const caseDoc =
+    record.primaryCaseId && typeof record.primaryCaseId === 'object'
+      ? record.primaryCaseId
+      : null;
+
+  const chargesFromHistory = (record.criminalHistory || [])
+    .map((h) => h.crimeType)
+    .filter(Boolean);
+  const charges =
+    record.charges?.length > 0 ? record.charges : [...new Set(chargesFromHistory)];
+
+  const marks = record.physicalDescription?.distinguishingMarks;
+  const summaryParts = [];
+
+  if (record.wantedStatus === 'wanted') {
+    summaryParts.push(
+      `${record.fullName} is actively wanted by Ethiopian Federal Police via SafeNet.`
+    );
+    if (charges.length) {
+      summaryParts.push(`Associated offenses include ${charges.map((c) => c.replace(/_/g, ' ')).join(', ')}.`);
+    }
+    summaryParts.push('Do not approach alone. Report sightings to authorities immediately.');
+  } else if (record.wantedStatus === 'missing') {
+    summaryParts.push(
+      `${record.fullName} has been reported missing and may need urgent assistance.`
+    );
+    summaryParts.push('If you have seen this person or have information, contact police right away.');
+  }
+
+  if (marks) summaryParts.push(`Physical identifiers: ${marks}.`);
+  if (record.address) summaryParts.push(`Last known location: ${record.address}.`);
+  if (caseDoc?.description) summaryParts.push(caseDoc.description);
+
+  return {
+    _id: record._id,
+    fullName: record.fullName,
+    photo: record.photo,
+    dateOfBirth: record.dateOfBirth,
+    gender: record.gender,
+    address: record.address,
+    physicalDescription: record.physicalDescription,
+    wantedStatus: record.wantedStatus,
+    nationalId: record.nationalId,
+    fnNumber: record.fnNumber,
+    charges,
+    wantedFor: charges,
+    criminalHistory: record.criminalHistory || [],
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+    caseNumber: caseDoc?.caseNumber,
+    relatedCase: caseDoc
+      ? {
+          caseNumber: caseDoc.caseNumber,
+          crimeType: caseDoc.crimeType,
+          description: caseDoc.description,
+          status: caseDoc.status,
+        }
+      : null,
+    summary: summaryParts.join(' '),
+    lastSeenLocation: record.address,
+  };
+}
+
+async function getPublicPersonById(id, expectedStatus) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return null;
+  }
+  const record = await CriminalRecord.findOne({ _id: id, wantedStatus: expectedStatus })
+    .select(PUBLIC_DETAIL_FIELDS)
+    .populate('primaryCaseId', 'caseNumber crimeType description status createdAt')
+    .lean();
+  if (!record) return null;
+  return formatPublicPersonDetail(record);
+}
+
 exports.getWanted = async (req, res, next) => {
   try {
     const page = parseInt(req.query.page) || 1;
@@ -185,7 +268,7 @@ exports.getWanted = async (req, res, next) => {
 
     const [records, total] = await Promise.all([
       CriminalRecord.find({ wantedStatus: 'wanted' })
-        .select('fullName photo physicalDescription address createdAt')
+        .select(PUBLIC_LIST_FIELDS)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -226,7 +309,7 @@ exports.getMissing = async (req, res, next) => {
 
     const [records, total] = await Promise.all([
       CriminalRecord.find({ wantedStatus: 'missing' })
-        .select('fullName photo physicalDescription address dateOfBirth createdAt')
+        .select(PUBLIC_LIST_FIELDS)
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -242,6 +325,30 @@ exports.getMissing = async (req, res, next) => {
     missingCache.pagination = { key: cacheKey, data: paginationData };
 
     res.json({ success: true, data: records, pagination: paginationData });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getWantedById = async (req, res, next) => {
+  try {
+    const data = await getPublicPersonById(req.params.id, 'wanted');
+    if (!data) {
+      return res.status(404).json({ success: false, message: 'Wanted person not found.' });
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getMissingById = async (req, res, next) => {
+  try {
+    const data = await getPublicPersonById(req.params.id, 'missing');
+    if (!data) {
+      return res.status(404).json({ success: false, message: 'Missing person not found.' });
+    }
+    res.json({ success: true, data });
   } catch (err) {
     next(err);
   }

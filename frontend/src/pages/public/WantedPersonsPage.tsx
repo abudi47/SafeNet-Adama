@@ -313,14 +313,22 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
             Added {formatRelativeTime(person.createdAt)}
           </p>
 
-          {/* Action Button */}
-          <a
-            href={`tel:${EMERGENCY_NUMBER}`}
-            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-all duration-200"
-          >
-            <Phone className="w-4 h-4" />
-            Report Sighting — {EMERGENCY_NUMBER}
-          </a>
+          <div className="flex flex-col gap-2">
+            <Link
+              to={`/wanted/${person._id}`}
+              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 border-2 border-red-600 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg text-sm font-semibold transition-all duration-200"
+            >
+              <Eye className="w-4 h-4" />
+              View full profile
+            </Link>
+            <a
+              href={`tel:${EMERGENCY_NUMBER}`}
+              className="flex items-center justify-center gap-2 w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold transition-all duration-200"
+            >
+              <Phone className="w-4 h-4" />
+              Report Sighting — {EMERGENCY_NUMBER}
+            </a>
+          </div>
         </div>
       </div>
     </motion.div>
@@ -638,7 +646,7 @@ export default function WantedPersonsPage() {
               animate={{ opacity: 1 }}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence>
                 {paginatedRecords.map((person) => (
                   <WantedPersonCard key={person._id} person={person} />
                 ))}

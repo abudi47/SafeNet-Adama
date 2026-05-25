@@ -16,7 +16,8 @@ import {
   Trash2,
 } from "lucide-react"
 import { casesAPI, criminalRecordDraftsAPI } from "@/lib/api"
-import { resolveMediaUrl, getInitials } from "@/lib/utils"
+import { getInitials } from "@/lib/utils"
+import { resolveMediaUrl } from "@/lib/mediaUrl"
 import { useToast } from "@/components/ui/use-toast"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"

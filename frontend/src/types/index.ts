@@ -91,7 +91,7 @@ export interface Alert {
   status: 'active' | 'resolved';
   createdBy: User | string;
   recipientIds: (User | string)[];
-  acknowledgedBy: Array<{ officerId: User | string; acknowledgedAt: string }>;
+  acknowledgedBy?: Array<{ officerId: User | string; acknowledgedAt: string }>;
   caseId?: Case | string;
   location?: { type: string; coordinates: number[] };
   expiresAt?: string;

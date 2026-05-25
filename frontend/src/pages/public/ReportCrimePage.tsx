@@ -19,6 +19,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { publicAPI } from "@/lib/api"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 import Navbar from "@/components/layout/Navbar"
+import LocationMapPicker from "@/components/maps/LocationMapPicker"
 
 
 const CRIME_TYPES = [
@@ -58,6 +59,7 @@ export default function ReportCrimePage() {
     reporterName: "",
     reporterPhone: "",
     reporterEmail: "",
+    reporterNationalId: "",
     isAnonymous: false,
   })
 
@@ -166,6 +168,7 @@ export default function ReportCrimePage() {
       reporterName: "Abdurahman Test",
       reporterPhone: "+251911223344",
       reporterEmail: "abduxbaba@gmail.com",
+      reporterNationalId: "FYD-0000-0001",
       isAnonymous: false,
     })
     toast({
@@ -217,6 +220,8 @@ export default function ReportCrimePage() {
           if (form.reporterName) formData.append('reporterInfo[name]', form.reporterName)
           if (form.reporterPhone) formData.append('reporterInfo[phone]', form.reporterPhone)
           if (form.reporterEmail) formData.append('reporterInfo[email]', form.reporterEmail)
+          if (form.reporterNationalId.trim())
+            formData.append('reporterInfo[nationalId]', form.reporterNationalId.trim().toUpperCase())
         }
         photos.forEach(p => formData.append('photos', p))
         response = await publicAPI.submitReport(formData)
@@ -233,6 +238,9 @@ export default function ReportCrimePage() {
             name: form.reporterName || undefined,
             phone: form.reporterPhone || undefined,
             email: form.reporterEmail || undefined,
+            nationalId: form.reporterNationalId.trim()
+              ? form.reporterNationalId.trim().toUpperCase()
+              : undefined,
           }
         }
         response = await publicAPI.submitReport(payload)
@@ -377,16 +385,15 @@ export default function ReportCrimePage() {
                 )}
               </div>
 
-              {/* Location */}
-              <div className="space-y-2">
-                <Label>{t("public.incidentLocation")}</Label>
-                <Input
-                  placeholder="Where did it happen? (street, area, landmark)"
-                  value={form.location}
-                  onChange={(e) => update("location", e.target.value)}
-                  className="h-11"
-                />
-              </div>
+              {/* Location — map picker */}
+              <LocationMapPicker
+                value={coords}
+                address={form.location}
+                onChange={(picked) => setCoords(picked)}
+                onAddressChange={(v) => update("location", v)}
+                addressLabel={t("public.incidentLocation")}
+                mapHeight={240}
+              />
 
               {/* Station picker */}
               <div className="space-y-2">
@@ -483,6 +490,18 @@ export default function ReportCrimePage() {
                       value={form.reporterEmail}
                       onChange={(e) => update("reporterEmail", e.target.value)}
                     />
+                  </div>
+                  <div className="space-y-2 sm:col-span-2">
+                    <Label>Fayda ID (optional)</Label>
+                    <Input
+                      placeholder="e.g. FYD-0000-0001"
+                      value={form.reporterNationalId}
+                      onChange={(e) => update("reporterNationalId", e.target.value.toUpperCase())}
+                      className="font-mono uppercase"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Your National ID (Fayda) helps police verify your identity and link the report to your record.
+                    </p>
                   </div>
                 </motion.div>
               )}

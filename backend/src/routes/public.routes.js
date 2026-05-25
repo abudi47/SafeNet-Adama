@@ -73,6 +73,12 @@ router.post(
     body('reporterInfo.phone')
       .if(body('reporterInfo').exists())
       .notEmpty().withMessage('Reporter phone is required'),
+    body('reporterInfo.nationalId')
+      .optional()
+      .isString()
+      .trim()
+      .isLength({ min: 5, max: 32 })
+      .withMessage('National ID (Fayda) must be between 5 and 32 characters'),
   ],
   validate,
   ctrl.submitReport
@@ -124,6 +130,7 @@ router.get('/track/:caseNumber', publicTrackLimiter, ctrl.trackCase);
  *         description: Wanted persons list
  */
 router.get('/wanted', ctrl.getWanted);
+router.get('/wanted/:id', ctrl.getWantedById);
 
 /**
  * @swagger
@@ -148,6 +155,7 @@ router.get('/wanted', ctrl.getWanted);
  *         description: Missing persons list
  */
 router.get('/missing', ctrl.getMissing);
+router.get('/missing/:id', ctrl.getMissingById);
 
 /**
  * @swagger

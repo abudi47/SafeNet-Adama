@@ -25,6 +25,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
+import { normalizeAlert } from "@/lib/alertHelpers"
 import type { Alert, User as UserType } from "@/types"
 
 const alertTypeConfig: Record<
@@ -110,7 +111,7 @@ export default function AlertDetailPage() {
       setLoading(true)
       try {
         const { data } = await alertsAPI.getById(id)
-        setAlert(data.data)
+        setAlert(data.data ? normalizeAlert(data.data) : null)
       } catch {
         toast({ title: "Failed to load alert", variant: "destructive" })
       } finally {
@@ -122,7 +123,7 @@ export default function AlertDetailPage() {
 
   function isAcknowledgedByMe() {
     if (!user || !alert) return false
-    return alert.acknowledgedBy.some((a) => {
+    return (alert.acknowledgedBy ?? []).some((a) => {
       const officerId = typeof a.officerId === "object" ? a.officerId._id : a.officerId
       return officerId === user._id
     })
@@ -135,7 +136,7 @@ export default function AlertDetailPage() {
       await alertsAPI.acknowledge(id)
       toast({ title: "Alert acknowledged", variant: "success" })
       const { data } = await alertsAPI.getById(id)
-      setAlert(data.data)
+      setAlert(data.data ? normalizeAlert(data.data) : null)
     } catch {
       toast({ title: "Failed to acknowledge", variant: "destructive" })
     } finally {
@@ -150,7 +151,7 @@ export default function AlertDetailPage() {
       await alertsAPI.resolve(id)
       toast({ title: "Alert resolved", variant: "success" })
       const { data } = await alertsAPI.getById(id)
-      setAlert(data.data)
+      setAlert(data.data ? normalizeAlert(data.data) : null)
     } catch {
       toast({ title: "Failed to resolve", variant: "destructive" })
     } finally {
@@ -358,17 +359,17 @@ export default function AlertDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 tabular-nums">
                   <CheckCircle2 className="h-5 w-5 text-success" />
-                  Acknowledged By ({alert.acknowledgedBy.length})
+                  Acknowledged By ({(alert.acknowledgedBy ?? []).length})
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {alert.acknowledgedBy.length === 0 ? (
+                {(alert.acknowledgedBy ?? []).length === 0 ? (
                   <p className="py-6 text-center text-sm text-muted-foreground">
                     No one has acknowledged this alert yet.
                   </p>
                 ) : (
                   <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-2">
-                    {alert.acknowledgedBy.map((ack, i) => (
+                    {(alert.acknowledgedBy ?? []).map((ack, i) => (
                       <motion.div
                         key={i}
                         variants={listItem}
@@ -436,7 +437,7 @@ export default function AlertDetailPage() {
                 <Separator />
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Acknowledged</span>
-                  <span className="tabular-nums">{alert.acknowledgedBy.length}</span>
+                  <span className="tabular-nums">{(alert.acknowledgedBy ?? []).length}</span>
                 </div>
                 <Separator />
                 <div className="flex justify-between">

@@ -38,6 +38,7 @@ import {
 } from "lucide-react"
 import { casesAPI, usersAPI, evidenceAPI, personsAPI, criminalRecordDraftsAPI } from "@/lib/api"
 import { SuspectInvestigationPanel } from "@/components/cases/SuspectInvestigationPanel"
+import BroadcastCrimeAlertDialog from "@/components/alerts/BroadcastCrimeAlertDialog"
 import {
   getStatusColor,
   getPriorityColor,
@@ -250,6 +251,10 @@ export default function CaseDetailPage() {
     user?.role === "admin" || user?.role === "commander" || user?.role === "cso" ||
     ((user?.role === "investigator" || user?.role === "officer") && isAssigned)
   const canAssign = user?.role === "admin" || user?.role === "commander"
+  const canBroadcastCrimeAlert =
+    (user?.role === "cso" || user?.role === "commander") &&
+    caseData &&
+    ["pending", "registered", "assigned", "investigating", "under_review"].includes(caseData.status)
 
   const fetchCase = useCallback(async () => {
     if (!id) return
@@ -657,6 +662,9 @@ export default function CaseDetailPage() {
               {downloadingReport ? 'Generating...' : 'Download Closure Report'}
             </Button>
           )}
+          {canBroadcastCrimeAlert && caseData && (
+            <BroadcastCrimeAlertDialog caseData={caseData} />
+          )}
           {canManage && (<>
             {canAssign && (
             <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
@@ -819,6 +827,20 @@ export default function CaseDetailPage() {
 
             {/* Overview Tab */}
             <TabsContent value="overview" className="space-y-4 pt-4">
+              {user?.role === "cso" && caseData.status === "pending" && (
+                <Card className="border-destructive/30 bg-destructive/5">
+                  <CardContent className="flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="font-semibold text-destructive">Citizen crime report — action needed</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Review the report below, then broadcast an alert with location and description so
+                        field officers can respond.
+                      </p>
+                    </div>
+                    <BroadcastCrimeAlertDialog caseData={caseData} />
+                  </CardContent>
+                </Card>
+              )}
               {/* Description */}
               <Card>
                 <CardHeader>
@@ -1208,7 +1230,7 @@ export default function CaseDetailPage() {
                   nidSuspects={nidSuspects}
                   legacySuspects={suspects}
                   drafts={criminalDrafts}
-                  canManage={canManage}
+                  canManage={!!canManage}
                   isCommanderOrAdmin={isCommanderOrAdmin}
                   onRefresh={refreshInvestigation}
                 />

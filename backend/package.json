@@ -11,7 +11,10 @@
     "backfill:case-stations": "node src/seeds/backfillCaseStations.js",
     "trim:cases": "node src/seeds/trimCases.js",
     "seed:district-testers": "node src/seeds/seedDistrictTestUsers.js",
-    "uat:lifecycle": "bash ../scripts/uat-case-lifecycle-assessment.sh"
+    "uat:lifecycle": "bash ../scripts/uat-case-lifecycle-assessment.sh",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch --runInBand",
+    "test:coverage": "jest --coverage --runInBand"
   },
   "keywords": [
     "safenet",
@@ -44,6 +47,9 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0"
   }
 }

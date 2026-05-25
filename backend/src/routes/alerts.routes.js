@@ -151,13 +151,15 @@ router.get('/:id', ctrl.getById);
  */
 router.post(
   '/',
-  authorize('admin', 'commander'),
+  authorize('admin', 'commander', 'cso'),
   [
     body('type').isIn(['crime', 'missing', 'wanted', 'emergency']).withMessage('Invalid alert type'),
-    body('priority').isIn(['low', 'medium', 'high']).withMessage('Invalid priority'),
+    body('priority').isIn(['low', 'medium', 'high', 'critical']).withMessage('Invalid priority'),
     body('title').notEmpty().withMessage('Title is required'),
     body('message').notEmpty().withMessage('Message is required'),
     body('recipientIds').isArray({ min: 1 }).withMessage('At least one recipient is required'),
+    body('caseId').optional().isMongoId().withMessage('Invalid case ID'),
+    body('locationAddress').optional().isString(),
   ],
   validate,
   ctrl.create
@@ -203,7 +205,7 @@ router.put('/:id/acknowledge', ctrl.acknowledge);
  *       200:
  *         description: Alert resolved
  */
-router.put('/:id/resolve', authorize('commander', 'admin'), ctrl.resolve);
+router.put('/:id/resolve', authorize('commander', 'admin', 'cso'), ctrl.resolve);
 
 /**
  * @swagger

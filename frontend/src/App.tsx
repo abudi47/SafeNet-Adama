@@ -13,7 +13,9 @@ const ForgotPasswordPage = lazy(() => import("@/pages/auth/ForgotPasswordPage"))
 const ResetPasswordPage = lazy(() => import("@/pages/auth/ResetPasswordPage"))
 const ReportCrimePage = lazy(() => import("@/pages/public/ReportCrimePage"))
 const WantedPersonsPage = lazy(() => import("@/pages/public/WantedPersonsPage"))
+const WantedPersonDetailPage = lazy(() => import("@/pages/public/WantedPersonDetailPage"))
 const MissingPersonsPage = lazy(() => import("@/pages/public/MissingPersonsPage"))
+const MissingPersonDetailPage = lazy(() => import("@/pages/public/MissingPersonDetailPage"))
 const SafetyMapPage = lazy(() => import("@/pages/public/SafetyMapPage"))
 
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"))
@@ -86,7 +88,9 @@ function AppRoutes() {
       <Route path="/" element={<Suspense fallback={<PageLoader />}><LandingPage /></Suspense>} />
       <Route path="/report" element={<Suspense fallback={<PageLoader />}><ReportCrimePage /></Suspense>} />
       <Route path="/wanted" element={<Suspense fallback={<PageLoader />}><WantedPersonsPage /></Suspense>} />
+      <Route path="/wanted/:id" element={<Suspense fallback={<PageLoader />}><WantedPersonDetailPage /></Suspense>} />
       <Route path="/missing" element={<Suspense fallback={<PageLoader />}><MissingPersonsPage /></Suspense>} />
+      <Route path="/missing/:id" element={<Suspense fallback={<PageLoader />}><MissingPersonDetailPage /></Suspense>} />
       <Route path="/safety" element={<Suspense fallback={<PageLoader />}><SafetyMapPage /></Suspense>} />
       <Route
         path="/login"

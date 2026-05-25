@@ -1,4 +1,4 @@
-const { Alert, User, Station } = require('../models');
+const { Alert, User, Station, Case } = require('../models');
 const { logAudit } = require('../middleware/auditLogger');
 const { emitAlert } = require('../config/socket');
 const { manuallyEscalateAlert } = require('../services/alertEscalation.service');
@@ -8,6 +8,39 @@ const STATION_BOUND_ROLES = ['cso', 'commander', 'officer', 'investigator'];
 function getUserStationId(user) {
   if (!user?.stationId) return null;
   return (user.stationId._id || user.stationId).toString();
+}
+
+/** Normalize client location + optional linked case into GeoJSON Point. */
+function resolveAlertLocation(locationInput, caseDoc) {
+  if (locationInput?.type === 'Point' && Array.isArray(locationInput.coordinates)) {
+    const [lng, lat] = locationInput.coordinates.map(Number);
+    if (Number.isFinite(lng) && Number.isFinite(lat)) {
+      return { type: 'Point', coordinates: [lng, lat] };
+    }
+  }
+  const lat = locationInput?.lat ?? locationInput?.latitude;
+  const lng = locationInput?.lng ?? locationInput?.longitude;
+  if (lat != null && lng != null) {
+    const latN = parseFloat(lat);
+    const lngN = parseFloat(lng);
+    if (Number.isFinite(latN) && Number.isFinite(lngN)) {
+      return { type: 'Point', coordinates: [lngN, latN] };
+    }
+  }
+  const caseCoords = caseDoc?.location?.coordinates?.coordinates;
+  if (Array.isArray(caseCoords) && caseCoords.length >= 2) {
+    const [lngC, latC] = caseCoords.map(Number);
+    if (Number.isFinite(lngC) && Number.isFinite(latC)) {
+      return { type: 'Point', coordinates: [lngC, latC] };
+    }
+  }
+  return undefined;
+}
+
+function mapCasePriorityToAlert(priority) {
+  if (priority === 'critical') return 'high';
+  if (['low', 'medium', 'high'].includes(priority)) return priority;
+  return 'high';
 }
 
 exports.list = async (req, res, next) => {
@@ -118,7 +151,7 @@ exports.getById = async (req, res, next) => {
       }
     }
 
-    if (!['admin', 'commander'].includes(req.user.role)) {
+    if (['officer', 'investigator'].includes(req.user.role)) {
       const isRecipient = alert.recipientIds.some(
         (r) => (r._id || r).toString() === req.user._id.toString()
       );
@@ -135,8 +168,52 @@ exports.getById = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { type, priority, title, message, recipientIds, caseId, location, expiresAt } = req.body;
+    const {
+      type,
+      priority,
+      title,
+      message,
+      recipientIds,
+      caseId,
+      location,
+      locationAddress,
+      expiresAt,
+    } = req.body;
     let { stationId } = req.body;
+
+    if (req.user.role === 'cso' && !['crime', 'emergency'].includes(type)) {
+      return res.status(403).json({
+        success: false,
+        message: 'CSO can only broadcast crime or emergency alerts for active incidents.',
+      });
+    }
+
+    let caseDoc = null;
+    if (caseId) {
+      caseDoc = await Case.findById(caseId)
+        .select('stationId status crimeType description location caseNumber priority reporterInfo')
+        .lean();
+      if (!caseDoc) {
+        return res.status(404).json({ success: false, message: 'Linked case not found.' });
+      }
+      const activeStatuses = ['pending', 'registered', 'assigned', 'investigating', 'under_review'];
+      if (!activeStatuses.includes(caseDoc.status)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Alerts can only be linked to active cases (not closed or rejected).',
+        });
+      }
+      if (req.user.role !== 'admin') {
+        const userStationId = getUserStationId(req.user);
+        const caseStationId = (caseDoc.stationId?._id || caseDoc.stationId)?.toString();
+        if (userStationId && caseStationId && userStationId !== caseStationId) {
+          return res.status(403).json({
+            success: false,
+            message: 'This case belongs to another station.',
+          });
+        }
+      }
+    }
 
     let resolvedRecipients = recipientIds;
     let alertStationId = stationId || null;
@@ -178,17 +255,34 @@ exports.create = async (req, res, next) => {
       alertStationId = targetStationId;
     }
 
+    const resolvedLocation = resolveAlertLocation(location, caseDoc);
+    const addressLine =
+      locationAddress?.trim() ||
+      caseDoc?.location?.address?.trim() ||
+      (typeof caseDoc?.location === 'string' ? caseDoc.location : null);
+    let finalMessage = message.trim();
+    if (addressLine && !finalMessage.includes(addressLine)) {
+      finalMessage = `${finalMessage}\n\nLocation: ${addressLine}`;
+    }
+    if (caseDoc?.caseNumber && !finalMessage.includes(caseDoc.caseNumber)) {
+      finalMessage = `${finalMessage}\n\nCase: ${caseDoc.caseNumber}`;
+    }
+
+    const alertPriority =
+      priority || (caseDoc ? mapCasePriorityToAlert(caseDoc.priority) : 'medium');
+
     const alert = await Alert.create({
       type,
-      priority,
-      title,
-      message,
+      priority: alertPriority,
+      title: title.trim(),
+      message: finalMessage,
       recipientIds: resolvedRecipients,
-      caseId,
-      location,
+      caseId: caseId || undefined,
+      location: resolvedLocation,
       expiresAt,
       stationId: alertStationId || undefined,
       createdBy: req.user._id,
+      requiresAcknowledgment: true,
     });
 
     await logAudit({
@@ -250,15 +344,26 @@ exports.acknowledge = async (req, res, next) => {
 
 exports.resolve = async (req, res, next) => {
   try {
+    const existing = await Alert.findById(req.params.id).select('stationId status').lean();
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Alert not found' });
+    }
+    if (req.user.role === 'cso') {
+      const userStationId = getUserStationId(req.user);
+      const alertStationId = existing.stationId ? existing.stationId.toString() : null;
+      if (userStationId && alertStationId && userStationId !== alertStationId) {
+        return res.status(403).json({
+          success: false,
+          message: 'You can only resolve alerts for your station.',
+        });
+      }
+    }
+
     const alert = await Alert.findByIdAndUpdate(
       req.params.id,
       { status: 'resolved' },
       { new: true }
     );
-
-    if (!alert) {
-      return res.status(404).json({ success: false, message: 'Alert not found' });
-    }
 
     await logAudit({
       userId: req.user._id,
