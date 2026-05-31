@@ -68,4 +68,15 @@ national-id-service → mongo (separate DB: safenet_national_id)
 ./scripts/package-submission.sh
 ```
 
-Creates `SafeNet-Adama-submission.zip` in the repo root (source only, no `node_modules`).
+Creates `SafeNet-Adama-submission.zip` in the repo root (source + `.git`, no `node_modules`).
+
+### Silver upload
+
+| Field | Value |
+|-------|--------|
+| Archive | `SafeNet-Adama-submission.zip` (regenerate after changes) |
+| Dockerfile | **`Dockerfile`** at repo root (not `backend/Dockerfile`) |
+| Primary language | JavaScript or TypeScript |
+
+The root `Dockerfile` copies from `backend/` because Silver builds with the extracted
+archive root as context. `backend/Dockerfile` is only for `docker compose build backend`.

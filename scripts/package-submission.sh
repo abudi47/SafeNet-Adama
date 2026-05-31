@@ -12,9 +12,8 @@ if [[ -f "$OUT" ]]; then
   rm -f "$OUT"
 fi
 
+# Keep .git — Silver requires git metadata in the uploaded archive.
 zip -r "$OUT" . \
-  -x "*.git/*" \
-  -x "*/.git/*" \
   -x "*/node_modules/*" \
   -x "*/dist/*" \
   -x "*/build/*" \
