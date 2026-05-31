@@ -186,7 +186,7 @@ cd backend && npm run seed:multi
 ### System Documentation
 - `docs/safenet-overall.html` - System overview
 - `docs/database-schema.html` - Database schema
-- `docs/DEFENSE-QUICK-REFERENCE.md` - Defense presentation guide
+- `guides/SYSTEM-QUICK-REFERENCE.md` - System overview guide
 
 ## ✅ Verification Checklist
 
@@ -226,7 +226,7 @@ cd backend && npm run seed:multi
 
 The system is now **fully functional** and ready for:
 - ✅ User testing
-- ✅ Defense presentation
+- ✅ System overview
 - ✅ Feature demonstration
 - ✅ Security audit
 - ✅ Performance testing
@@ -275,7 +275,7 @@ The system is now **fully functional** and ready for:
 - ✅ Role-based access control working
 - ✅ All test credentials functional
 - ✅ Login issue resolved
-- ✅ Ready for testing and defense
+- ✅ Ready for testing and demo
 
 **Next Step**: Start testing with the provided credentials!
 

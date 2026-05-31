@@ -8,7 +8,7 @@ All HTML documentation files have been successfully updated to reflect the new *
 ## ✅ Files Updated
 
 ### 1. **docs/safenet-overall.html** ⭐
-**Purpose:** Complete defense presentation with interactive sections
+**Purpose:** Complete system overview with interactive sections
 
 **Updates Made:**
 - ✅ Section 1 (Overview): Updated core workflow diagram
@@ -56,10 +56,10 @@ All HTML documentation files have been successfully updated to reflect the new *
 - API endpoint additions
 - Permission matrix updates
 - Verification checklist
-- Defense readiness notes
+- Demo readiness notes
 
-### 4. **docs/DEFENSE-QUICK-REFERENCE.md** 📄
-**Purpose:** Quick reference card for defense presentation
+### 4. **guides/SYSTEM-QUICK-REFERENCE.md** 📄
+**Purpose:** Quick reference card for system overview
 
 **Contents:**
 - Opening/closing statements
@@ -275,7 +275,7 @@ Response: {
 
 ---
 
-## 🎤 Defense Presentation Guide
+## 🎤 System Overview Guide
 
 ### Section Navigation
 ```
@@ -298,7 +298,7 @@ F - Fullscreen
 P - Print
 ```
 
-### Key Sections for Defense
+### Key sections for demos
 1. **Section 1 (Overview)** - Show updated workflow diagram
 2. **Section 3 (Roles)** - Explain commander capabilities
 3. **Section 3 (Workflow)** - Walk through assignment step
@@ -343,7 +343,7 @@ P - Print
 - [x] Permission matrix matches middleware
 - [x] Service names match backend files
 
-### Defense Readiness
+### Demo readiness
 - [x] Clear problem statement
 - [x] Solution explanation
 - [x] Algorithm details
@@ -357,9 +357,9 @@ P - Print
 
 ## 🚀 Next Steps
 
-### For Defense
+### For demos
 1. ✅ Open `docs/safenet-overall.html` in browser
-2. ✅ Review `docs/DEFENSE-QUICK-REFERENCE.md`
+2. ✅ Review `guides/SYSTEM-QUICK-REFERENCE.md`
 3. ✅ Practice demo flow (5 minutes)
 4. ✅ Memorize key statistics
 5. ✅ Prepare Q&A responses
@@ -379,7 +379,7 @@ P - Print
 - ✅ `docs/safenet-overall.html` - Interactive presentation
 - ✅ `docs/database-schema.html` - Schema visualization
 - ✅ `docs/HTML-DOCS-UPDATE-COMPLETE.md` - Detailed changelog
-- ✅ `docs/DEFENSE-QUICK-REFERENCE.md` - Quick reference card
+- ✅ `guides/SYSTEM-QUICK-REFERENCE.md` - Quick reference card
 - ✅ `docs/DOCUMENTATION-UPDATE-SUMMARY.md` - This file
 
 ### Implementation Files (Already Complete)
@@ -395,7 +395,7 @@ P - Print
 
 ---
 
-## 🎓 Summary
+##  Summary
 
 ### What Was Updated
 ✅ **HTML Documentation** - Both presentation and schema files
@@ -405,7 +405,7 @@ P - Print
 ✅ **Permission Matrix** - 2 new capabilities added
 ✅ **Service Layer** - caseAssignment service documented
 ✅ **Frontend Pages** - Commander dashboard listed
-✅ **Defense Materials** - Quick reference and demo script
+✅ **Demo materials** - Quick reference and demo script
 
 ### Key Achievements
 🎯 **Eliminated Bottleneck** - Distributed assignment workflow
@@ -413,10 +413,10 @@ P - Print
 📊 **Improved Visibility** - Real-time workload tracking
 ⚡ **Enhanced Efficiency** - One-click assignment
 🔒 **Maintained Security** - Role-based access control
-📝 **Full Documentation** - Defense-ready materials
+📝 **Full Documentation** - Demo-ready materials
 
 ### Ready For
-✅ Defense presentation
+✅ System overview
 ✅ System demonstration
 ✅ Technical deep-dive
 ✅ Stakeholder review
@@ -424,7 +424,7 @@ P - Print
 
 ---
 
-**Status:** ✅ **COMPLETE & DEFENSE-READY**
+**Status:** ✅ **COMPLETE & DEMO-READY**
 
 **Last Updated:** 2026-05-01
 **Version:** 1.0 - Distributed Assignment Workflow
@@ -438,7 +438,7 @@ Your SafeNet Adama UPIIS system now has:
 - ✅ Complete implementation
 - ✅ Comprehensive documentation
 - ✅ Interactive presentations
-- ✅ Defense materials
+- ✅ Demo materials
 - ✅ Quick reference guides
 
 **You're ready to defend! Good luck! 🚀**

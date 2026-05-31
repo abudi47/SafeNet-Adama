@@ -188,7 +188,7 @@ db.criminal_records.find({ wantedStatus: 'wanted' }).sort({ createdAt: -1 }).exp
 
 ---
 
-## 🎓 Best Practices Applied
+##  Best Practices Applied
 
 ### Backend
 ✅ Use aggregation pipelines instead of multiple queries  

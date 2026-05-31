@@ -312,7 +312,7 @@ FIREBASE_SERVICE_ACCOUNT_PATH=/path/to/key.json
 
 ---
 
-## 🎓 Learn More
+##  Learn More
 
 ### Full Documentation
 - `docs/NEW-FEATURES-IMPLEMENTATION.md` - Complete feature guide

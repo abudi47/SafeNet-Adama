@@ -144,7 +144,7 @@ curl http://localhost:5000/api/health
 - Investigator creating FIRs
 - Cross-station case assignment (for commanders)
 
-## Defense Demo Flow
+## Demo flow
 
 1. **Show Login System** (30 sec)
    - Demonstrate quick-select dropdown

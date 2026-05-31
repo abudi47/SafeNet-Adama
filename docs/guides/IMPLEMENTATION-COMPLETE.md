@@ -295,7 +295,7 @@ GET /api/audit-logs?action=REPORT_EXPORTED
 
 ---
 
-## 🎓 Next Steps
+##  Next Steps
 
 ### Immediate
 1. ✅ Review documentation

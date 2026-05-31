@@ -343,7 +343,7 @@ requestCache.clear()
 
 ---
 
-## 🎓 Learn More
+##  Learn More
 
 ### Recommended Reading
 - [MongoDB Performance Best Practices](https://www.mongodb.com/docs/manual/administration/analyzing-mongodb-performance/)

@@ -192,4 +192,4 @@ git config core.hooksPath .githooks
 
 ## License
 
-ISC — see package metadata in `backend/package.json`.
+MIT — see [LICENSE](./LICENSE) and [IP_OWNERSHIP.md](./IP_OWNERSHIP.md).

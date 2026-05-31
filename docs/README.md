@@ -13,7 +13,6 @@ Welcome to the **SafeNet Adama Urban Police Integrated Information System (UPIIS
 | [frontend/](./frontend/) | UI redesign, dashboard, theme, and visual updates |
 | [performance/](./performance/) | Performance tuning, checklists, before/after |
 | [testing/](./testing/) | Test credentials, quick test guides |
-| [defense/](./defense/) | Defense presentation quick reference |
 | [visualizations/](./visualizations/) | Interactive HTML presentations and diagrams |
 | [changelogs/](./changelogs/) | Implementation completion and fix summaries |
 | [meta/](./meta/) | Documentation maintenance, context, project notes |
@@ -34,11 +33,11 @@ See [INDEX.md](./INDEX.md) for a detailed file-by-file index.
 2. [api/](./api/) — API specifications
 3. [architecture/codebase-analysis.md](./architecture/codebase-analysis.md) — code structure
 
-### Defense / presentation
-1. [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) — main interactive presentation
+### Demo & stakeholder walkthrough
+1. [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) — main interactive system overview
 2. [visualizations/ml-service-role-scenarios.html](./visualizations/ml-service-role-scenarios.html) — ML service roles & scenarios
-3. [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) — print-friendly quick reference
-3. [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) — demo login credentials
+3. [guides/SYSTEM-QUICK-REFERENCE.md](./guides/SYSTEM-QUICK-REFERENCE.md) — print-friendly quick reference
+4. [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) — demo login credentials
 
 ### Case workflow
 1. [guides/CASE-WORKFLOW.md](./guides/CASE-WORKFLOW.md) — short lifecycle overview
