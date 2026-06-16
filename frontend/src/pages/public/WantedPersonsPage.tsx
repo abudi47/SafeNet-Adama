@@ -29,6 +29,7 @@ import { useAuth } from "@/contexts/AuthContext";
 // Types & Constants
 // ============================================================================
 import { publicAPI } from "@/lib/api"
+import { resolveMediaUrl } from "@/lib/mediaUrl"
 
 interface PhysicalDescription {
   height?: number;
@@ -171,6 +172,7 @@ const CardSkeleton = () => (
 
 const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
   const [imageError, setImageError] = useState(false);
+  const photoUrl = resolveMediaUrl(person.photo);
   const dangerText = getDangerText(person.dangerLevel);
 
   return (
@@ -185,9 +187,9 @@ const WantedPersonCard = ({ person }: { person: WantedPerson }) => {
       <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-lg overflow-hidden border border-gray-200 dark:border-gray-800 transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
         {/* Image Section */}
         <div className="relative h-48 overflow-hidden bg-gray-100 dark:bg-gray-800">
-          {person.photo && !imageError ? (
+          {photoUrl && !imageError ? (
             <img
-              src={person.photo}
+              src={photoUrl}
               alt={person.fullName}
               loading="lazy"
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

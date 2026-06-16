@@ -28,18 +28,19 @@ const ctrl = require('../controllers/public.controller');
  *                 type: string
  *                 minLength: 20
  *                 example: Victim reported theft of a motorcycle from a parking area near Merkato. Suspect fled on foot toward Kebele 03.
+ *               stationId:
+ *                 type: string
+ *                 description: Optional station ObjectId; omit to auto-route from GPS
+ *               coordinates:
+ *                 $ref: '#/components/schemas/CoordinatesInput'
  *               location:
  *                 type: object
  *                 properties:
- *                   lat:
- *                     type: number
- *                     example: 8.5480
- *                   lng:
- *                     type: number
- *                     example: 39.2690
  *                   address:
  *                     type: string
  *                     example: Kebele 03, near Merkato area
+ *                   coordinates:
+ *                     $ref: '#/components/schemas/GeoPoint'
  *               reporterInfo:
  *                 type: object
  *                 required: [name, phone]

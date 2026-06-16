@@ -36,7 +36,7 @@
   .btn:hover { background: var(--border); }
 
   #canvas-container {
-    position: absolute; top: 50px; left: 0; right: 0; bottom: 0;
+    position: absolute; top: 82px; left: 0; right: 0; bottom: 0;
     overflow: hidden; cursor: grab;
   }
   #canvas-container.dragging { cursor: grabbing; }
@@ -116,17 +116,43 @@
   #detail-panel .section { margin-top: 16px; }
   #detail-panel .section h3 { font-size: 13px; color: var(--accent); margin-bottom: 6px; }
   #detail-panel .tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin: 2px; }
+
+  #info-banner {
+    position: fixed; top: 50px; left: 0; right: 0; z-index: 99;
+    background: rgba(26,29,39,.95); border-bottom: 1px solid var(--border);
+    padding: 8px 24px; font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+  }
+  #info-banner strong { color: var(--text); }
+  #info-banner code { color: var(--accent); font-size: 11px; }
+
+  .collection.external {
+    border-style: dashed; border-color: #64748b;
+    opacity: 0.92;
+  }
+  .collection.external .coll-header { background: rgba(100,116,139,.12) !important; }
+  .ext-badge {
+    font-size: 9px; padding: 2px 6px; border-radius: 4px;
+    background: rgba(100,116,139,.25); color: #94a3b8; margin-left: auto;
+  }
 </style>
 </head>
 <body>
 
 <div id="toolbar">
   <h1>SafeNet UPIIS</h1>
-  <span>MongoDB Database Schema — 11 Collections · MongoDB Atlas · Distributed Assignment Workflow</span>
+  <span>MongoDB — 13 collections · 3 stations (ADM-01–03) · May 2026</span>
   <div style="flex:1"></div>
   <button class="btn" onclick="resetView()">Reset View</button>
   <button class="btn" onclick="fitAll()">Fit All</button>
-  <span style="font-size:11px">Scroll to zoom · Drag to pan · Drag cards to move · Click card for details</span>
+  <span style="font-size:11px">Scroll zoom · Drag pan · Click card for details</span>
+</div>
+
+<div id="info-banner">
+  <span><strong>DB:</strong> <code>safenet_upiis</code> (backend + ml-service)</span>
+  <span><strong>ML reads:</strong> <code>cases</code> where <code>location.coordinates</code> exists → writes <code>hotspots</code></span>
+  <span><strong>NID service:</strong> separate DB · collection <code>citizens</code> (dashed card)</span>
+  <span><strong>Coords:</strong> incident GPS or station centroid fallback</span>
 </div>
 
 <div id="canvas-container">
@@ -154,82 +180,141 @@
 const SCHEMA = [
   {
     name: 'User', collection: 'users', icon: '👤', color: '#3b82f6',
-    x: 100, y: 100,
+    x: 80, y: 80,
     fields: [
       { n: 'badgeNumber', t: 'String', pk: true, req: true, idx: true },
       { n: 'fullName', t: 'String', req: true },
       { n: 'email', t: 'String', req: true, pk: true },
-      { n: 'passwordHash', t: 'String', req: true, note: 'select: false, bcrypt' },
+      { n: 'passwordHash', t: 'String', req: true, note: 'select: false · bcrypt' },
       { n: 'role', t: 'String', req: true, en: ['officer','investigator','admin','commander','cso'], idx: true },
       { n: 'stationId', t: 'ObjectId', req: true, ref: 'Station', idx: true },
       { n: 'phone', t: 'String' },
+      { n: 'phoneNumber', t: 'String', note: 'legacy alias' },
       { n: 'rank', t: 'String' },
-      { n: 'avatar', t: 'String', note: 'Cloudinary URL or local path' },
+      { n: 'avatar', t: 'String' },
       { n: 'status', t: 'String', en: ['active','inactive','suspended'], def: 'active', idx: true },
+      { n: 'fcmToken', t: 'String', note: 'select: false · push' },
       { n: 'resetPasswordToken', t: 'String', note: 'select: false' },
       { n: 'resetPasswordExpires', t: 'Date', note: 'select: false' },
       { n: 'refreshToken', t: 'String', note: 'select: false' },
     ],
     indexes: ['stationId', '{role, status}'],
-    hooks: ['pre(save): bcrypt hash', 'comparePassword()'],
+    hooks: ['pre(save): bcrypt', 'comparePassword()'],
   },
   {
     name: 'Station', collection: 'stations', icon: '🏢', color: '#22c55e',
-    x: 100, y: 600,
+    x: 80, y: 520,
     fields: [
-      { n: 'stationCode', t: 'String', pk: true, req: true },
+      { n: 'stationCode', t: 'String', pk: true, req: true, note: 'ADM-01, ADM-02, ADM-03' },
       { n: 'name', t: 'String', req: true },
       { n: 'district', t: 'String', req: true },
-      { n: 'coordinates', t: 'GeoJSON Point', req: true, idx: true, note: '2dsphere' },
+      { n: 'coordinates', t: 'GeoJSON Point', req: true, idx: true, note: '2dsphere · ML fallback' },
       { n: 'contactPhone', t: 'String', req: true },
+      { n: 'isActive', t: 'Boolean', def: 'true' },
     ],
-    indexes: ['coordinates (2dsphere)'],
-    hooks: ['fromLatLng() static', 'virtual: officers → User'],
+    indexes: ['coordinates (2dsphere)', 'stationCode (unique)'],
+    hooks: ['fromLatLng() static', 'virtual: lat/lng, officers'],
   },
   {
     name: 'Case', collection: 'cases', icon: '📁', color: '#f59e0b',
-    x: 500, y: 100,
+    x: 420, y: 80,
     fields: [
-      { n: 'caseNumber', t: 'String', pk: true, req: true, note: 'FIR-YYYY-NNNN auto' },
-      { n: 'crimeType', t: 'String', req: true, en: ['assault','burglary','theft','robbery','fraud','vandalism','drug','cybercrime','domestic_violence','kidnapping','missing_person','homicide','other'], idx: true },
+      { n: 'caseNumber', t: 'String', pk: true, req: true, note: 'FIR-YYYY-NNNN' },
+      { n: 'crimeType', t: 'String', req: true, en: ['assault','burglary','theft','robbery','vehicle_theft','drug_related','weapons','cybercrime','fraud','homicide','domestic_violence','vandalism','other'], idx: true },
       { n: 'description', t: 'String' },
       { n: 'status', t: 'String', en: ['pending','registered','assigned','investigating','under_review','pending_closure','closed','rejected'], def: 'pending', idx: true },
       { n: 'priority', t: 'String', en: ['low','medium','high','critical'], def: 'medium', idx: true },
-      { n: 'location', t: 'Embedded', embed: true, note: 'address + GeoJSON Point' },
+      { n: 'location', t: 'Embedded', embed: true, note: 'address + Point [lng,lat] · ML input' },
       { n: 'assignedOfficerIds', t: '[ObjectId]', ref: 'User', idx: true },
       { n: 'evidenceIds', t: '[ObjectId]', ref: 'Evidence' },
       { n: 'suspectIds', t: '[ObjectId]', ref: 'CriminalRecord' },
       { n: 'personIds', t: '[ObjectId]', ref: 'Person' },
-      { n: 'notes[]', t: 'Embedded', embed: true, note: 'text, addedBy→User, type' },
-      { n: 'reporterInfo', t: 'Embedded', embed: true, note: 'nationalId, name, phone' },
+      { n: 'mediaUrls', t: '[String]', note: 'public report photos' },
+      { n: 'notes[]', t: 'Embedded', embed: true, note: 'text, addedBy, type' },
+      { n: 'reporterInfo', t: 'Embedded', embed: true, note: 'nationalId, name, phone, email' },
       { n: 'createdBy', t: 'ObjectId', ref: 'User' },
       { n: 'stationId', t: 'ObjectId', ref: 'Station', idx: true },
+      { n: 'isDeleted', t: 'Boolean', def: 'false', idx: true },
+      { n: 'deletedAt', t: 'Date' },
+      { n: 'deletedBy', t: 'ObjectId', ref: 'User' },
     ],
-    indexes: ['status', 'priority', 'crimeType', 'stationId', 'assignedOfficerIds', 'location.coordinates (2dsphere)', 'createdAt'],
-    hooks: ['pre(validate): auto caseNumber', 'pre(save): status transition validation'],
+    indexes: ['{stationId,isDeleted,createdAt}', '{stationId,status}', 'location.coordinates 2dsphere', 'assignedOfficerIds'],
+    hooks: ['pre(validate): caseNumber', 'pre(save): status transitions'],
+  },
+  {
+    name: 'CasePersonLink', collection: 'case_person_links', icon: '🔗', color: '#0ea5e9',
+    x: 820, y: 380,
+    fields: [
+      { n: 'caseId', t: 'ObjectId', req: true, ref: 'Case', idx: true },
+      { n: 'citizenFaydaId', t: 'String', idx: true, note: '→ NID service' },
+      { n: 'citizenFnNumber', t: 'String', idx: true },
+      { n: 'citizenSnapshot', t: 'Embedded', embed: true, note: 'frozen NID copy' },
+      { n: 'relationshipType', t: 'String', req: true, en: ['suspect','witness','victim','relative','complainant','officer','informant','associate','other'] },
+      { n: 'customRole', t: 'String' },
+      { n: 'suspectPriority', t: 'String', en: ['low','medium','high','main','final'] },
+      { n: 'suspectStatus', t: 'String', en: ['under_investigation','cleared','wanted','confirmed_criminal_candidate'] },
+      { n: 'notes', t: 'String' },
+      { n: 'evidenceReferences', t: '[String]' },
+      { n: 'mugshotUrl', t: 'String' },
+      { n: 'linkedByOfficerId', t: 'ObjectId', req: true, ref: 'User' },
+      { n: 'isDeleted', t: 'Boolean', note: 'soft delete' },
+    ],
+    indexes: ['{caseId,isDeleted}', '{caseId,citizenFaydaId,relationshipType} unique', '{caseId,relationshipType,suspectPriority}'],
+    hooks: ['pre(find): exclude soft-deleted'],
+  },
+  {
+    name: 'CriminalRecordDraft', collection: 'criminal_record_drafts', icon: '📝', color: '#d946ef',
+    x: 820, y: 720,
+    fields: [
+      { n: 'caseId', t: 'ObjectId', req: true, ref: 'Case', idx: true },
+      { n: 'casePersonLinkId', t: 'ObjectId', req: true, ref: 'CasePersonLink' },
+      { n: 'citizenFaydaId', t: 'String', req: true, idx: true },
+      { n: 'citizenFnNumber', t: 'String' },
+      { n: 'citizenSnapshot', t: 'Embedded', embed: true },
+      { n: 'status', t: 'String', en: ['pending','approved','rejected'], def: 'pending', idx: true },
+      { n: 'recommendedByOfficerId', t: 'ObjectId', req: true, ref: 'User' },
+      { n: 'approvedByCommanderId', t: 'ObjectId', ref: 'User' },
+      { n: 'rejectedByCommanderId', t: 'ObjectId', ref: 'User' },
+      { n: 'rejectionReason', t: 'String' },
+      { n: 'charges', t: '[String]' },
+      { n: 'crimeTypes', t: '[String]' },
+      { n: 'evidenceSummary', t: 'String' },
+      { n: 'notes', t: 'String' },
+      { n: 'criminalRecordId', t: 'ObjectId', ref: 'CriminalRecord', note: 'set on approve' },
+      { n: 'approvedAt / rejectedAt', t: 'Date' },
+    ],
+    indexes: ['{status,createdAt}', '{caseId,status}', 'partial unique pending per case+citizen'],
+    hooks: ['commander approve → CriminalRecord'],
   },
   {
     name: 'CriminalRecord', collection: 'criminal_records', icon: '🔍', color: '#ef4444',
-    x: 1000, y: 100,
+    x: 1180, y: 80,
     fields: [
-      { n: 'nationalId', t: 'String', pk: true, req: true },
+      { n: 'nationalId', t: 'String', pk: true, req: true, note: 'Fayda ID' },
+      { n: 'fnNumber', t: 'String', idx: true, note: 'sparse unique' },
       { n: 'fullName', t: 'String', req: true, idx: true, note: 'text index' },
       { n: 'dateOfBirth', t: 'Date' },
       { n: 'gender', t: 'String', en: ['male','female','other'] },
       { n: 'address', t: 'String' },
       { n: 'photo', t: 'String' },
       { n: 'wantedStatus', t: 'String', en: ['clear','wanted','missing'], def: 'clear', idx: true },
-      { n: 'criminalHistory[]', t: 'Embedded', embed: true, note: 'crimeType, caseId→Case, date, disposition' },
-      { n: 'associatedCases', t: '[ObjectId]', ref: 'Case' },
-      { n: 'physicalDescription', t: 'Embedded', embed: true, note: 'height, weight, marks' },
+      { n: 'primaryCaseId', t: 'ObjectId', ref: 'Case' },
+      { n: 'charges', t: '[String]' },
+      { n: 'convictionStatus', t: 'String', en: ['pending','convicted','acquitted','dismissed'] },
+      { n: 'sentenceStatus', t: 'String', en: ['pending','sentenced','served','suspended','acquitted'] },
+      { n: 'criminalHistory[]', t: 'Embedded', embed: true },
+      { n: 'associatedCases', t: '[ObjectId]', ref: 'Case', idx: true },
+      { n: 'physicalDescription', t: 'Embedded', embed: true },
       { n: 'createdBy', t: 'ObjectId', ref: 'User' },
+      { n: 'approvedBy', t: 'ObjectId', ref: 'User' },
+      { n: 'draftId', t: 'ObjectId', ref: 'CriminalRecordDraft' },
     ],
-    indexes: ['wantedStatus', 'fullName (text)'],
+    indexes: ['wantedStatus', 'fullName text', '{wantedStatus,createdAt}'],
     hooks: ['virtual: offenseCount'],
   },
   {
     name: 'Evidence', collection: 'evidence', icon: '📸', color: '#a855f7',
-    x: 500, y: 600,
+    x: 420, y: 520,
     fields: [
       { n: 'caseId', t: 'ObjectId', req: true, ref: 'Case', idx: true },
       { n: 'qrCode', t: 'String', pk: true, note: 'auto-generated UUID' },
@@ -246,7 +331,7 @@ const SCHEMA = [
   },
   {
     name: 'Alert', collection: 'alerts', icon: '🚨', color: '#ec4899',
-    x: 1000, y: 600,
+    x: 1180, y: 520,
     fields: [
       { n: 'type', t: 'String', req: true, en: ['crime','missing','wanted','emergency'] },
       { n: 'priority', t: 'String', req: true, en: ['low','medium','high'], def: 'medium' },
@@ -264,8 +349,8 @@ const SCHEMA = [
     hooks: ['virtual: acknowledgmentRate', 'virtual: isExpired'],
   },
   {
-    name: 'Person', collection: 'persons', icon: '👤', color: '#06b6d4',
-    x: 1400, y: 100,
+    name: 'Person', collection: 'persons', icon: '👥', color: '#06b6d4',
+    x: 1540, y: 80,
     fields: [
       { n: 'nationalId', t: 'String', idx: true },
       { n: 'fullName', t: 'String', req: true },
@@ -281,7 +366,7 @@ const SCHEMA = [
   },
   {
     name: 'PatrolLog', collection: 'patrol_logs', icon: '🚔', color: '#14b8a6',
-    x: 1400, y: 500,
+    x: 1540, y: 400,
     fields: [
       { n: 'officerId', t: 'ObjectId', req: true, ref: 'User', idx: true },
       { n: 'status', t: 'String', en: ['active','completed'], def: 'active', idx: true },
@@ -296,23 +381,23 @@ const SCHEMA = [
   },
   {
     name: 'Hotspot', collection: 'hotspots', icon: '🗺️', color: '#f97316',
-    x: 1400, y: 850,
+    x: 1540, y: 720,
     fields: [
       { n: 'zoneName', t: 'String', req: true },
       { n: 'riskLevel', t: 'String', req: true, en: ['low','medium','high','critical'], idx: true },
-      { n: 'geometry', t: 'GeoJSON Polygon', req: true, idx: true, note: '2dsphere' },
+      { n: 'geometry', t: 'GeoJSON Polygon', req: true, idx: true, note: '2dsphere · ML K-Means output' },
       { n: 'crimeType', t: 'String', idx: true },
       { n: 'confidenceScore', t: 'Number', note: '0–1' },
       { n: 'predictedCount', t: 'Number' },
-      { n: 'algorithm', t: 'String' },
+      { n: 'algorithm', t: 'String', note: 'e.g. K-Means' },
       { n: 'lastUpdated', t: 'Date' },
     ],
     indexes: ['riskLevel', 'crimeType', 'geometry (2dsphere)'],
-    hooks: [],
+    hooks: ['rewritten on ml-service train()'],
   },
   {
     name: 'Report', collection: 'reports', icon: '📈', color: '#8b5cf6',
-    x: 100, y: 1000,
+    x: 80, y: 920,
     fields: [
       { n: 'title', t: 'String', req: true },
       { n: 'type', t: 'String', req: true, en: ['daily','weekly','monthly'], idx: true },
@@ -326,11 +411,11 @@ const SCHEMA = [
   },
   {
     name: 'AuditLog', collection: 'audit_logs', icon: '📜', color: '#64748b',
-    x: 500, y: 1000,
+    x: 420, y: 920,
     fields: [
       { n: 'userId', t: 'ObjectId', ref: 'User', idx: true },
-      { n: 'action', t: 'String', req: true, en: ['USER_LOGIN','CASE_CREATED','EVIDENCE_COLLECTED','...20+ actions'], idx: true },
-      { n: 'entityType', t: 'String', req: true, en: ['user','case','evidence','criminal_record','alert','station','report','patrol_log','person','hotspot'] },
+      { n: 'action', t: 'String', req: true, note: 'USER_LOGIN, CASE_CREATED, …', idx: true },
+      { n: 'entityType', t: 'String', req: true, en: ['user','case','evidence','criminal_record','alert','station','report','patrol_log','person','hotspot','case_person_link','criminal_record_draft'] },
       { n: 'entityId', t: 'ObjectId', idx: true },
       { n: 'details', t: 'Mixed' },
       { n: 'ipAddress', t: 'String' },
@@ -338,7 +423,28 @@ const SCHEMA = [
       { n: 'timestamp', t: 'Date', req: true, idx: true, note: 'immutable' },
     ],
     indexes: ['timestamp', 'userId', 'action', '{entityType, entityId}'],
-    hooks: ['IMMUTABLE — blocks all update/delete operations'],
+    hooks: ['IMMUTABLE — blocks update/delete'],
+  },
+  // ── External: National ID microservice (separate MongoDB) ──
+  {
+    name: 'Citizen', collection: 'citizens', icon: '🪪', color: '#94a3b8',
+    external: true, externalDb: 'national_id_db · port 6010',
+    x: 1180, y: 920,
+    fields: [
+      { n: 'faydaId', t: 'String', pk: true, req: true, note: 'FYD-XXXX-XXXX' },
+      { n: 'fnNumber', t: 'String', pk: true, req: true, note: 'FN-XXXXXXXXXX' },
+      { n: 'fullName', t: 'String', req: true },
+      { n: 'dateOfBirth', t: 'Date', req: true },
+      { n: 'gender', t: 'String', en: ['male','female','other'] },
+      { n: 'verificationStatus', t: 'String', en: ['active','suspended','expired','revoked'] },
+      { n: 'phone', t: 'String' },
+      { n: 'email', t: 'String' },
+      { n: 'photo', t: 'String' },
+      { n: 'address', t: 'Embedded', embed: true, note: 'kebele, woreda, zone, region' },
+      { n: 'biometrics', t: 'Embedded', embed: true, note: 'hashed only' },
+    ],
+    indexes: ['faydaId unique', 'fnNumber unique', 'fullName text'],
+    hooks: ['API key auth · backend proxies search'],
   },
 ];
 
@@ -363,6 +469,15 @@ const RELATIONS = [
   { from: 'AuditLog', to: 'User', field: 'userId', type: 'N:1' },
   { from: 'Report', to: 'User', field: 'generatedBy', type: 'N:1' },
   { from: 'Report', to: 'Station', field: 'stationId', type: 'N:1' },
+  { from: 'CasePersonLink', to: 'Case', field: 'caseId', type: 'N:1' },
+  { from: 'CasePersonLink', to: 'User', field: 'linkedByOfficerId', type: 'N:1' },
+  { from: 'CriminalRecordDraft', to: 'Case', field: 'caseId', type: 'N:1' },
+  { from: 'CriminalRecordDraft', to: 'CasePersonLink', field: 'casePersonLinkId', type: 'N:1' },
+  { from: 'CriminalRecordDraft', to: 'User', field: 'recommendedByOfficerId', type: 'N:1' },
+  { from: 'CriminalRecordDraft', to: 'CriminalRecord', field: 'criminalRecordId', type: '1:1' },
+  { from: 'CriminalRecord', to: 'CriminalRecordDraft', field: 'draftId', type: '1:1' },
+  { from: 'CasePersonLink', to: 'Citizen', field: 'citizenFaydaId', type: 'logical', note: 'external NID' },
+  { from: 'Case', to: 'Hotspot', field: 'location → ML', type: 'feeds', note: 'train pipeline' },
 ];
 
 const canvas = document.getElementById('schema-canvas');
@@ -396,13 +511,16 @@ function renderCollections() {
     if (s.indexes?.length) footerParts.push(`${s.indexes.length} indexes`);
     if (s.hooks?.length) footerParts.push(`${s.hooks.length} hooks`);
 
+    if (s.external) div.classList.add('external');
+
     div.innerHTML = `
       <div class="coll-header" style="background:${s.color}15">
         <div class="coll-icon" style="background:${s.color}25;color:${s.color}">${s.icon}</div>
         <div>
           <div class="coll-name" style="color:${s.color}">${s.name}</div>
-          <div class="coll-db">${s.collection}</div>
+          <div class="coll-db">${s.collection}${s.externalDb ? ' · ' + s.externalDb : ''}</div>
         </div>
+        ${s.external ? '<span class="ext-badge">EXTERNAL</span>' : ''}
       </div>
       <div class="fields">${fieldsHtml}</div>
       <div class="coll-footer">${footerParts.join(' · ')}</div>
@@ -512,7 +630,10 @@ function showDetail(s) {
   const content = document.getElementById('detail-content');
 
   let html = `<h2 style="color:${s.color}">${s.icon} ${s.name}</h2>`;
-  html += `<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Collection: <code>${s.collection}</code></p>`;
+  html += `<p style="color:var(--muted);font-size:13px;margin-bottom:16px">Collection: <code>${s.collection}</code>`;
+  if (s.external) html += ` · <span style="color:#94a3b8">External service DB</span>`;
+  html += `</p>`;
+  if (s.externalDb) html += `<p style="font-size:11px;color:var(--muted);margin-bottom:12px">${s.externalDb}</p>`;
 
   html += `<div class="section"><h3>Fields (${s.fields.length})</h3><table><tr><th>Name</th><th>Type</th><th>Flags</th></tr>`;
   s.fields.forEach(f => {
@@ -572,7 +693,7 @@ function resetView() {
 }
 
 function fitAll() {
-  scale = 0.55; panX = 80; panY = 20;
+  scale = 0.48; panX = 40; panY = 10;
   updateTransform();
 }
 

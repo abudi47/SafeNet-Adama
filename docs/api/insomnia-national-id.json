@@ -1,0 +1,185 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-05-25T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app",
+  "resources": [
+    {
+      "_id": "wrk_national_id",
+      "parentId": null,
+      "_type": "workspace",
+      "name": "SafeNet — National ID Service",
+      "description": "Fayda / FN verification microservice (port 6010)",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_nid",
+      "parentId": "wrk_national_id",
+      "_type": "environment",
+      "name": "Local Dev",
+      "data": {
+        "base_url": "http://127.0.0.1:6010",
+        "api_url": "http://127.0.0.1:6010/api",
+        "api_key": "change-this-to-match-national-id-service-api-key",
+        "citizen_id": "",
+        "fayda_id": "FYD-1001-AA01",
+        "fn_number": "FN-1001001001"
+      }
+    },
+    {
+      "_id": "fld_nid_health",
+      "parentId": "wrk_national_id",
+      "_type": "request_group",
+      "name": "Health"
+    },
+    {
+      "_id": "req_nid_health",
+      "parentId": "fld_nid_health",
+      "_type": "request",
+      "name": "Health Check",
+      "method": "GET",
+      "url": "{{ _.base_url }}/health",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "fld_nid_verify",
+      "parentId": "wrk_national_id",
+      "_type": "request_group",
+      "name": "Verify"
+    },
+    {
+      "_id": "req_nid_verify_fayda",
+      "parentId": "fld_nid_verify",
+      "_type": "request",
+      "name": "Verify by Fayda ID",
+      "method": "POST",
+      "url": "{{ _.api_url }}/verify",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "X-API-Key", "value": "{{ _.api_key }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"faydaId\": \"{{ _.fayda_id }}\",\n  \"fullName\": \"Abebe Kebede\",\n  \"dateOfBirth\": \"1990-05-15\"\n}"
+      }
+    },
+    {
+      "_id": "req_nid_verify_fn",
+      "parentId": "fld_nid_verify",
+      "_type": "request",
+      "name": "Verify by FN Number",
+      "method": "POST",
+      "url": "{{ _.api_url }}/verify",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "X-API-Key", "value": "{{ _.api_key }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"fnNumber\": \"{{ _.fn_number }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_nid_verify_invalid",
+      "parentId": "fld_nid_verify",
+      "_type": "request",
+      "name": "Verify — invalid format (400)",
+      "method": "POST",
+      "url": "{{ _.api_url }}/verify",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "X-API-Key", "value": "{{ _.api_key }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"faydaId\": \"NOT-A-VALID-ID\"\n}"
+      }
+    },
+    {
+      "_id": "req_nid_verify_no_key",
+      "parentId": "fld_nid_verify",
+      "_type": "request",
+      "name": "Verify — missing API key (401)",
+      "method": "POST",
+      "url": "{{ _.api_url }}/verify",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"faydaId\": \"{{ _.fayda_id }}\"\n}"
+      }
+    },
+    {
+      "_id": "fld_nid_citizens",
+      "parentId": "wrk_national_id",
+      "_type": "request_group",
+      "name": "Citizens"
+    },
+    {
+      "_id": "req_nid_citizens_list",
+      "parentId": "fld_nid_citizens",
+      "_type": "request",
+      "name": "List Citizens",
+      "method": "GET",
+      "url": "{{ _.api_url }}/citizens?page=1&limit=20",
+      "headers": [{ "name": "X-API-Key", "value": "{{ _.api_key }}" }],
+      "body": {}
+    },
+    {
+      "_id": "req_nid_citizens_search",
+      "parentId": "fld_nid_citizens",
+      "_type": "request",
+      "name": "Search Citizens",
+      "method": "GET",
+      "url": "{{ _.api_url }}/citizens/search?q=Abebe",
+      "headers": [{ "name": "X-API-Key", "value": "{{ _.api_key }}" }],
+      "body": {}
+    },
+    {
+      "_id": "req_nid_citizen_fayda",
+      "parentId": "fld_nid_citizens",
+      "_type": "request",
+      "name": "Get by Fayda ID",
+      "method": "GET",
+      "url": "{{ _.api_url }}/citizens/fayda/{{ _.fayda_id }}",
+      "headers": [{ "name": "X-API-Key", "value": "{{ _.api_key }}" }],
+      "body": {}
+    },
+    {
+      "_id": "req_nid_citizen_fn",
+      "parentId": "fld_nid_citizens",
+      "_type": "request",
+      "name": "Get by FN Number",
+      "method": "GET",
+      "url": "{{ _.api_url }}/citizens/fn/{{ _.fn_number }}",
+      "headers": [{ "name": "X-API-Key", "value": "{{ _.api_key }}" }],
+      "body": {}
+    },
+    {
+      "_id": "req_nid_citizen_get",
+      "parentId": "fld_nid_citizens",
+      "_type": "request",
+      "name": "Get by Mongo ID",
+      "method": "GET",
+      "url": "{{ _.api_url }}/citizens/{{ _.citizen_id }}",
+      "headers": [{ "name": "X-API-Key", "value": "{{ _.api_key }}" }],
+      "body": {}
+    },
+    {
+      "_id": "req_nid_citizen_create",
+      "parentId": "fld_nid_citizens",
+      "_type": "request",
+      "name": "Create Citizen",
+      "method": "POST",
+      "url": "{{ _.api_url }}/citizens",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "X-API-Key", "value": "{{ _.api_key }}" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"faydaId\": \"FYD-9999-ZZ99\",\n  \"fnNumber\": \"FN-TEST999999\",\n  \"fullName\": \"Test Citizen\",\n  \"dateOfBirth\": \"1995-01-20\",\n  \"gender\": \"male\",\n  \"nationality\": \"Ethiopian\",\n  \"address\": { \"region\": \"Oromia\", \"woreda\": \"Adama\" },\n  \"phone\": \"+251911000099\",\n  \"verificationStatus\": \"active\"\n}"
+      }
+    }
+  ]
+}

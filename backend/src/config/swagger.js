@@ -76,6 +76,78 @@ const swaggerJsdoc = require('swagger-jsdoc');
  *           type: string
  *         isActive:
  *           type: boolean
+ *     GeoPoint:
+ *       type: object
+ *       description: GeoJSON Point (longitude first, then latitude)
+ *       properties:
+ *         type:
+ *           type: string
+ *           example: Point
+ *         coordinates:
+ *           type: array
+ *           minItems: 2
+ *           maxItems: 2
+ *           items:
+ *             type: number
+ *           example: [39.268, 8.544]
+ *     CaseLocation:
+ *       type: object
+ *       properties:
+ *         address:
+ *           type: string
+ *           example: Kebele 03, near Merkato
+ *         coordinates:
+ *           $ref: '#/components/schemas/GeoPoint'
+ *     CoordinatesInput:
+ *       type: object
+ *       description: Alternate body field accepted on create/report (merged into location)
+ *       properties:
+ *         lng:
+ *           type: number
+ *           example: 39.268
+ *         lat:
+ *           type: number
+ *           example: 8.544
+ *     Pagination:
+ *       type: object
+ *       properties:
+ *         page:
+ *           type: integer
+ *         limit:
+ *           type: integer
+ *         total:
+ *           type: integer
+ *         pages:
+ *           type: integer
+ *     PendingActions:
+ *       type: object
+ *       properties:
+ *         success:
+ *           type: boolean
+ *         data:
+ *           type: object
+ *           properties:
+ *             totalActions:
+ *               type: integer
+ *             items:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   type:
+ *                     type: string
+ *                   title:
+ *                     type: string
+ *                   description:
+ *                     type: string
+ *                   priority:
+ *                     type: string
+ *                   caseId:
+ *                     type: string
+ *                   caseNumber:
+ *                     type: string
+ *                   href:
+ *                     type: string
  *     Case:
  *       type: object
  *       properties:
@@ -88,6 +160,8 @@ const swaggerJsdoc = require('swagger-jsdoc');
  *           type: string
  *         description:
  *           type: string
+ *         location:
+ *           $ref: '#/components/schemas/CaseLocation'
  *         status:
  *           type: string
  *           enum: [pending, registered, assigned, investigating, under_review, pending_closure, closed, rejected]
@@ -371,6 +445,31 @@ const swaggerJsdoc = require('swagger-jsdoc');
  *                       type: string
  *                     message:
  *                       type: string
+ *
+ * @swagger
+ * /api/health:
+ *   get:
+ *     tags: [System]
+ *     summary: API health check
+ *     description: Returns service status. No authentication required.
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: API is running
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                   example: ok
+ *                 service:
+ *                   type: string
+ *                   example: safenet-backend
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
  */
 
 const options = {
@@ -381,10 +480,14 @@ const options = {
       version: '1.0.0',
       description:
         'SafeNet Adama Urban Police Integrated Information System (UPIIS) — Backend REST API.\n\n' +
+        '**Test APIs (FastAPI-style):** [`/docs`](/docs) · [`/redoc`](/redoc) · [`/openapi.json`](/openapi.json)\n\n' +
         '**Authentication:** Obtain a JWT from `POST /api/auth/login` and pass it as `Authorization: Bearer <token>`.\n\n' +
         '**Roles:** `admin` · `commander` · `cso` · `officer` · `investigator`\n\n' +
-        '**Rate Limits:** 100 req/15 min (global) · 5/15 min (auth) · 3/hr (public reports)',
+        '**Stations:** `ADM-01` Central · `ADM-02` East · `ADM-03` West\n\n' +
+        '**Case coordinates:** GPS (`coordinates` or `location.coordinates`) or station centroid fallback for ML.\n\n' +
+        '**Rate Limits:** 100 req/15 min (global) · 5/15 min (auth) · 5/hr (public reports)',
       contact: { name: 'SafeNet UPIIS' },
+      license: { name: 'ISC' },
     },
     servers: [
       {
@@ -393,20 +496,24 @@ const options = {
       },
     ],
     tags: [
+      { name: 'System', description: 'Health and service metadata' },
       { name: 'Auth', description: 'Authentication & account management' },
       { name: 'Public', description: 'Public endpoints (no auth required)' },
       { name: 'Users', description: 'User management (admin, commander)' },
-      { name: 'Stations', description: 'Police station management' },
+      { name: 'Stations', description: 'Police station management (ADM-01–03)' },
       { name: 'Cases', description: 'Crime case lifecycle & management' },
+      { name: 'CasePersonLinks', description: 'Link citizens / suspects to cases' },
       { name: 'Criminal Records', description: 'Criminal record registry' },
+      { name: 'CriminalRecordDrafts', description: 'Draft criminal records pending approval' },
       { name: 'Evidence', description: 'Evidence collection & chain of custody' },
       { name: 'Alerts', description: 'Alert broadcasting & acknowledgement' },
       { name: 'Patrols', description: 'Officer patrol GPS tracking' },
-      { name: 'Hotspots', description: 'ML crime hotspot prediction' },
+      { name: 'Hotspots', description: 'ML crime hotspot zones (proxies ml-service)' },
       { name: 'Reports', description: 'Analytics & report generation' },
       { name: 'Persons', description: 'Victim, witness & complainant records' },
+      { name: 'Pending Actions', description: 'Role-based action inbox for dashboards' },
       { name: 'Audit Logs', description: 'Immutable system audit trail' },
-      { name: 'Fayda', description: 'National ID verification (mock)' },
+      { name: 'Fayda', description: 'National ID verification (legacy mock)' },
     ],
   },
   apis: [

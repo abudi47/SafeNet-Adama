@@ -9,12 +9,12 @@ Welcome to the **SafeNet Adama Urban Police Integrated Information System (UPIIS
 | [architecture/](./architecture/) | System design, services, codebase analysis, assignment optimization |
 | [guides/](./guides/) | User guides, roles, case workflow, quick reference, setup |
 | [workflows/](./workflows/) | Distributed workflow, action center, UAT scenarios |
-| [api/](./api/) | REST API specifications (13 modules) |
+| [api/](./api/) | REST API specifications, OpenAPI/Swagger |
 | [frontend/](./frontend/) | UI redesign, dashboard, theme, and visual updates |
 | [performance/](./performance/) | Performance tuning, checklists, before/after |
 | [testing/](./testing/) | Test credentials, quick test guides |
 | [defense/](./defense/) | Defense presentation quick reference |
-| [visualizations/](./visualizations/) | Interactive HTML presentations and diagrams |
+| [visualizations/](./visualizations/) | Interactive HTML (**how the system works**, database schema, workflows) |
 | [changelogs/](./changelogs/) | Implementation completion and fix summaries |
 | [meta/](./meta/) | Documentation maintenance, context, project notes |
 | [project-reports/](./project-reports/) | Progress report HTML files |
@@ -31,14 +31,17 @@ See [INDEX.md](./INDEX.md) for a detailed file-by-file index.
 
 ### Developers
 1. [architecture/SERVICES-ARCHITECTURE.md](./architecture/SERVICES-ARCHITECTURE.md) — backend, frontend, ML services
-2. [api/](./api/) — API specifications
-3. [architecture/codebase-analysis.md](./architecture/codebase-analysis.md) — code structure
+2. [api/SWAGGER-API.md](./api/SWAGGER-API.md) — interactive Swagger UI (`/api-docs`) and OpenAPI export
+3. [api/](./api/) — API module specifications (markdown)
+4. [architecture/codebase-analysis.md](./architecture/codebase-analysis.md) — code structure
 
 ### Defense / presentation
-1. [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) — main interactive presentation
-2. [visualizations/ml-service-role-scenarios.html](./visualizations/ml-service-role-scenarios.html) — ML service roles & scenarios
-3. [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) — print-friendly quick reference
-3. [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) — demo login credentials
+1. [visualizations/how-our-system-works.html](./visualizations/how-our-system-works.html) — complete system visualization (architecture, APIs, flows)
+2. [visualizations/database-schema.html](./visualizations/database-schema.html) — MongoDB ER-style schema (13 collections + NID service)
+3. [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) — main interactive presentation
+4. [visualizations/ml-service-role-scenarios.html](./visualizations/ml-service-role-scenarios.html) — ML service roles & scenarios
+5. [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) — print-friendly quick reference
+6. [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) — demo login credentials
 
 ### Case workflow
 1. [guides/CASE-WORKFLOW.md](./guides/CASE-WORKFLOW.md) — short lifecycle overview

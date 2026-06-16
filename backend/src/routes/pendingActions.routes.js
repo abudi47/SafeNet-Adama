@@ -4,9 +4,25 @@ const { authenticate } = require('../middleware/auth');
 const { getPendingActions } = require('../controllers/pendingActions.controller');
 
 /**
- * @route   GET /api/pending-actions
- * @desc    Get pending actions for current user
- * @access  Private
+ * @swagger
+ * /api/pending-actions:
+ *   get:
+ *     tags: [Pending Actions]
+ *     summary: Get pending actions for the current user
+ *     description: |
+ *       Returns a role-specific inbox of items requiring attention (unassigned cases,
+ *       pending closure, unacknowledged alerts, etc.). Used by dashboard action centers.
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Pending action items
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PendingActions'
+ *       401:
+ *         $ref: '#/components/responses/Unauthorized'
  */
 router.get('/', authenticate, getPendingActions);
 

@@ -10,7 +10,13 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watch --runInBand"
   },
-  "keywords": ["fayda", "national-id", "ethiopia", "identity", "microservice"],
+  "keywords": [
+    "fayda",
+    "national-id",
+    "ethiopia",
+    "identity",
+    "microservice"
+  ],
   "license": "ISC",
   "engines": {
     "node": ">=18.0.0"
@@ -23,7 +29,9 @@
     "express-validator": "^7.2.1",
     "helmet": "^8.0.0",
     "mongoose": "^8.9.5",
-    "morgan": "^1.10.0"
+    "morgan": "^1.10.0",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "jest": "^29.7.0",

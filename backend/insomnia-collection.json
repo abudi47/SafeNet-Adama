@@ -19,7 +19,14 @@
       "name": "Local Dev",
       "data": {
         "base_url": "http://localhost:5000/api",
-        "token": ""
+        "token": "",
+        "refresh_token": "",
+        "case_id": "",
+        "alert_id": "",
+        "station_id": "",
+        "record_id": "",
+        "user_id": "",
+        "case_number": "FIR-2026-0001"
       }
     },
 
@@ -59,7 +66,7 @@
       "headers": [{"name": "Content-Type", "value": "application/json"}],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"badgeNumber\": \"POL-010\",\n  \"password\": \"CsoUser@2026\"\n}"
+        "text": "{\n  \"badgeNumber\": \"CSO-01-01\",\n  \"password\": \"CSO@2026\"\n}"
       }
     },
     {
@@ -72,7 +79,7 @@
       "headers": [{"name": "Content-Type", "value": "application/json"}],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"badgeNumber\": \"POL-042\",\n  \"password\": \"Investigator@2026\"\n}"
+        "text": "{\n  \"badgeNumber\": \"INV-01-01\",\n  \"password\": \"Investigator@2026\"\n}"
       }
     },
     {
@@ -85,7 +92,7 @@
       "headers": [{"name": "Content-Type", "value": "application/json"}],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"badgeNumber\": \"POL-067\",\n  \"password\": \"Officer@2026\"\n}"
+        "text": "{\n  \"badgeNumber\": \"OFF-01-01\",\n  \"password\": \"Officer@2026\"\n}"
       }
     },
     {
@@ -98,7 +105,7 @@
       "headers": [{"name": "Content-Type", "value": "application/json"}],
       "body": {
         "mimeType": "application/json",
-        "text": "{\n  \"badgeNumber\": \"POL-002\",\n  \"password\": \"Commander@2026\"\n}"
+        "text": "{\n  \"badgeNumber\": \"CMD-01\",\n  \"password\": \"Commander@2026\"\n}"
       }
     },
     {
@@ -230,7 +237,7 @@
       "_type": "request",
       "name": "Track Case",
       "method": "GET",
-      "url": "{{ _.base_url }}/public/track/FIR-2026-0042",
+      "url": "{{ _.base_url }}/public/track/{{ _.case_number }}",
       "headers": [],
       "body": {}
     },
@@ -251,6 +258,46 @@
       "name": "Get Missing Persons",
       "method": "GET",
       "url": "{{ _.base_url }}/public/missing",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_wanted_detail",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Get Wanted Person Detail",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/wanted/{{ _.record_id }}",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_missing_detail",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Get Missing Person Detail",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/missing/{{ _.record_id }}",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_stations",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "List Public Stations",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/stations",
+      "headers": [],
+      "body": {}
+    },
+    {
+      "_id": "req_pub_stations_nearest",
+      "parentId": "fld_public",
+      "_type": "request",
+      "name": "Nearest Station (by coords)",
+      "method": "GET",
+      "url": "{{ _.base_url }}/public/stations/nearest?lng=39.269&lat=8.548",
       "headers": [],
       "body": {}
     },
@@ -681,12 +728,44 @@
       }
     },
     {
+      "_id": "req_alerts_create_cso",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Broadcast Alert (CSO — station scope)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/alerts",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"type\": \"crime\",\n  \"priority\": \"high\",\n  \"title\": \"Active incident — respond now\",\n  \"message\": \"Suspect fled on foot toward market area. All units in sector respond.\",\n  \"locationAddress\": \"Bole Road, near stadium, Addis Ababa\",\n  \"recipientIds\": [\"station:{{ _.station_id }}\"],\n  \"caseId\": \"{{ _.case_id }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_alerts_escalate",
+      "parentId": "fld_alerts",
+      "_type": "request",
+      "name": "Escalate Alert (Commander)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/alerts/{{ _.alert_id }}/escalate",
+      "headers": [
+        {"name": "Content-Type", "value": "application/json"},
+        {"name": "Authorization", "value": "Bearer {{ _.token }}"}
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"reason\": \"No acknowledgment within deadline\"\n}"
+      }
+    },
+    {
       "_id": "req_alerts_ack",
       "parentId": "fld_alerts",
       "_type": "request",
       "name": "Acknowledge Alert",
       "method": "PUT",
-      "url": "{{ _.base_url }}/alerts/REPLACE_WITH_ALERT_ID/acknowledge",
+      "url": "{{ _.base_url }}/alerts/{{ _.alert_id }}/acknowledge",
       "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
       "body": {}
     },
@@ -696,7 +775,7 @@
       "_type": "request",
       "name": "Resolve Alert",
       "method": "PUT",
-      "url": "{{ _.base_url }}/alerts/REPLACE_WITH_ALERT_ID/resolve",
+      "url": "{{ _.base_url }}/alerts/{{ _.alert_id }}/resolve",
       "headers": [{"name": "Authorization", "value": "Bearer {{ _.token }}"}],
       "body": {}
     },

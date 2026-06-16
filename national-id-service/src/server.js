@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/db');
 const routes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
+const { mountApiDocs } = require('./config/apiDocs');
 
 const app = express();
 
@@ -40,6 +41,9 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
 
+// --- Interactive API docs (no API key required for /docs) ---
+mountApiDocs(app);
+
 // --- Routes ---
 app.use('/api', routes);
 
@@ -69,7 +73,8 @@ connectDB().then(() => {
       `National ID Service running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`
     );
     console.log(`Health: http://localhost:${PORT}/health`);
-    console.log(`Citizens API: http://localhost:${PORT}/api/citizens`);
+    console.log(`Swagger UI: http://localhost:${PORT}/docs`);
+    console.log(`ReDoc: http://localhost:${PORT}/redoc`);
   });
 });
 

@@ -200,15 +200,35 @@ async function seedCases(stations, users) {
 }
 
 async function seedCriminalRecords() {
+  const { photoForWanted, photoForMissing } = require('./personPhotos');
+  const firstNames = ['Abebe', 'Kebede', 'Tadesse', 'Girma', 'Tesfaye', 'Mulugeta', 'Binyam', 'Dawit', 'Yonas', 'Haile'];
+  const lastNames = ['Bekele', 'Alemu', 'Haile', 'Desta', 'Wolde', 'Gebre', 'Mengistu', 'Assefa', 'Kebede', 'Tadesse'];
   const records = [];
+  let wantedIdx = 0;
+  let missingIdx = 0;
+
   for (let i = 1; i <= 10; i++) {
+    const wantedStatus = ['clear', 'wanted', 'missing'][Math.floor(Math.random() * 3)];
+    const gender = i % 2 === 0 ? 'male' : 'female';
+    let photo;
+    if (wantedStatus === 'wanted') {
+      photo = photoForWanted(wantedIdx++);
+    } else if (wantedStatus === 'missing') {
+      photo = photoForMissing(missingIdx++);
+    }
+
     records.push({
       nationalId: `ET-${(1000000 + i).toString()}`,
-      fullName: `Suspect ${['Abebe', 'Kebede', 'Tadesse', 'Girma', 'Tesfaye', 'Mulugeta', 'Binyam', 'Dawit', 'Yonas', 'Haile'][i - 1]} ${['Bekele', 'Alemu', 'Haile', 'Desta', 'Wolde', 'Gebre', 'Mengistu', 'Assefa', 'Kebede', 'Tadesse'][i - 1]}`,
+      fullName: `${firstNames[i - 1]} ${lastNames[i - 1]}`,
       dateOfBirth: new Date(1980 + Math.floor(Math.random() * 30), Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1),
-      gender: i % 2 === 0 ? 'male' : 'female',
+      gender,
       address: `Adama, ${['Central', 'East', 'West'][Math.floor(Math.random() * 3)]} District`,
-      wantedStatus: ['clear', 'wanted', 'missing'][Math.floor(Math.random() * 3)],
+      wantedStatus,
+      photo,
+      charges:
+        wantedStatus === 'wanted'
+          ? [CRIME_TYPES[Math.floor(Math.random() * CRIME_TYPES.length)]]
+          : undefined,
       criminalHistory: [
         {
           crimeType: CRIME_TYPES[Math.floor(Math.random() * CRIME_TYPES.length)],

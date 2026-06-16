@@ -7,11 +7,13 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seeds/seed.js",
+    "seed:person-photos": "node src/seeds/backfillPersonPhotos.js",
     "seed:multi": "node src/seeds/seedMultiStation.js",
     "backfill:case-stations": "node src/seeds/backfillCaseStations.js",
     "trim:cases": "node src/seeds/trimCases.js",
     "seed:district-testers": "node src/seeds/seedDistrictTestUsers.js",
     "uat:lifecycle": "bash ../scripts/uat-case-lifecycle-assessment.sh",
+    "swagger:export": "node scripts/export-openapi.js ../docs/api/openapi.json",
     "test": "jest --runInBand",
     "test:watch": "jest --watch --runInBand",
     "test:coverage": "jest --coverage --runInBand"

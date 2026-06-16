@@ -5,12 +5,11 @@ const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
-const swaggerUi = require('swagger-ui-express');
 const connectDB = require('./config/db');
 const { corsOriginCallback } = require('./config/corsOrigins');
 const { initSocket } = require('./config/socket');
 const { apiLimiter } = require('./middleware/rateLimiter');
-const swaggerSpec = require('./config/swagger');
+const { mountApiDocs } = require('./config/apiDocs');
 
 const fs = require('fs');
 const uploadDir = path.join(__dirname, '../uploads/evidence');
@@ -37,18 +36,11 @@ app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Global rate limiter — 100 requests per 15 min per IP
-app.use('/api', apiLimiter);
+// FastAPI-style docs (Swagger UI + ReDoc) — mounted before /api rate limit
+mountApiDocs(app);
 
-// Swagger API docs
-app.use(
-  '/api-docs',
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerSpec, {
-    explorer: true,
-    customCss: '.swagger-ui .topbar { display: none }',
-  })
-);
+// Global rate limiter — 100 requests per 15 min per IP (docs paths excluded)
+app.use('/api', apiLimiter);
 
 // Serve uploaded evidence files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
@@ -120,6 +112,9 @@ connectDB().then(() => {
 
   server.listen(PORT, () => {
     console.log(`SafeNet UPIIS API running on port ${PORT} [${process.env.NODE_ENV || 'development'}]`);
+    console.log(`API docs (Swagger): http://localhost:${PORT}/docs`);
+    console.log(`API docs (ReDoc):   http://localhost:${PORT}/redoc`);
+    console.log(`OpenAPI JSON:       http://localhost:${PORT}/openapi.json`);
     console.log(`Socket.io ready for real-time connections`);
     console.log(`Alert escalation checker started`);
   });

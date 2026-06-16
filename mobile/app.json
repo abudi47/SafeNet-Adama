@@ -59,7 +59,7 @@
       "expo-font"
     ],
     "extra": {
-      "apiUrl": "https://safenet-adama.onrender.com/api",
+      "apiUrl": "http://192.168.137.241:5000/api",
       "socketUrl": "https://safenet-adama.onrender.com",
       "eas": {
         "projectId": "0789bdd8-526a-4f6c-a8d2-92ab9a086b54"

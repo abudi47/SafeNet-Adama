@@ -210,14 +210,21 @@ router.get('/:id/timeline', ctrl.getTimeline);
  *                 type: string
  *                 enum: [low, medium, high, critical]
  *                 default: medium
+ *               stationId:
+ *                 type: string
+ *                 description: Admin/commander/CSO may set station; others use own station
+ *               coordinates:
+ *                 $ref: '#/components/schemas/CoordinatesInput'
  *               location:
+ *                 $ref: '#/components/schemas/CaseLocation'
+ *               reporterInfo:
  *                 type: object
  *                 properties:
- *                   lat:
- *                     type: number
- *                   lng:
- *                     type: number
- *                   address:
+ *                   name:
+ *                     type: string
+ *                   phone:
+ *                     type: string
+ *                   nationalId:
  *                     type: string
  *     responses:
  *       201:

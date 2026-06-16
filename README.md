@@ -5,6 +5,7 @@
 | Service | Stack | Default URL |
 |---------|--------|-------------|
 | Backend API | Node.js, Express, MongoDB | `http://localhost:5000` |
+| **API docs (Swagger)** | Try it out — FastAPI-style | `http://localhost:5000/docs` |
 | Web app | React, TypeScript, Vite | `http://localhost:3000` |
 | ML service | Python, Flask, scikit-learn | `http://localhost:5001` |
 | Mobile (optional) | React Native | — |
@@ -20,9 +21,14 @@ All extended documentation lives under **[docs/](./docs/)**:
 | [docs/guides/COMPLETE-SYSTEM-GUIDE.md](./docs/guides/COMPLETE-SYSTEM-GUIDE.md) | Full setup and operations |
 | [docs/testing/TEST-CREDENTIALS-CARD.md](./docs/testing/TEST-CREDENTIALS-CARD.md) | Demo logins (Quick Fill on login page) |
 | [docs/guides/ML-SERVICE-ROLE-GUIDE.md](./docs/guides/ML-SERVICE-ROLE-GUIDE.md) | ML usage by role |
+| [docs/api/SWAGGER-API.md](./docs/api/SWAGGER-API.md) | Swagger UI, OpenAPI export, auth in docs |
 | [ml-service/README.md](./ml-service/README.md) | Hotspot pipeline deep dive |
 
-**Interactive visualizations** (open in a browser): [docs/visualizations/](./docs/visualizations/) — start with [safenet-complete-system-visualization.html](./docs/visualizations/safenet-complete-system-visualization.html).
+**Interactive visualizations** (open in a browser): [docs/visualizations/](./docs/visualizations/)
+
+- [How our system works](./docs/visualizations/how-our-system-works.html) — **complete** architecture, APIs, data flows, roles, ML, security
+- [Complete system](./docs/visualizations/safenet-complete-system-visualization.html) — roles, workflow, ML
+- [Database schema](./docs/visualizations/database-schema.html) — all collections, fields, relationships
 
 ## Architecture
 
@@ -60,7 +66,15 @@ cp .env.example .env   # set MONGODB_URI, JWT_SECRET, ML_SERVICE_URL
 npm install
 npm run seed           # optional: demo users, cases, hotspots
 npm run dev            # http://localhost:5000
+# Swagger UI (test APIs): http://localhost:5000/docs
+# ReDoc: http://localhost:5000/redoc
 ```
+
+**Test any endpoint:** open `/docs` → login → **Authorize** with `Bearer <token>` → **Try it out**. See [docs/api/SWAGGER-API.md](./docs/api/SWAGGER-API.md).
+
+Export OpenAPI JSON: `npm run swagger:export` → `docs/api/openapi.json`
+
+**National ID service:** `http://localhost:6010/docs` (authorize with `API_KEY` as `X-API-Key`).
 
 ### 2. Frontend
 

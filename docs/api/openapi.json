@@ -1,0 +1,6072 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "SafeNet UPIIS Backend API",
+    "version": "1.0.0",
+    "description": "SafeNet Adama Urban Police Integrated Information System (UPIIS) — Backend REST API.\n\n**Interactive docs:** [`/api-docs`](/api-docs) · **OpenAPI JSON:** [`/api-docs.json`](/api-docs.json)\n\n**Authentication:** Obtain a JWT from `POST /api/auth/login` and pass it as `Authorization: Bearer <token>`.\n\n**Roles:** `admin` · `commander` · `cso` · `officer` · `investigator`\n\n**Stations:** `ADM-01` Central · `ADM-02` East · `ADM-03` West\n\n**Case coordinates:** GPS (`coordinates` or `location.coordinates`) or station centroid fallback for ML.\n\n**Rate Limits:** 100 req/15 min (global) · 5/15 min (auth) · 5/hr (public reports)",
+    "contact": {
+      "name": "SafeNet UPIIS"
+    },
+    "license": {
+      "name": "ISC"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Health and service metadata"
+    },
+    {
+      "name": "Auth",
+      "description": "Authentication & account management"
+    },
+    {
+      "name": "Public",
+      "description": "Public endpoints (no auth required)"
+    },
+    {
+      "name": "Users",
+      "description": "User management (admin, commander)"
+    },
+    {
+      "name": "Stations",
+      "description": "Police station management (ADM-01–03)"
+    },
+    {
+      "name": "Cases",
+      "description": "Crime case lifecycle & management"
+    },
+    {
+      "name": "CasePersonLinks",
+      "description": "Link citizens / suspects to cases"
+    },
+    {
+      "name": "Criminal Records",
+      "description": "Criminal record registry"
+    },
+    {
+      "name": "CriminalRecordDrafts",
+      "description": "Draft criminal records pending approval"
+    },
+    {
+      "name": "Evidence",
+      "description": "Evidence collection & chain of custody"
+    },
+    {
+      "name": "Alerts",
+      "description": "Alert broadcasting & acknowledgement"
+    },
+    {
+      "name": "Patrols",
+      "description": "Officer patrol GPS tracking"
+    },
+    {
+      "name": "Hotspots",
+      "description": "ML crime hotspot zones (proxies ml-service)"
+    },
+    {
+      "name": "Reports",
+      "description": "Analytics & report generation"
+    },
+    {
+      "name": "Persons",
+      "description": "Victim, witness & complainant records"
+    },
+    {
+      "name": "Pending Actions",
+      "description": "Role-based action inbox for dashboards"
+    },
+    {
+      "name": "Audit Logs",
+      "description": "Immutable system audit trail"
+    },
+    {
+      "name": "Fayda",
+      "description": "National ID verification (legacy mock)"
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "API health check",
+        "description": "Returns service status. No authentication required.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "API is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "service": {
+                      "type": "string",
+                      "example": "safenet-backend"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "List alerts",
+        "description": "Returns alerts relevant to the current user (received or broadcast).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "crime",
+                "missing",
+                "wanted",
+                "emergency"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "resolved",
+                "expired"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Alert"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Broadcast a new alert",
+        "description": "Commander or admin broadcasts an alert to specific recipients.\nEmits real-time `alert:new` event (or `alert:critical` for high priority).\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "priority",
+                  "title",
+                  "message",
+                  "recipientIds"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "crime",
+                      "missing",
+                      "wanted",
+                      "emergency"
+                    ],
+                    "example": "wanted"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high"
+                    ],
+                    "example": "high"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "Wanted: Abebe Kebede — Armed Robbery"
+                  },
+                  "message": {
+                    "type": "string",
+                    "example": "Suspect Abebe Kebede is wanted for armed robbery. Last seen in Kebele 05. Do not approach alone."
+                  },
+                  "recipientIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "description": "User IDs of recipients"
+                  },
+                  "relatedCaseId": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number"
+                      },
+                      "lng": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Alert broadcast"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/alerts/active": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Get active alerts",
+        "description": "Returns only currently active (unresolved, unexpired) alerts.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active alerts"
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}": {
+      "get": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Get alert by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert details"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Delete a resolved alert",
+        "description": "Commander/admin can delete an alert that has been resolved.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert deleted"
+          },
+          "400": {
+            "description": "Cannot delete active alert"
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}/acknowledge": {
+      "put": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Acknowledge an alert",
+        "description": "Officer acknowledges receipt of the alert.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert acknowledged"
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}/resolve": {
+      "put": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Resolve an alert",
+        "description": "Commander/admin marks an alert as resolved.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert resolved"
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}/escalate": {
+      "post": {
+        "tags": [
+          "Alerts"
+        ],
+        "summary": "Manually escalate an alert",
+        "description": "Commander/admin can manually escalate an alert to the next level.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert escalated successfully"
+          },
+          "400": {
+            "description": "Cannot escalate (already at max level or inactive)"
+          },
+          "404": {
+            "description": "Alert not found"
+          }
+        }
+      }
+    },
+    "/api/audit-logs": {
+      "get": {
+        "tags": [
+          "Audit Logs"
+        ],
+        "summary": "List audit logs",
+        "description": "Admin/commander view the immutable system audit trail.\nFilterable by action, entity type, user, and date range.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "schema": {
+              "type": "string"
+            },
+            "description": "e.g. USER_LOGIN, CASE_CREATED, EVIDENCE_COLLECTED"
+          },
+          {
+            "in": "query",
+            "name": "entityType",
+            "schema": {
+              "type": "string"
+            },
+            "description": "e.g. User, Case, Evidence, Alert"
+          },
+          {
+            "in": "query",
+            "name": "userId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "startDate",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "endDate",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated audit logs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AuditLog"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/audit-logs/user/{userId}": {
+      "get": {
+        "tags": [
+          "Audit Logs"
+        ],
+        "summary": "Get audit logs for a specific user",
+        "description": "Returns all actions performed by a specific user.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User's audit trail"
+          }
+        }
+      }
+    },
+    "/api/audit-logs/{id}": {
+      "get": {
+        "tags": [
+          "Audit Logs"
+        ],
+        "summary": "Get audit log entry by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit log entry"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login with badge number and password",
+        "description": "Returns JWT access token and refresh token.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "badgeNumber",
+                  "password"
+                ],
+                "properties": {
+                  "badgeNumber": {
+                    "type": "string",
+                    "example": "ADM-001"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "Admin@2026"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        },
+                        "user": {
+                          "$ref": "#/components/schemas/User"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          },
+          "429": {
+            "description": "Too many login attempts"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a new user account",
+        "description": "Admin-only. Creates a new officer/investigator/cso/commander/admin account.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "badgeNumber",
+                  "fullName",
+                  "email",
+                  "password",
+                  "role",
+                  "stationId"
+                ],
+                "properties": {
+                  "badgeNumber": {
+                    "type": "string",
+                    "example": "POL-100"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Kedir Mohammed"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "kedir.off@safenet.gov.et"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "Officer@2026"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "officer",
+                      "investigator",
+                      "admin",
+                      "commander",
+                      "cso"
+                    ]
+                  },
+                  "stationId": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "rank": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "Badge number or email already exists"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get current user profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/auth/password": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change own password",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
+                "properties": {
+                  "currentPassword": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password changed"
+          },
+          "400": {
+            "description": "Current password incorrect"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Request password reset email",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reset token generated (check server console in dev)"
+          },
+          "429": {
+            "description": "Too many requests"
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password/{token}": {
+      "put": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Reset password with token",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Password reset token from forgot-password"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "newPassword"
+                ],
+                "properties": {
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset successful"
+          },
+          "400": {
+            "description": "Token invalid or expired"
+          }
+        }
+      }
+    },
+    "/api/auth/refresh-token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Refresh access token",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "refreshToken"
+                ],
+                "properties": {
+                  "refreshToken": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New tokens issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired refresh token"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Logout (blacklist current token)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logged out successfully"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/auth/avatar": {
+      "patch": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Upload own profile avatar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "avatar"
+                ],
+                "properties": {
+                  "avatar": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avatar updated"
+          },
+          "400": {
+            "description": "No file uploaded"
+          }
+        }
+      }
+    },
+    "/api/auth/fcm-token": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register FCM token for push notifications",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fcmToken"
+                ],
+                "properties": {
+                  "fcmToken": {
+                    "type": "string",
+                    "description": "Firebase Cloud Messaging device token"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "FCM token registered successfully"
+          },
+          "400": {
+            "description": "FCM token is required"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Remove FCM token (on logout)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "FCM token removed successfully"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/persons": {
+      "post": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "Link a citizen to a case",
+        "description": "Fetches citizen data from the National ID Service and links them to the case\nwith a defined relationship type. The citizen snapshot is stored at link time.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "citizenFaydaId": {
+                    "type": "string",
+                    "example": "FYD-1001-AA01"
+                  },
+                  "citizenFnNumber": {
+                    "type": "string",
+                    "example": "FN-FYD1001AA01"
+                  },
+                  "relationshipType": {
+                    "type": "string",
+                    "enum": [
+                      "suspect",
+                      "witness",
+                      "victim",
+                      "relative",
+                      "complainant",
+                      "officer",
+                      "informant",
+                      "associate",
+                      "other"
+                    ]
+                  },
+                  "customRole": {
+                    "type": "string",
+                    "description": "Required when relationshipType is \"other\""
+                  },
+                  "suspectPriority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "main",
+                      "final"
+                    ],
+                    "description": "Only used when relationshipType is \"suspect\""
+                  },
+                  "notes": {
+                    "type": "string"
+                  },
+                  "evidenceReferences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Citizen linked to case"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "description": "Case or citizen not found"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "List persons linked to a case",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "relationshipType",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "suspect",
+                "witness",
+                "victim",
+                "relative",
+                "complainant",
+                "officer",
+                "informant",
+                "associate",
+                "other"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "suspectPriority",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "main",
+                "final"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "suspectStatus",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "under_investigation",
+                "cleared",
+                "wanted",
+                "confirmed_criminal_candidate"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of case person links"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/persons/{linkId}": {
+      "get": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "Get a single case person link",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case person link details"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "Update a case person link",
+        "description": "Update notes, customRole, and evidence references for a link.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "string"
+                  },
+                  "customRole": {
+                    "type": "string"
+                  },
+                  "evidenceReferences": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Link updated"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "Remove a person link from a case",
+        "description": "Soft-deletes the link. The citizen record in NID service is unaffected.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Person link removed"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/persons/{linkId}/suspect": {
+      "put": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "Update suspect classification",
+        "description": "Promote or update the suspect priority and status.\nOnly valid for links with relationshipType = \"suspect\".\n\n**Suspect Priority Levels:**\n- `low` — Initial/unclassified\n- `medium` — Some evidence\n- `high` — Strong evidence\n- `main` — Primary suspect\n- `final` — Recommended for criminal record upon case closure\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "suspectPriority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "main",
+                      "final"
+                    ]
+                  },
+                  "suspectStatus": {
+                    "type": "string",
+                    "enum": [
+                      "under_investigation",
+                      "cleared",
+                      "wanted",
+                      "confirmed_criminal_candidate"
+                    ]
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suspect classification updated"
+          }
+        }
+      }
+    },
+    "/api/cases/{caseId}/persons/{linkId}/draft": {
+      "post": {
+        "tags": [
+          "CasePersonLinks"
+        ],
+        "summary": "Create a criminal record draft for a final/main suspect",
+        "description": "Creates a CriminalRecordDraft that awaits commander approval.\nThe suspect must be at \"main\" or \"final\" priority.\nNo official criminal record is created until the draft is approved.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "linkId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "charges": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "example": [
+                      "Theft",
+                      "Assault"
+                    ]
+                  },
+                  "crimeTypes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "evidenceSummary": {
+                    "type": "string"
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criminal record draft created — awaiting commander approval"
+          },
+          "400": {
+            "description": "Suspect not at required priority level"
+          },
+          "409": {
+            "description": "Pending draft already exists for this suspect on this case"
+          }
+        }
+      }
+    },
+    "/api/cases": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "List cases (filtered by role)",
+        "description": "- **admin**: all stations (optional `station` query filters one station)\n- **commander** / **cso**: all non-deleted cases at own station\n- **officer** / **investigator**: assigned cases at own station only\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "registered",
+                "assigned",
+                "investigating",
+                "under_review",
+                "pending_closure",
+                "closed",
+                "rejected"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "crimeType",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "station",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Admin only — filter list to this station ObjectId"
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Full-text search on case description"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated case list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Case"
+                      }
+                    },
+                    "pagination": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Create a new case (FIR)",
+        "description": "CSO or admin creates an official First Information Report. Auto-generates case number.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "crimeType"
+                ],
+                "properties": {
+                  "crimeType": {
+                    "type": "string",
+                    "example": "theft"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 10,
+                    "example": "Victim reported theft of a motorcycle from a parking area near Merkato"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "critical"
+                    ],
+                    "default": "medium"
+                  },
+                  "stationId": {
+                    "type": "string",
+                    "description": "Admin/commander/CSO may set station; others use own station"
+                  },
+                  "coordinates": {
+                    "$ref": "#/components/schemas/CoordinatesInput"
+                  },
+                  "location": {
+                    "$ref": "#/components/schemas/CaseLocation"
+                  },
+                  "reporterInfo": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      },
+                      "nationalId": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Case created with auto-generated FIR number"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/cases/citizen-search": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Search National ID Service for citizens to link to a case",
+        "description": "Proxies a search to the National ID (Fayda) service. Use this to find\ncitizens by name, Fayda ID, or FN Number before linking them to a case.\nSupports:\n- Name partial match: `?q=Abebe`\n- Exact Fayda ID: `?q=FYD-1001-AA01`\n- Exact FN Number: `?q=FN-FYD1001AA01`\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Abebe"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching citizens from the National ID Service"
+          },
+          "400": {
+            "description": "Query too short"
+          },
+          "503": {
+            "description": "National ID Service unavailable"
+          }
+        }
+      }
+    },
+    "/api/cases/stats": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Get case statistics",
+        "description": "Aggregated case counts by status and crime type. Same roles as dashboard; scoped by station for non-admin (see Cases controller).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case statistics"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Get case by ID",
+        "description": "Returns full case details with populated references.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Case"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Update case details",
+        "description": "Update description, priority, crime type. CSO/admin/investigator.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "crimeType": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "critical"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Case updated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Soft-delete a case",
+        "description": "Marks the case as deleted (isDeleted=true). Hidden from list/getById. Admin/commander only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Case soft-deleted"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/timeline": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Get case timeline",
+        "description": "Returns notes, status changes, and audit trail for the case.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case timeline entries"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/status": {
+      "put": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Change case status",
+        "description": "Enforced transition rules:\n- `pending` → `registered` / `rejected`\n- `registered` → `assigned` / `rejected`\n- `assigned` → `investigating`\n- `investigating` → `under_review`\n- `under_review` → `pending_closure` / `investigating` (reject)\n- `pending_closure` → `closed` (commander only)\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "registered",
+                      "assigned",
+                      "investigating",
+                      "under_review",
+                      "pending_closure",
+                      "closed",
+                      "rejected"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Status changed — emits real-time case:updated event"
+          },
+          "400": {
+            "description": "Invalid status transition"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/assign": {
+      "put": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Assign officers to case",
+        "description": "Admin/commander assigns one or more officers/investigators. Emits real-time case:updated event.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "officerIds"
+                ],
+                "properties": {
+                  "officerIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "example": [
+                      "665a1b2c3d4e5f6a7b8c9d0e"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Officers assigned"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/notes": {
+      "post": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Add a note to a case",
+        "description": "Any authenticated user can add investigation notes to a case timeline.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "example": "Witness identified near the scene. Following up."
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "general",
+                      "investigation_update",
+                      "evidence_note",
+                      "status_change"
+                    ],
+                    "default": "general"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Note added"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/suspects": {
+      "put": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Link suspects (criminal records) to case",
+        "description": "Investigator/admin links criminal record IDs as suspects.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "suspectIds"
+                ],
+                "properties": {
+                  "suspectIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suspects linked"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/assignment-suggestions": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Get assignment suggestions for a case",
+        "description": "Returns intelligent suggestions for which officer to assign based on workload, expertise, and location",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assignment suggestions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "suggestions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "officer": {
+                                "type": "object"
+                              },
+                              "score": {
+                                "type": "number"
+                              },
+                              "activeCases": {
+                                "type": "number"
+                              },
+                              "recommendation": {
+                                "type": "string"
+                              },
+                              "reasons": {
+                                "type": "array"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cases/station/{stationId}/workload": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Get station workload summary",
+        "description": "Returns workload summary for all officers at a station",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stationId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Station workload summary"
+          }
+        }
+      }
+    },
+    "/api/cases/{id}/closure-report": {
+      "get": {
+        "tags": [
+          "Cases"
+        ],
+        "summary": "Download case closure PDF report",
+        "description": "Generates and downloads a comprehensive colorised PDF report for a closed case. Includes evidence, suspects, persons, timeline and closure summary.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF binary stream",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Case is not closed"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/criminal-record-drafts": {
+      "get": {
+        "tags": [
+          "CriminalRecordDrafts"
+        ],
+        "summary": "List criminal record drafts",
+        "description": "- **admin**: sees all drafts\n- **commander**: sees drafts for cases in their station\n- **investigator**: sees drafts they submitted\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "caseId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of drafts"
+          }
+        }
+      }
+    },
+    "/api/criminal-record-drafts/{id}": {
+      "get": {
+        "tags": [
+          "CriminalRecordDrafts"
+        ],
+        "summary": "Get a single criminal record draft",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Draft details with full populated references"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/criminal-record-drafts/{id}/approve": {
+      "put": {
+        "tags": [
+          "CriminalRecordDrafts"
+        ],
+        "summary": "Approve a criminal record draft",
+        "description": "**Commander / Admin only.**\n\nApproving a draft:\n1. Creates an official `CriminalRecord` from the draft's citizen snapshot\n2. Sets the draft status to `approved`\n3. Updates the `CasePersonLink` suspect status to `confirmed_criminal_candidate`\n4. Backfills the case's `suspectIds` for backwards compatibility\n\nIf an official criminal record already exists for the citizen, the draft is\nlinked to the existing record rather than creating a duplicate.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "type": "string",
+                    "description": "Optional commander notes attached to the approval"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft approved — official criminal record created or linked"
+          },
+          "400": {
+            "description": "Draft is not in pending state"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/criminal-record-drafts/{id}/reject": {
+      "put": {
+        "tags": [
+          "CriminalRecordDrafts"
+        ],
+        "summary": "Reject a criminal record draft",
+        "description": "**Commander / Admin only.**\nA rejection reason is required. The draft is marked as `rejected` and\nno criminal record is created. The investigator may create a new draft\nwith corrections.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "rejectionReason"
+                ],
+                "properties": {
+                  "rejectionReason": {
+                    "type": "string",
+                    "example": "Insufficient evidence to support the recommended charges."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Draft rejected"
+          },
+          "400": {
+            "description": "Rejection reason is required or draft is not pending"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/criminal-records": {
+      "get": {
+        "tags": [
+          "Criminal Records"
+        ],
+        "summary": "List criminal records",
+        "description": "Supports full-text search on name and filtering by wanted status.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Full-text search on fullName"
+          },
+          {
+            "in": "query",
+            "name": "wantedStatus",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "clear",
+                "wanted",
+                "missing"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated criminal records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CriminalRecord"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Criminal Records"
+        ],
+        "summary": "Create a criminal record",
+        "description": "Admin, investigator, or CSO can create a new criminal record.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nationalId",
+                  "fullName"
+                ],
+                "properties": {
+                  "nationalId": {
+                    "type": "string",
+                    "example": "FYD-7890-HI78"
+                  },
+                  "fullName": {
+                    "type": "string",
+                    "example": "Girma Tadesse"
+                  },
+                  "dateOfBirth": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "male",
+                      "female"
+                    ]
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "photo": {
+                    "type": "string"
+                  },
+                  "wantedStatus": {
+                    "type": "string",
+                    "enum": [
+                      "clear",
+                      "wanted",
+                      "missing"
+                    ],
+                    "default": "clear"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Criminal record created"
+          },
+          "409": {
+            "description": "National ID already exists"
+          }
+        }
+      }
+    },
+    "/api/criminal-records/lookup/{nationalId}": {
+      "get": {
+        "tags": [
+          "Criminal Records"
+        ],
+        "summary": "Lookup by national ID",
+        "description": "Find a criminal record by Fayda national ID.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nationalId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FYD-1234-AB89"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Criminal record found"
+          },
+          "404": {
+            "description": "No record for this national ID"
+          }
+        }
+      }
+    },
+    "/api/criminal-records/{id}": {
+      "get": {
+        "tags": [
+          "Criminal Records"
+        ],
+        "summary": "Get criminal record by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Criminal record details"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Criminal Records"
+        ],
+        "summary": "Update a criminal record",
+        "description": "Admin or investigator can update details (charges, convictions, etc.)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "charges": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "convictions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Record updated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/criminal-records/{id}/wanted-status": {
+      "put": {
+        "tags": [
+          "Criminal Records"
+        ],
+        "summary": "Update wanted/missing status",
+        "description": "Admin or commander can flag a person as wanted, missing, or clear.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "wantedStatus"
+                ],
+                "properties": {
+                  "wantedStatus": {
+                    "type": "string",
+                    "enum": [
+                      "clear",
+                      "wanted",
+                      "missing"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Wanted status updated"
+          }
+        }
+      }
+    },
+    "/api/evidence": {
+      "get": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "List evidence items",
+        "description": "Filter by case, type, status, or custodian.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "caseId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "physical",
+                "digital",
+                "document",
+                "photo",
+                "video"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "collected",
+                "in_transit",
+                "received",
+                "in_analysis",
+                "in_storage",
+                "in_court",
+                "disposed",
+                "archived"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated evidence list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Evidence"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "Collect evidence (file upload)",
+        "description": "Officer or investigator collects evidence. Supports multipart file upload (max 10 files, 50MB each).\nFiles are uploaded to Cloudinary (if configured) or stored locally.\nEach evidence item gets a unique QR code for tracking.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "caseId",
+                  "type",
+                  "description"
+                ],
+                "properties": {
+                  "caseId": {
+                    "type": "string",
+                    "description": "MongoDB ObjectId of the related case"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "physical",
+                      "digital",
+                      "document",
+                      "photo",
+                      "video"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Up to 10 files (JPEG, PNG, WebP, MP4, PDF, DOCX)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Evidence collected — QR code generated"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "413": {
+            "description": "File too large (max 50MB)"
+          }
+        }
+      }
+    },
+    "/api/evidence/scan/{qrCode}": {
+      "get": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "Scan evidence QR code",
+        "description": "Look up evidence by its unique QR code identifier.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "qrCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "EVD-2026-a1b2c3d4"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence found"
+          },
+          "404": {
+            "description": "No evidence with this QR code"
+          }
+        }
+      }
+    },
+    "/api/evidence/{id}": {
+      "get": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "Get evidence by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evidence details with chain of custody"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/evidence/{id}/transfer": {
+      "put": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "Transfer evidence custody",
+        "description": "Transfer evidence to another officer. Logged in chain of custody.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "toOfficerId",
+                  "action"
+                ],
+                "properties": {
+                  "toOfficerId": {
+                    "type": "string",
+                    "description": "User ID of receiving officer (e.g. investigator POL-042)"
+                  },
+                  "action": {
+                    "type": "string",
+                    "example": "transferred_to_lab",
+                    "description": "collected | received | transferred_to_lab | returned_from_lab | stored | disposed"
+                  },
+                  "notes": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Custody transferred"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/evidence/{id}/status": {
+      "put": {
+        "tags": [
+          "Evidence"
+        ],
+        "summary": "Update evidence status",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "collected",
+                      "in_transit",
+                      "received",
+                      "in_analysis",
+                      "in_storage",
+                      "in_court",
+                      "disposed",
+                      "archived"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evidence status updated"
+          }
+        }
+      }
+    },
+    "/api/fayda/public/verify/{nationalId}": {
+      "get": {
+        "tags": [
+          "Fayda"
+        ],
+        "summary": "Public ID verification (basic)",
+        "description": "No auth required. Returns minimal identity info (name + photo) for citizen-facing forms.\nUses mock Fayda service with 12 realistic Adama citizens.\n",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nationalId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FYD-1001-AA01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Basic identity info",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "citizen": {
+                      "type": "object",
+                      "properties": {
+                        "fullName": {
+                          "type": "string"
+                        },
+                        "photo": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "National ID not found"
+          }
+        }
+      }
+    },
+    "/api/fayda/verify/{nationalId}": {
+      "get": {
+        "tags": [
+          "Fayda"
+        ],
+        "summary": "Full ID verification + criminal check",
+        "description": "Authenticated endpoint. Returns full identity data from Fayda AND cross-checks\nagainst the criminal records database. Returns criminal record if one exists.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nationalId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FYD-1001-AA01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full identity + criminal record cross-check",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "verified": {
+                      "type": "boolean"
+                    },
+                    "citizen": {
+                      "type": "object"
+                    },
+                    "idStatus": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "suspended",
+                        "expired"
+                      ]
+                    },
+                    "criminalRecord": {
+                      "$ref": "#/components/schemas/CriminalRecord"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "National ID not found"
+          }
+        }
+      }
+    },
+    "/api/fayda/search": {
+      "get": {
+        "tags": [
+          "Fayda"
+        ],
+        "summary": "Search citizens by name",
+        "description": "Search the mock Fayda database by name (partial match).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Name to search for",
+            "example": "Abebe"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matching citizens",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Search query required"
+          }
+        }
+      }
+    },
+    "/api/hotspots": {
+      "get": {
+        "tags": [
+          "Hotspots"
+        ],
+        "summary": "List hotspot zones",
+        "description": "Returns all predicted crime hotspot areas with risk levels.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "riskLevel",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "isActive",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hotspot zones",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Hotspot"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/hotspots/model-status": {
+      "get": {
+        "tags": [
+          "Hotspots"
+        ],
+        "summary": "Get ML model status",
+        "description": "Returns info about the current ML model (algorithms, last trained, accuracy).",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Model status info"
+          }
+        }
+      }
+    },
+    "/api/hotspots/crime-trends": {
+      "get": {
+        "tags": [
+          "Hotspots"
+        ],
+        "summary": "Get crime trend analysis",
+        "description": "Returns crime trends by type, time period, and location from the ML service.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "months",
+            "schema": {
+              "type": "integer",
+              "default": 6
+            },
+            "description": "Number of months to analyze"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Crime trend data"
+          }
+        }
+      }
+    },
+    "/api/hotspots/{id}": {
+      "get": {
+        "tags": [
+          "Hotspots"
+        ],
+        "summary": "Get hotspot by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hotspot details"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/hotspots/predict": {
+      "post": {
+        "tags": [
+          "Hotspots"
+        ],
+        "summary": "Run ML hotspot prediction",
+        "description": "Triggers the Flask ML microservice to analyze case data and generate hotspot predictions.\nUses K-Means, DBSCAN, and Random Forest algorithms.\nFalls back to cached data if ML service is offline.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prediction results with hotspot zones"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "description": "ML service offline — cached data returned"
+          }
+        }
+      }
+    },
+    "/api/hotspots/retrain": {
+      "post": {
+        "tags": [
+          "Hotspots"
+        ],
+        "summary": "Retrain ML model",
+        "description": "Commander/admin triggers a full model retrain with latest case data.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Model retrained successfully"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "503": {
+            "description": "ML service offline"
+          }
+        }
+      }
+    },
+    "/api/patrols": {
+      "get": {
+        "tags": [
+          "Patrols"
+        ],
+        "summary": "List patrols",
+        "description": "List all patrols. Filterable by status and station.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "completed"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "stationId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "officerId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated patrol list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Patrol"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/patrols/active": {
+      "get": {
+        "tags": [
+          "Patrols"
+        ],
+        "summary": "Get active patrols",
+        "description": "Returns all currently active patrols with latest GPS positions.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active patrols with GPS data"
+          }
+        }
+      }
+    },
+    "/api/patrols/start": {
+      "post": {
+        "tags": [
+          "Patrols"
+        ],
+        "summary": "Start a patrol",
+        "description": "Officer starts a GPS-tracked patrol. Emits real-time `patrol:event`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "vehicleId": {
+                    "type": "string"
+                  },
+                  "location": {
+                    "type": "object",
+                    "properties": {
+                      "lat": {
+                        "type": "number"
+                      },
+                      "lng": {
+                        "type": "number"
+                      }
+                    },
+                    "description": "Optional starting GPS fix (browser geolocation recommended). Omit for empty route until first tracker update."
+                  },
+                  "lat": {
+                    "type": "number",
+                    "description": "Deprecated but accepted; prefer `location.lat`"
+                  },
+                  "lng": {
+                    "type": "number",
+                    "description": "Deprecated but accepted; prefer `location.lng`"
+                  },
+                  "area": {
+                    "type": "string",
+                    "example": "Kebele 01 — Adama Central"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Patrol started"
+          },
+          "400": {
+            "description": "Officer already has an active patrol"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/patrols/{id}": {
+      "get": {
+        "tags": [
+          "Patrols"
+        ],
+        "summary": "Get patrol by ID",
+        "description": "Returns full patrol data including route history. The literal \"start\" is reserved for `POST /api/patrols/start` and rejected here.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Patrol details with route"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/patrols/{id}/location": {
+      "put": {
+        "tags": [
+          "Patrols"
+        ],
+        "summary": "Update patrol GPS location",
+        "description": "Officer sends GPS update. IDOR-protected — only the patrol owner can update. Emits `patrol:location`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "lat",
+                  "lng"
+                ],
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "example": 8.548
+                  },
+                  "lng": {
+                    "type": "number",
+                    "example": 39.269
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Location updated"
+          },
+          "403": {
+            "description": "Not your patrol (IDOR check)"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/patrols/{id}/end": {
+      "put": {
+        "tags": [
+          "Patrols"
+        ],
+        "summary": "End a patrol",
+        "description": "Officer ends their active patrol. Duration is auto-calculated. IDOR-protected. Emits `patrol:event`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Patrol ended — duration calculated"
+          },
+          "403": {
+            "description": "Not your patrol (IDOR check)"
+          }
+        }
+      }
+    },
+    "/api/pending-actions": {
+      "get": {
+        "tags": [
+          "Pending Actions"
+        ],
+        "summary": "Get pending actions for the current user",
+        "description": "Returns a role-specific inbox of items requiring attention (unassigned cases,\npending closure, unacknowledged alerts, etc.). Used by dashboard action centers.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending action items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingActions"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/persons": {
+      "get": {
+        "tags": [
+          "Persons"
+        ],
+        "summary": "List person records",
+        "description": "List victims, witnesses, complainants, and relatives. Filterable by type and case.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "victim",
+                "witness",
+                "complainant",
+                "relative"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "caseId",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search by name"
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated person list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Person"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Persons"
+        ],
+        "summary": "Create a person record",
+        "description": "CSO, investigator, or admin creates a victim/witness/complainant record.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "fullName",
+                  "type"
+                ],
+                "properties": {
+                  "fullName": {
+                    "type": "string",
+                    "example": "Hirut Alemu"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "victim",
+                      "witness",
+                      "complainant",
+                      "relative"
+                    ]
+                  },
+                  "nationalId": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "statement": {
+                    "type": "string"
+                  },
+                  "linkedCases": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Array of case ObjectIds"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Person record created"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/persons/lookup/{nationalId}": {
+      "get": {
+        "tags": [
+          "Persons"
+        ],
+        "summary": "Lookup person by national ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nationalId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FYD-7777-XY01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Person found"
+          },
+          "404": {
+            "description": "No person with this national ID"
+          }
+        }
+      }
+    },
+    "/api/persons/{id}": {
+      "get": {
+        "tags": [
+          "Persons"
+        ],
+        "summary": "Get person by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Person details"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Persons"
+        ],
+        "summary": "Update a person record",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "statement": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Person updated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Persons"
+        ],
+        "summary": "Soft-delete a person record",
+        "description": "Marks the person as deleted (isDeleted=true). Admin/commander only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Person soft-deleted"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/public/report": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Submit a crime report (no auth)",
+        "description": "Citizens can report a crime anonymously. Rate limited to 5 reports/hour per IP in production (50/hour in development).",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "crimeType",
+                  "description",
+                  "reporterInfo"
+                ],
+                "properties": {
+                  "crimeType": {
+                    "type": "string",
+                    "example": "theft"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 20,
+                    "example": "Victim reported theft of a motorcycle from a parking area near Merkato. Suspect fled on foot toward Kebele 03."
+                  },
+                  "stationId": {
+                    "type": "string",
+                    "description": "Optional station ObjectId; omit to auto-route from GPS"
+                  },
+                  "coordinates": {
+                    "$ref": "#/components/schemas/CoordinatesInput"
+                  },
+                  "location": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "example": "Kebele 03, near Merkato area"
+                      },
+                      "coordinates": {
+                        "$ref": "#/components/schemas/GeoPoint"
+                      }
+                    }
+                  },
+                  "reporterInfo": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "phone"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "example": "Abebe Tesfaye"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "example": "+251 911 234 567"
+                      },
+                      "email": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Report submitted — returns case number for tracking"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "description": "Rate limit exceeded (5 reports/hour per IP)"
+          }
+        }
+      }
+    },
+    "/api/public/track/{caseNumber}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Track a case by FIR number",
+        "description": "Citizens can check the current status of their case. Rate limited to 15 lookups/hour per IP in production (100/hour in development).",
+        "security": [],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "caseNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "FIR-2026-0042"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case status"
+          },
+          "404": {
+            "description": "Case not found"
+          }
+        }
+      }
+    },
+    "/api/public/wanted": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "List wanted persons",
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wanted persons list"
+          }
+        }
+      }
+    },
+    "/api/public/missing": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "List missing persons",
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Missing persons list"
+          }
+        }
+      }
+    },
+    "/api/public/hotspots": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Get crime hotspot zones",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Active hotspot zones with risk levels"
+          }
+        }
+      }
+    },
+    "/api/public/stats": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Public safety statistics",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Aggregated crime stats for the public"
+          }
+        }
+      }
+    },
+    "/api/public/stations": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "List active police stations",
+        "description": "Used to populate the station picker on the public crime report form.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Active stations"
+          }
+        }
+      }
+    },
+    "/api/public/stations/nearest": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Find the nearest active police station to given coordinates",
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lng",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 39.2671
+          },
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "example": 8.5469
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The closest active station"
+          },
+          "400": {
+            "description": "lng and lat are required"
+          },
+          "404": {
+            "description": "No active stations available"
+          }
+        }
+      }
+    },
+    "/api/reports/dashboard": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get dashboard KPIs",
+        "description": "Returns real-time aggregated metrics for the command dashboard. Available to all authenticated users.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard data with case counts, patrol status, alert summary"
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "List generated reports",
+        "description": "Admin/commander view past reports.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Report"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/{id}": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Get report by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full report data"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/reports/{id}/export": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Export report as JSON or CSV",
+        "description": "Download a generated report in the specified format.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Report file download",
+            "content": {
+              "application/json": {},
+              "text/csv": {}
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/reports/generate": {
+      "post": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Generate a new report",
+        "description": "Generate a daily, weekly, or monthly analytics report for a given period.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "period"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "daily",
+                      "weekly",
+                      "monthly"
+                    ],
+                    "example": "weekly"
+                  },
+                  "period": {
+                    "type": "object",
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-03-01T00:00:00Z"
+                      },
+                      "end": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-03-31T23:59:59Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Report generated"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/api/stations": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "List all stations",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "district",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "isActive",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Station list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Station"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Create a new station",
+        "description": "Admin only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stationCode",
+                  "name",
+                  "district",
+                  "lat",
+                  "lng",
+                  "contactPhone"
+                ],
+                "properties": {
+                  "stationCode": {
+                    "type": "string",
+                    "example": "ADM-04"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Adama South District Station"
+                  },
+                  "district": {
+                    "type": "string",
+                    "example": "South Adama"
+                  },
+                  "lat": {
+                    "type": "number",
+                    "example": 8.535
+                  },
+                  "lng": {
+                    "type": "number",
+                    "example": 39.26
+                  },
+                  "contactPhone": {
+                    "type": "string",
+                    "example": "+251 221 100 500"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Station created"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "description": "Station code already exists"
+          }
+        }
+      }
+    },
+    "/api/stations/{id}": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Get station by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Station details"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Update a station",
+        "description": "Admin only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "district": {
+                    "type": "string"
+                  },
+                  "contactPhone": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Station updated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Delete a station",
+        "description": "Admin only. Fails if active officers are still assigned.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Station deleted"
+          },
+          "400": {
+            "description": "Cannot delete — active officers assigned"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/stations/{id}/officers": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "List officers at a station",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Officers assigned to station"
+          }
+        }
+      }
+    },
+    "/api/stations/{id}/stats": {
+      "get": {
+        "tags": [
+          "Stations"
+        ],
+        "summary": "Get station statistics",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Case counts, officer counts, etc."
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "List all users",
+        "description": "Admins and commanders can list user accounts. Supports filtering by role, station, status, and free-text search.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "officer",
+                "investigator",
+                "admin",
+                "commander",
+                "cso"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "station",
+            "description": "Station ID to filter by (matches users.stationId)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "suspended"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "description": "Case-insensitive substring match on fullName or badgeNumber",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/User"
+                      }
+                    },
+                    "pagination": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get user by ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update a user",
+        "description": "Update user profile fields (role, station, rank, phone, etc.)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string"
+                  },
+                  "stationId": {
+                    "type": "string"
+                  },
+                  "rank": {
+                    "type": "string"
+                  },
+                  "phone": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Deactivate a user",
+        "description": "Soft-deletes (deactivates) a user account. Does not remove from database.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User deactivated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/users/{id}/workload": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get officer workload statistics",
+        "description": "Returns active case count, closure rate, and workload status for assignment decisions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workload statistics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "userId": {
+                          "type": "string"
+                        },
+                        "activeCases": {
+                          "type": "number"
+                        },
+                        "closedCases": {
+                          "type": "number"
+                        },
+                        "avgDaysToClose": {
+                          "type": "string"
+                        },
+                        "closureRate": {
+                          "type": "string"
+                        },
+                        "workloadStatus": {
+                          "type": "string",
+                          "enum": [
+                            "available",
+                            "moderate",
+                            "busy",
+                            "overloaded"
+                          ]
+                        },
+                        "recommendation": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Success": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "badgeNumber": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "officer",
+              "investigator",
+              "admin",
+              "commander",
+              "cso"
+            ]
+          },
+          "stationId": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "inactive"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Station": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "stationCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string"
+          },
+          "coordinates": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "example": "Point"
+              },
+              "coordinates": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "example": [
+                  39.2671,
+                  8.5469
+                ]
+              }
+            }
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "GeoPoint": {
+        "type": "object",
+        "description": "GeoJSON Point (longitude first, then latitude)",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "Point"
+          },
+          "coordinates": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            },
+            "example": [
+              39.268,
+              8.544
+            ]
+          }
+        }
+      },
+      "CaseLocation": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "Kebele 03, near Merkato"
+          },
+          "coordinates": {
+            "$ref": "#/components/schemas/GeoPoint"
+          }
+        }
+      },
+      "CoordinatesInput": {
+        "type": "object",
+        "description": "Alternate body field accepted on create/report (merged into location)",
+        "properties": {
+          "lng": {
+            "type": "number",
+            "example": 39.268
+          },
+          "lat": {
+            "type": "number",
+            "example": 8.544
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          }
+        }
+      },
+      "PendingActions": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "totalActions": {
+                "type": "integer"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "priority": {
+                      "type": "string"
+                    },
+                    "caseId": {
+                      "type": "string"
+                    },
+                    "caseNumber": {
+                      "type": "string"
+                    },
+                    "href": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Case": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "caseNumber": {
+            "type": "string",
+            "example": "FIR-2026-0042"
+          },
+          "crimeType": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CaseLocation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "registered",
+              "assigned",
+              "investigating",
+              "under_review",
+              "pending_closure",
+              "closed",
+              "rejected"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "stationId": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "assignedOfficerIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suspectIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "personIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CriminalRecord": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "wantedStatus": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "wanted",
+              "missing"
+            ]
+          },
+          "criminalHistory": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "physicalDescription": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "qrCode": {
+            "type": "string"
+          },
+          "caseId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "physical",
+              "digital",
+              "document",
+              "photo",
+              "video"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "mediaUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "collected",
+              "in_transit",
+              "in_storage",
+              "in_analysis",
+              "analyzed",
+              "in_court",
+              "archived",
+              "disposed"
+            ]
+          },
+          "chainOfCustody": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "collectedBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "crime",
+              "missing",
+              "wanted",
+              "emergency"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "resolved"
+            ]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "recipientIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acknowledgedBy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "officerId": {
+                  "type": "string"
+                },
+                "acknowledgedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Patrol": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "officerId": {
+            "type": "string"
+          },
+          "stationId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed"
+            ]
+          },
+          "route": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "lng": {
+                  "type": "number"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "vehicleId": {
+            "type": "string"
+          }
+        }
+      },
+      "Hotspot": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "zoneName": {
+            "type": "string"
+          },
+          "riskLevel": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "geometry": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "example": "Polygon"
+              },
+              "coordinates": {
+                "type": "array"
+              }
+            }
+          },
+          "crimeType": {
+            "type": "string"
+          },
+          "confidenceScore": {
+            "type": "number"
+          },
+          "predictedCount": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ]
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "end": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "data": {
+            "type": "object"
+          },
+          "generatedBy": {
+            "type": "string"
+          },
+          "stationId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "victim",
+              "witness",
+              "complainant",
+              "relative"
+            ]
+          },
+          "phone": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "caseIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "AuditLog": {
+        "type": "object",
+        "properties": {
+          "_id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object"
+          },
+          "ipAddress": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or invalid JWT token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Insufficient role permissions",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Request validation failed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "errors": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
