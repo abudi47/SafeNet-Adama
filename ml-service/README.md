@@ -1,7 +1,7 @@
 # SafeNet ML Service — How It Works
 
-A concise end-to-end explanation of the crime-hotspot detection pipeline,
-written for graduation project defence and technical onboarding.
+A concise end-to-end explanation of the crime-hotspot detection pipeline for
+operators, integrators, and technical onboarding.
 
 ---
 

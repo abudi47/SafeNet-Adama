@@ -72,7 +72,7 @@ This document summarizes the completion of the multi-station setup task that was
 - ✅ `docs/safenet-overall.html` - Distributed assignment workflow
 - ✅ `docs/database-schema.html` - Updated toolbar
 - ✅ `docs/HTML-DOCS-UPDATE-COMPLETE.md`
-- ✅ `docs/DEFENSE-QUICK-REFERENCE.md`
+- ✅ `guides/SYSTEM-QUICK-REFERENCE.md`
 - ✅ `docs/DOCUMENTATION-UPDATE-SUMMARY.md`
 - ✅ `docs/INDEX.md`
 
@@ -217,7 +217,7 @@ function enforceStationScope(req, caseDoc) {
 3. Click "Fill Credentials" or use quick-fill buttons
 4. Login and verify station-specific access
 
-### Defense Preparation
+### Demo preparation
 1. Review `QUICK-TEST-GUIDE.md` for demo scenarios
 2. Practice 5-minute test scenarios
 3. Prepare to demonstrate station isolation
@@ -328,7 +328,7 @@ The multi-station setup is **complete and ready for testing**. All objectives ha
 ✅ Comprehensive documentation provided  
 ✅ Servers running and ready for testing  
 
-**The system is now ready for defense presentation and user testing.**
+**The system is now ready for system overview and user testing.**
 
 ---
 
@@ -337,4 +337,4 @@ The multi-station setup is **complete and ready for testing**. All objectives ha
 **Seed Execution**: Successful  
 **Servers**: Running  
 **Documentation**: Complete  
-**Ready for**: Testing & Defense  
+**Ready for**: Testing & demo  

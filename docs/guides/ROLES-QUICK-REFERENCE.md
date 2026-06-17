@@ -387,7 +387,7 @@ Station-level leadership providing case assignment, team management, and closure
 
 ---
 
-## 🎓 Training Recommendations
+##  Training Recommendations
 
 ### For CSOs
 - Report validation procedures

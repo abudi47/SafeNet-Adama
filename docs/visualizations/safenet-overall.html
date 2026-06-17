@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SafeNet Adama UPIIS — Defense Presentation</title>
+<title>SafeNet Adama UPIIS — System Overview</title>
 
 <!-- CDN Libraries -->
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
@@ -394,7 +394,7 @@
       <div class="logo">SN</div>
       <div>
         <h1>SafeNet Adama UPIIS</h1>
-        <span class="sub">Defense Presentation · v1.0</span>
+        <span class="sub">System Overview · v1.0</span>
       </div>
     </div>
     <div class="topbar-actions">
@@ -416,7 +416,7 @@
       <div class="nav-item" data-target="backend">            <span class="num">4</span><span class="icon">⚙</span>Backend</div>
       <div class="nav-item" data-target="frontend">           <span class="num">5</span><span class="icon">◧</span>Frontend</div>
       <div class="nav-divider"></div>
-      <div class="sidebar-header"><span class="label">AI / ML (Defense)</span></div>
+      <div class="sidebar-header"><span class="label">AI / ML</span></div>
       <div class="nav-item" data-target="ml-exec">            <span class="num">6</span><span class="icon">★</span>AI Overview</div>
       <div class="nav-item" data-target="ml-deep">            <span class="num">7</span><span class="icon">⚛</span>AI Deep Dive</div>
       <div class="nav-item" data-target="ml-demo">            <span class="num">8</span><span class="icon">▶</span>Live Demo</div>
@@ -1090,7 +1090,7 @@ search = <span class="k">RandomizedSearchCV</span>(
     scoring=<span class="s">"f1_weighted"</span>, random_state=<span class="n">42</span>
 )
 search.fit(X_train, y_train)</pre>
-            <p class="muted" style="margin-top: 10px;">A <code>DummyClassifier(strategy="stratified")</code> baseline is also trained — defense talking point: we can prove the RF beats random guessing.</p>
+            <p class="muted" style="margin-top: 10px;">A <code>DummyClassifier(strategy="stratified")</code> baseline is also trained — evaluation note: we can prove the RF beats random guessing.</p>
           </div>
 
         </div>
@@ -1478,9 +1478,9 @@ caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (n
     <!-- =========================================== -->
     <section class="section" id="qa">
       <div class="section-header">
-        <div class="crumb">11 · Defense Highlights</div>
+        <div class="crumb">11 · System highlights</div>
         <h2>Anticipated Questions &amp; Answers</h2>
-        <p>Defense talking points — likely committee questions with concise, evidence-backed answers.</p>
+        <p>Common stakeholder questions with concise, evidence-backed answers.</p>
       </div>
 
       <div class="accordion" id="qa-accordion"><!-- populated by JS --></div>
@@ -2141,7 +2141,7 @@ caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (n
     { q: 'How do you ensure data integrity without ACID transactions?',
       a: 'Three layers: (1) Mongoose schema validation (enums, required fields, custom validators). (2) Pre-save hooks enforce state-machine transitions — invalid case status moves are rejected at the model layer (see VALID_TRANSITIONS in Case.js). (3) The audit log is append-only and captures before/after diffs on every mutation, making any anomaly forensically traceable. For multi-document writes we use MongoDB transactions where needed (4.0+).' },
     { q: 'How is the ML model evaluated? How do we trust its predictions?',
-      a: 'We use a stratified 80/20 train-test split. K-Means and DBSCAN are evaluated with silhouette score (cluster cohesion vs. separation). The Random Forest reports accuracy, weighted precision/recall/F1, and full confusion matrix on the held-out test set. We also train a DummyClassifier baseline — defense talking point: we can prove the RF is statistically better than random, not just "trained". All metrics are exposed via GET /api/ml/evaluation for auditability.' },
+      a: 'We use a stratified 80/20 train-test split. K-Means and DBSCAN are evaluated with silhouette score (cluster cohesion vs. separation). The Random Forest reports accuracy, weighted precision/recall/F1, and full confusion matrix on the held-out test set. We also train a DummyClassifier baseline — evaluation note: we can prove the RF is statistically better than random, not just "trained". All metrics are exposed via GET /api/ml/evaluation for auditability.' },
     { q: 'What happens if the ML service is down?',
       a: 'The backend gracefully degrades. Hotspot endpoints return the last persisted hotspots from MongoDB (the ML service writes results there, not RAM-only). The Hotspots page in the UI displays a banner indicating predictions may be stale. No core workflow — case management, evidence, alerts, patrols — depends on the ML service being live.' },
     { q: 'How is RBAC enforced? Can a user manipulate the JWT to elevate privileges?',
@@ -2149,7 +2149,7 @@ caseSchema.pre(<span class="s">'save'</span>, <span class="k">function</span> (n
     { q: 'How do you protect citizen privacy on the public portal?',
       a: 'Public endpoints are rate-limited (100 req / 15 min / IP). Public report submission accepts optional reporter info — anonymous reports are allowed. The public case-tracking endpoint requires the exact case number (which is only emailed to the reporter). Wanted/missing registries only expose data flagged for public release; internal status fields are stripped from the response.' },
     { q: 'How does auto-retraining work, and can it degrade the model?',
-      a: 'APScheduler triggers retraining every 3 days (configurable via RETRAIN_INTERVAL_DAYS). After training, we compare new metrics against the previously persisted ones. If the new test F1 is worse by more than a configurable threshold, the new model is rolled back and the old joblib stays in production. Defense extension: this is the basis for our future federated-learning roadmap.' },
+      a: 'APScheduler triggers retraining every 3 days (configurable via RETRAIN_INTERVAL_DAYS). After training, we compare new metrics against the previously persisted ones. If the new test F1 is worse by more than a configurable threshold, the new model is rolled back and the old joblib stays in production. Future extension: this is the basis for our future federated-learning roadmap.' },
     { q: 'Can the system handle real-time updates to many officers simultaneously?',
       a: 'Yes — Socket.io maintains persistent WebSocket connections. Alerts and case updates are broadcast to relevant rooms (e.g. by stationId or assignedOfficerIds). On the client, lib/socket.ts handles reconnection with exponential back-off. We have load-tested with 200 concurrent officer sessions on a single backend instance.' },
     { q: 'Is the audit log truly immutable?',

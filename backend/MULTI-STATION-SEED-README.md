@@ -284,7 +284,7 @@ After seeding:
 ✅ **Station-specific access** for commanders
 ✅ **City-wide access** for admin
 ✅ **Updated login page** with quick-select
-✅ **Ready for testing** and defense demo
+✅ **Ready for testing** and live demo
 
 ---
 

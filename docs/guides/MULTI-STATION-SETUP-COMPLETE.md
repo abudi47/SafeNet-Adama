@@ -165,7 +165,7 @@ npm run dev
 - ✅ `docs/safenet-overall.html` - Updated with distributed assignment workflow
 - ✅ `docs/database-schema.html` - Updated toolbar with distributed workflow indicator
 - ✅ `docs/HTML-DOCS-UPDATE-COMPLETE.md` - HTML documentation update summary
-- ✅ `docs/DEFENSE-QUICK-REFERENCE.md` - Quick reference for defense presentation
+- ✅ `guides/SYSTEM-QUICK-REFERENCE.md` - Quick reference for system overview
 - ✅ `docs/DOCUMENTATION-UPDATE-SUMMARY.md` - Documentation changes summary
 - ✅ `docs/INDEX.md` - Documentation index
 
@@ -242,7 +242,7 @@ Criminal Records: 10
 - Station references maintained
 - Audit logs preserved (immutable)
 
-## Next Steps for Defense
+## Next steps for demo
 
 1. **Demonstrate Login System**
    - Show quick-select dropdown with all test accounts
@@ -319,11 +319,11 @@ npm run dev
 - [x] Backend server running
 - [x] Frontend server running
 - [x] Documentation updated
-- [x] Ready for testing and defense demo
+- [x] Ready for testing and live demo
 
 ---
 
-**Status**: ✅ **COMPLETE AND READY FOR DEFENSE**
+**Status**: ✅ **COMPLETE AND READY FOR DEMO**
 
 **Date**: May 1, 2026  
 **Version**: 1.0 - Multi-Station Production Setup  
@@ -331,4 +331,4 @@ npm run dev
 **Servers**: Running  
 **Test Data**: Loaded  
 
-**Next Action**: Begin testing with provided credentials or proceed to defense presentation.
+**Next Action**: Begin testing with provided credentials or proceed to system overview.

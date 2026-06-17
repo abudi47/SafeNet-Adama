@@ -52,7 +52,17 @@ flowchart LR
 
 ## Quick start
 
-### Prerequisites
+### Docker (recommended for review)
+
+```bash
+cp .env.docker.example .env
+docker compose up --build -d
+docker compose exec backend npm run seed
+```
+
+Open http://localhost:3000 — see [DOCKER.md](./DOCKER.md) for full details.
+
+### Prerequisites (manual setup)
 
 - Node.js 18+
 - MongoDB (local or Atlas)
@@ -196,4 +206,4 @@ git config core.hooksPath .githooks
 
 ## License
 
-ISC — see package metadata in `backend/package.json`.
+MIT — see [LICENSE](./LICENSE) and [IP_OWNERSHIP.md](./IP_OWNERSHIP.md).

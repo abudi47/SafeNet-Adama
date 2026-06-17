@@ -2,11 +2,11 @@
 
 ## Quick navigation
 
-### Defense presentation
+### Demo & walkthrough
 | File | Description |
 |------|-------------|
-| [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) | Main interactive presentation |
-| [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) | Quick reference card (print) |
+| [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) | Main interactive system overview |
+| [guides/SYSTEM-QUICK-REFERENCE.md](./guides/SYSTEM-QUICK-REFERENCE.md) | Quick reference card (print) |
 | [testing/TEST-CREDENTIALS-CARD.md](./testing/TEST-CREDENTIALS-CARD.md) | Demo credentials |
 
 ### Interactive visualizations
@@ -42,6 +42,7 @@
 | [guides/IMPLEMENTATION-SUMMARY.md](./guides/IMPLEMENTATION-SUMMARY.md) | Implementation summary |
 | [guides/ASSIGNMENT-SUGGESTIONS-EXPLAINED.md](./guides/ASSIGNMENT-SUGGESTIONS-EXPLAINED.md) | Assignment scoring explained |
 | [guides/QUICK-REFERENCE.md](./guides/QUICK-REFERENCE.md) | General quick reference |
+| [guides/SYSTEM-QUICK-REFERENCE.md](./guides/SYSTEM-QUICK-REFERENCE.md) | Demo and onboarding quick reference |
 | [guides/MULTI-STATION-SETUP-COMPLETE.md](./guides/MULTI-STATION-SETUP-COMPLETE.md) | Multi-station setup |
 | [guides/IMPLEMENTATION-COMPLETE.md](./guides/IMPLEMENTATION-COMPLETE.md) | Implementation complete summary |
 
@@ -107,6 +108,6 @@
 
 **First-time readers:** [architecture/00-System-Overview.md](./architecture/00-System-Overview.md) → [guides/ROLES-QUICK-REFERENCE.md](./guides/ROLES-QUICK-REFERENCE.md) → [workflows/UPDATED-WORKFLOW.md](./workflows/UPDATED-WORKFLOW.md)
 
-**Defense prep:** [defense/DEFENSE-QUICK-REFERENCE.md](./defense/DEFENSE-QUICK-REFERENCE.md) → [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) → [architecture/CASE-ASSIGNMENT-OPTIMIZATION.md](./architecture/CASE-ASSIGNMENT-OPTIMIZATION.md)
+**Demo walkthrough:** [guides/SYSTEM-QUICK-REFERENCE.md](./guides/SYSTEM-QUICK-REFERENCE.md) → [visualizations/safenet-overall.html](./visualizations/safenet-overall.html) → [architecture/CASE-ASSIGNMENT-OPTIMIZATION.md](./architecture/CASE-ASSIGNMENT-OPTIMIZATION.md)
 
 **Technical review:** [architecture/SERVICES-ARCHITECTURE.md](./architecture/SERVICES-ARCHITECTURE.md) → [api/04-Cases-API.md](./api/04-Cases-API.md) → [changelogs/SYSTEM-UPDATE-COMPLETE.md](./changelogs/SYSTEM-UPDATE-COMPLETE.md)

@@ -205,7 +205,7 @@ GET  /api/users/:id/workload
 
 ---
 
-## Defense Presentation Ready
+## System Overview Ready
 
 ### 🎤 Talking Points
 1. **Problem:** Admin bottleneck in case assignment
@@ -270,7 +270,7 @@ GET  /api/users/:id/workload
 - [x] Permission matrix aligns with role descriptions
 - [x] Workflow steps match implementation
 
-### Defense Readiness
+### Demo readiness
 - [x] Clear problem statement
 - [x] Solution explanation
 - [x] Algorithm details
@@ -282,7 +282,7 @@ GET  /api/users/:id/workload
 
 ## Next Steps
 
-### For Defense Presentation
+### For System Overview
 1. **Open:** `docs/safenet-overall.html` in browser
 2. **Navigate:** Use sidebar or keyboard shortcuts (1-9, 0, ?)
 3. **Focus:** Section 3 (Roles) and Section 10 (Workflow)
@@ -311,7 +311,7 @@ GET  /api/users/:id/workload
 - Service layer documented
 
 🚀 **Ready for:**
-- Defense presentation
+- System overview
 - System demonstration
 - Technical deep-dive
 - Stakeholder review
@@ -320,4 +320,4 @@ GET  /api/users/:id/workload
 
 **Last Updated:** 2026-05-01
 **Version:** 1.0 - Distributed Assignment Workflow
-**Status:** ✅ Complete & Defense-Ready
+**Status:** ✅ Complete & Demo-ready
