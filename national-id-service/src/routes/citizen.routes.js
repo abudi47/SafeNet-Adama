@@ -79,6 +79,16 @@ router.get(
 );
 
 /**
+ * GET /api/citizens/fayda/:faydaId/qr
+ * Generate a QR code PNG (or JSON with data URL via ?format=json) for a Fayda ID.
+ */
+router.get(
+  '/fayda/:faydaId/qr',
+  [param('faydaId').notEmpty().withMessage('faydaId is required'), handleValidationErrors],
+  ctrl.getQrCode
+);
+
+/**
  * GET /api/citizens/fayda/:faydaId
  * Lookup by Fayda ID.
  */

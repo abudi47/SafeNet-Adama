@@ -72,11 +72,14 @@ async function request(path, options = {}) {
  * @returns {Promise<{verified: boolean, citizen: object|null, idStatus: string, message: string}>}
  */
 async function verifyNationalId(nationalId) {
+  const id = nationalId.trim().toUpperCase();
+  const verifyBody = id.startsWith('FN-') ? { fnNumber: id } : { faydaId: id };
+
   let res;
   try {
     res = await request('/api/verify', {
       method: 'POST',
-      body: JSON.stringify({ faydaId: nationalId }),
+      body: JSON.stringify(verifyBody),
     });
   } catch (err) {
     console.error('[fayda.service] National ID Service unreachable:', err.message);

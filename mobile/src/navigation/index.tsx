@@ -12,6 +12,7 @@ import CaseDetailScreen from '../screens/cases/CaseDetailScreen';
 import EvidenceDetailScreen from '../screens/cases/EvidenceDetailScreen';
 import AlertDetailScreen from '../screens/alerts/AlertDetailScreen';
 import SearchHistoryScreen from '../screens/history/SearchHistoryScreen';
+import FaydaQrScannerScreen from '../screens/search/FaydaQrScannerScreen';
 import LoadingScreen from '../components/common/LoadingScreen';
 
 const Root = createNativeStackNavigator<RootStackParamList>();
@@ -64,6 +65,11 @@ function MainStack() {
         name="SearchHistory"
         component={SearchHistoryScreen}
         options={{ title: 'Search History', headerBackTitle: 'Back' }}
+      />
+      <Main.Screen
+        name="FaydaQrScanner"
+        component={FaydaQrScannerScreen}
+        options={{ headerShown: false, presentation: 'fullScreenModal' }}
       />
     </Main.Navigator>
   );

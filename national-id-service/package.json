@@ -7,6 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seeds/seed.js",
+    "generate-qrs": "node scripts/generate-test-qrs.js",
     "test": "jest --runInBand",
     "test:watch": "jest --watch --runInBand"
   },
@@ -30,6 +31,7 @@
     "helmet": "^8.0.0",
     "mongoose": "^8.9.5",
     "morgan": "^1.10.0",
+    "qrcode": "^1.5.4",
     "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },

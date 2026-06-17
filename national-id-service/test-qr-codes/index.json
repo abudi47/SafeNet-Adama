@@ -1,0 +1,32 @@
+[
+  {
+    "faydaId": "FYD-1001-AA01",
+    "fullName": "Abebe Kebede",
+    "filename": "FYD-1001-AA01.png",
+    "payload": "{\"v\":1,\"type\":\"fayda\",\"faydaId\":\"FYD-1001-AA01\"}"
+  },
+  {
+    "faydaId": "FYD-1002-BB02",
+    "fullName": "Tigist Hailu",
+    "filename": "FYD-1002-BB02.png",
+    "payload": "{\"v\":1,\"type\":\"fayda\",\"faydaId\":\"FYD-1002-BB02\"}"
+  },
+  {
+    "faydaId": "FYD-1003-CC03",
+    "fullName": "Mohammed Ali Hussen",
+    "filename": "FYD-1003-CC03.png",
+    "payload": "{\"v\":1,\"type\":\"fayda\",\"faydaId\":\"FYD-1003-CC03\"}"
+  },
+  {
+    "faydaId": "FYD-1004-DD04",
+    "fullName": "Hana Tesfaye",
+    "filename": "FYD-1004-DD04.png",
+    "payload": "{\"v\":1,\"type\":\"fayda\",\"faydaId\":\"FYD-1004-DD04\"}"
+  },
+  {
+    "faydaId": "FYD-1234-AB89",
+    "fullName": "Yonas Tadesse",
+    "filename": "FYD-1234-AB89.png",
+    "payload": "{\"v\":1,\"type\":\"fayda\",\"faydaId\":\"FYD-1234-AB89\"}"
+  }
+]

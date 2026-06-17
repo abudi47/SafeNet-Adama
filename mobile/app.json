@@ -16,7 +16,7 @@
       "bundleIdentifier": "et.gov.police.safenet",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Allow SafeNet to use Face ID for secure officer authentication.",
-        "NSCameraUsageDescription": "Allow SafeNet to scan QR codes on evidence.",
+        "NSCameraUsageDescription": "Allow SafeNet to scan Fayda national ID and evidence QR codes.",
         "NSPhotoLibraryUsageDescription": "Allow SafeNet to select photos for reports."
       }
     },
@@ -56,7 +56,13 @@
         }
       ],
       "expo-secure-store",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SafeNet to scan Fayda national ID QR codes."
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "http://192.168.137.241:5000/api",

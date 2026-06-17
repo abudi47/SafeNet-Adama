@@ -13,7 +13,7 @@ export type AuthStackParamList = {
 
 export type TabParamList = {
   Dashboard: undefined;
-  Search: undefined;
+  Search: { scannedFaydaId?: string } | undefined;
   Alerts: undefined;
   Cases: undefined;
   Profile: undefined;
@@ -32,6 +32,7 @@ export type MainStackParamList = {
   EvidenceDetail: { evidenceId: string; qrCode?: string };
   AlertDetail: { alertId: string; title?: string };
   SearchHistory: undefined;
+  FaydaQrScanner: undefined;
 };
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
@@ -84,4 +85,9 @@ export type AlertDetailScreenProps = NativeStackScreenProps<MainStackParamList, 
 export type SearchHistoryScreenProps = NativeStackScreenProps<
   MainStackParamList,
   'SearchHistory'
+>;
+
+export type FaydaQrScannerScreenProps = NativeStackScreenProps<
+  MainStackParamList,
+  'FaydaQrScanner'
 >;

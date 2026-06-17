@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { faydaAPI, casesAPI } from '../../lib/api';
@@ -27,7 +28,7 @@ interface CitizenWithStatus extends Citizen {
   wantedStatus?: WantedStatus;
 }
 
-export default function SearchScreen({ navigation }: SearchScreenProps) {
+export default function SearchScreen({ navigation, route }: SearchScreenProps) {
   const [mode, setMode] = useState<SearchMode>('verify');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<CitizenWithStatus[]>([]);
@@ -77,6 +78,18 @@ export default function SearchScreen({ navigation }: SearchScreenProps) {
       setIsLoading(false);
     }
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const scannedId = route.params?.scannedFaydaId;
+      if (!scannedId) return;
+
+      setMode('verify');
+      setQuery(scannedId);
+      verifyById(scannedId);
+      navigation.setParams({ scannedFaydaId: undefined });
+    }, [route.params?.scannedFaydaId, navigation, verifyById]),
+  );
 
   // ── Search by name ───────────────────────────────────────────────────────────
 
@@ -210,7 +223,17 @@ export default function SearchScreen({ navigation }: SearchScreenProps) {
 
       {/* Search bar */}
       <View style={styles.searchBar}>
-        <Ionicons name="search-outline" size={20} color={Colors.textLight} style={styles.searchIcon} />
+        {mode === 'verify' ? (
+          <TouchableOpacity
+            style={styles.scanBtn}
+            onPress={() => navigation.navigate('FaydaQrScanner')}
+            accessibilityLabel="Scan Fayda QR code"
+          >
+            <Ionicons name="qr-code-outline" size={22} color={Colors.accent} />
+          </TouchableOpacity>
+        ) : (
+          <Ionicons name="search-outline" size={20} color={Colors.textLight} style={styles.searchIcon} />
+        )}
         <TextInput
           style={styles.searchInput}
           placeholder={
@@ -249,18 +272,20 @@ export default function SearchScreen({ navigation }: SearchScreenProps) {
       {/* Hint */}
       <Text style={styles.hint}>
         {mode === 'verify'
-          ? 'Enter the Fayda National ID or FN number to verify identity and check records.'
+          ? 'Enter a Fayda National ID, scan the QR code on the ID card, or use an FN number to verify.'
           : 'Enter at least 2 characters to search citizens by name.'}
       </Text>
 
       {/* Error */}
       {error && <ErrorCard message={error} onRetry={handleSubmit} />}
 
-      {/* Loading (name search) */}
-      {isLoading && mode === 'name' && (
+      {/* Loading */}
+      {isLoading && (
         <View style={styles.loadingWrap}>
           <ActivityIndicator color={Colors.accent} />
-          <Text style={styles.loadingText}>Searching...</Text>
+          <Text style={styles.loadingText}>
+            {mode === 'verify' ? 'Verifying...' : 'Searching...'}
+          </Text>
         </View>
       )}
 
@@ -357,6 +382,10 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   searchIcon: {},
+  scanBtn: {
+    padding: 4,
+    marginRight: 2,
+  },
   searchInput: {
     flex: 1,
     fontSize: 15,

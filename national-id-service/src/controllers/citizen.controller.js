@@ -1,4 +1,9 @@
 const Citizen = require('../models/Citizen');
+const {
+  buildFaydaQrPayload,
+  generateQrDataUrl,
+  generateQrPngBuffer,
+} = require('../utils/faydaQr');
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -198,6 +203,46 @@ exports.getByFaydaId = async (req, res, next) => {
     res.json({ success: true, data: citizen });
   } catch (err) {
     next(err);
+  }
+};
+
+// ---------------------------------------------------------------------------
+// GET /citizens/fayda/:faydaId/qr  — QR code for Fayda ID card
+// ---------------------------------------------------------------------------
+exports.getQrCode = async (req, res, next) => {
+  try {
+    const faydaId = req.params.faydaId.toUpperCase().trim();
+    const citizen = await Citizen.findOne({ faydaId }).select('faydaId fullName').lean();
+
+    if (!citizen) {
+      return res.status(404).json({
+        success: false,
+        message: `No citizen found with Fayda ID: ${faydaId}`,
+      });
+    }
+
+    const format = (req.query.format || 'png').toLowerCase();
+    const payload = buildFaydaQrPayload(faydaId);
+
+    if (format === 'json') {
+      const qrDataUrl = await generateQrDataUrl(faydaId);
+      return res.json({
+        success: true,
+        data: {
+          faydaId: citizen.faydaId,
+          fullName: citizen.fullName,
+          payload,
+          qrDataUrl,
+        },
+      });
+    }
+
+    const buffer = await generateQrPngBuffer(faydaId);
+    res.set('Content-Type', 'image/png');
+    res.set('Content-Disposition', `inline; filename="${faydaId}.png"`);
+    return res.send(buffer);
+  } catch (err) {
+    return next(err);
   }
 };
 
