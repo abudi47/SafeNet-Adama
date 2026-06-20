@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { faydaAPI, casesAPI } from '../../lib/api';
@@ -221,19 +222,14 @@ export default function SearchScreen({ navigation, route }: SearchScreenProps) {
         </TouchableOpacity>
       </View>
 
-      {/* Search bar */}
+      {/* Search bar — manual entry */}
       <View style={styles.searchBar}>
-        {mode === 'verify' ? (
-          <TouchableOpacity
-            style={styles.scanBtn}
-            onPress={() => navigation.navigate('FaydaQrScanner')}
-            accessibilityLabel="Scan Fayda QR code"
-          >
-            <Ionicons name="qr-code-outline" size={22} color={Colors.accent} />
-          </TouchableOpacity>
-        ) : (
-          <Ionicons name="search-outline" size={20} color={Colors.textLight} style={styles.searchIcon} />
-        )}
+        <Ionicons
+          name={mode === 'verify' ? 'card-outline' : 'search-outline'}
+          size={20}
+          color={Colors.textLight}
+          style={styles.searchIcon}
+        />
         <TextInput
           style={styles.searchInput}
           placeholder={
@@ -269,10 +265,35 @@ export default function SearchScreen({ navigation, route }: SearchScreenProps) {
         )}
       </View>
 
+      {/* Prominent QR scan — verify mode */}
+      {mode === 'verify' && (
+        <TouchableOpacity
+          style={styles.scanHeroWrap}
+          activeOpacity={0.88}
+          onPress={() => navigation.navigate('FaydaQrScanner')}
+          accessibilityLabel="Scan Fayda QR code"
+        >
+          <LinearGradient
+            colors={[Colors.accent, Colors.primaryLight]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.scanHero}
+          >
+            <View style={styles.scanHeroIconRing}>
+              <Ionicons name="qr-code" size={44} color="#fff" />
+            </View>
+            <Text style={styles.scanHeroTitle}>Scan Fayda QR Code</Text>
+            <Text style={styles.scanHeroSub}>
+              Tap to open camera · reads national ID from the card
+            </Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      )}
+
       {/* Hint */}
       <Text style={styles.hint}>
         {mode === 'verify'
-          ? 'Enter a Fayda National ID, scan the QR code on the ID card, or use an FN number to verify.'
+          ? 'Or type a Fayda ID / FN number above and tap Verify.'
           : 'Enter at least 2 characters to search citizens by name.'}
       </Text>
 
@@ -381,10 +402,47 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 2,
   },
-  searchIcon: {},
-  scanBtn: {
-    padding: 4,
-    marginRight: 2,
+  searchIcon: { marginRight: 4 },
+  scanHeroWrap: {
+    marginHorizontal: 16,
+    marginTop: 14,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: Colors.accent,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  scanHero: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    gap: 10,
+    minHeight: 168,
+  },
+  scanHeroIconRing: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  scanHeroTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#fff',
+    textAlign: 'center',
+  },
+  scanHeroSub: {
+    fontSize: 13,
+    color: 'rgba(255,255,255,0.88)',
+    textAlign: 'center',
+    lineHeight: 18,
+    maxWidth: 280,
   },
   searchInput: {
     flex: 1,

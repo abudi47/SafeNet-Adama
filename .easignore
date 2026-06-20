@@ -1,0 +1,15 @@
+# Monorepo — only mobile app is needed for EAS Build
+backend/
+frontend/
+ml-service/
+national-id-service/
+docs/
+scripts/
+.git/
+**/.git/
+**/node_modules/
+**/.expo/
+**/dist/
+**/build/
+**/*.log
+national-id-service/test-qr-codes/

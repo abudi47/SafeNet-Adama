@@ -321,6 +321,8 @@ export interface CaseStats {
   closed?: number;
   underInvestigation?: number;
   pending?: number;
+  byStatus?: Record<string, number>;
+  byCrimeType?: Record<string, number>;
 }
 
 // ─── Search History ───────────────────────────────────────────────────────────

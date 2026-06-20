@@ -305,6 +305,8 @@ export const casesAPI = {
       pending: byStatus.pending,
       underInvestigation: byStatus.investigating,
       closed: byStatus.closed,
+      byStatus,
+      byCrimeType: raw.byCrimeType ?? {},
     };
   },
 };

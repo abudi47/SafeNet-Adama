@@ -37,7 +37,9 @@
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -65,10 +67,10 @@
       ]
     ],
     "extra": {
-      "apiUrl": "http://192.168.137.241:5000/api",
+      "apiUrl": "https://safenet-adama.onrender.com/api",
       "socketUrl": "https://safenet-adama.onrender.com",
       "eas": {
-        "projectId": "0789bdd8-526a-4f6c-a8d2-92ab9a086b54"
+        "projectId": "dcdf5be1-b176-4640-98e7-87d8eb6a908b"
       }
     }
   }
