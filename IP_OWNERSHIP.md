@@ -1,7 +1,10 @@
 # Intellectual Property Ownership
 
-SafeNet Adama UPIIS is proprietary software owned by **Abduselam Tesfaye**
+SafeNet Adama UPIIS is open-source software released under the
+[MIT License](./LICENSE). The copyright holder is **Abduselam Tesfaye**
 (`abudi47`, abduselamt47@gmail.com).
+
+Anyone may use, copy, modify and distribute it under the terms of that license.
 
 ## Ownership statement
 

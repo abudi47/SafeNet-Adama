@@ -5,6 +5,9 @@ RUN npm ci
 COPY . .
 # Same-origin /api — nginx proxies to the backend service
 ENV VITE_API_URL=
+# Demo logins on the login page (local review only)
+ARG VITE_SHOW_DEMO_LOGINS=false
+ENV VITE_SHOW_DEMO_LOGINS=$VITE_SHOW_DEMO_LOGINS
 RUN npm run build
 
 FROM nginx:1.27-alpine

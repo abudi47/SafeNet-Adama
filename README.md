@@ -96,6 +96,8 @@ npm run dev            # http://localhost:3000
 
 Use **Quick Fill** on the login page or see [TEST-CREDENTIALS-CARD.md](./docs/testing/TEST-CREDENTIALS-CARD.md). Default demo password pattern: `Role@2026` (e.g. `Admin@2026`, `Commander@2026`).
 
+> These passwords are public and for local use only. Production builds hide Quick Fill (`VITE_SHOW_DEMO_LOGINS=false`), and the seed scripts refuse to run with `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`. Never keep these accounts on a deployed system.
+
 ### 3. ML service (optional but required for live hotspot retrain)
 
 ```bash

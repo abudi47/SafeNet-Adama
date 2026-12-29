@@ -18,8 +18,17 @@ import {
 } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
 
+/**
+ * Demo logins are for local development and review only. They are left out of
+ * production builds unless VITE_SHOW_DEMO_LOGINS=true is set at build time.
+ */
+const SHOW_DEMO_LOGINS =
+  import.meta.env.DEV || import.meta.env.VITE_SHOW_DEMO_LOGINS === "true"
+
+type DemoCredential = { station: string; badge: string; pass: string; role: string }
+
 /** Test credentials — 3 stations: ADM-01 Central, ADM-02 East, ADM-03 West */
-const STATION_TEST_CREDENTIALS = [
+const STATION_TEST_CREDENTIALS: readonly DemoCredential[] = SHOW_DEMO_LOGINS ? [
   // Station 01 - Central
   { station: "Central", badge: "CMD-01", pass: "Commander@2026", role: "Commander" },
   { station: "Central", badge: "CSO-01-01", pass: "CSO@2026", role: "CSO" },
@@ -40,7 +49,7 @@ const STATION_TEST_CREDENTIALS = [
   
   // City-wide Admin
   { station: "City-wide", badge: "ADM-001", pass: "Admin@2026", role: "Admin" },
-] as const
+] : []
 
 export default function LoginPage() {
   /** `undefined` = no selection (Radix Select must not use "" ↔ controlled flip) */
@@ -165,6 +174,7 @@ export default function LoginPage() {
           </div>
 
           {/* Quick Test Credentials */}
+          {SHOW_DEMO_LOGINS && (
           <div className="mb-3 rounded-lg border border-primary/15 bg-primary/[0.04] p-2.5 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -239,6 +249,7 @@ export default function LoginPage() {
               </CollapsibleContent>
             </Collapsible>
           </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div className="space-y-1.5">
@@ -301,6 +312,7 @@ export default function LoginPage() {
             </a>
           </p>
 
+          {SHOW_DEMO_LOGINS && (
           <Collapsible defaultOpen={false} className="mt-4 border-t border-border pt-3">
             <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 text-left text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground [&[data-state=open]>svg]:rotate-180">
               <span>Quick Fill Buttons</span>
@@ -385,6 +397,7 @@ export default function LoginPage() {
               </p>
             </CollapsibleContent>
           </Collapsible>
+          )}
         </motion.div>
       </div>
     </div>

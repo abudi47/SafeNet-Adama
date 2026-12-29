@@ -1,12 +1,9 @@
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
+const { getJwtSecret } = require('../config/jwt');
 
-if (!process.env.JWT_SECRET) {
-  console.warn('⚠️  WARNING: Using default JWT_SECRET. Set JWT_SECRET env variable in production!');
-}
-
-const JWT_SECRET = process.env.JWT_SECRET || 'safenet-dev-secret';
-const REFRESH_SECRET = (process.env.JWT_SECRET || 'safenet-dev-secret') + '-refresh';
+const JWT_SECRET = getJwtSecret();
+const REFRESH_SECRET = `${JWT_SECRET}-refresh`;
 
 // In-memory blacklist — in production use Redis
 const tokenBlacklist = new Set();
