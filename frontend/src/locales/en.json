@@ -93,7 +93,6 @@
     "districtTestNotes": "Notes",
     "selectDistrict": "Select district",
     "districtTestHint": "Prefills the badge and password for that station. After sign-in, lists and dashboards show only that district's data.",
-    "districtPasswordNote": "Primary CSO per station (CSO-01-01, CSO-02-01, CSO-03-01): CSO@2026",
     "otherTestAccounts": "Other demo roles",
     "fillAndSignIn": "Fill credentials",
     "forgotTitle": "Forgot Password",

@@ -13,7 +13,7 @@ test.describe('Public pages', () => {
 
   test('missing persons list page renders', async ({ page }) => {
     await page.goto('/missing')
-    await expect(page.getByRole('heading', { name: /missing persons/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Missing Persons Alert' })).toBeVisible()
   })
 
   test('login page shows badge number field', async ({ page }) => {

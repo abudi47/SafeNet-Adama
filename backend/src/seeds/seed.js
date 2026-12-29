@@ -9,6 +9,7 @@
  */
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '../../.env') });
+require('./assertDemoSeedAllowed')();
 const mongoose = require('mongoose');
 const {
   Case,

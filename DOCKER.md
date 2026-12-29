@@ -34,7 +34,8 @@ docker compose exec backend npm run seed:multi
 ```
 
 Demo logins: [docs/testing/TEST-CREDENTIALS-CARD.md](docs/testing/TEST-CREDENTIALS-CARD.md)
-(default password pattern `Role@2026`, e.g. `Admin@2026`).
+(default password pattern `Role@2026`, e.g. `Admin@2026`). Seeding and Quick Fill need
+`DEMO_MODE=true` in `.env`; the example file sets it. Use it for local review only.
 
 ## Useful commands
 

@@ -16,7 +16,6 @@ function makeAlert(overrides: Partial<Alert> = {}): Alert {
     message: 'msg',
     status: 'active',
     createdBy: 'cso-1',
-    recipientIds: [],
     acknowledgedBy: [],
     createdAt: new Date().toISOString(),
     ...overrides,

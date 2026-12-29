@@ -2,8 +2,9 @@ const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { User } = require('../models');
 const { getCorsAllowedOrigins } = require('./corsOrigins');
+const { getJwtSecret } = require('./jwt');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'safenet-dev-secret';
+const JWT_SECRET = getJwtSecret();
 
 let io = null;
 
